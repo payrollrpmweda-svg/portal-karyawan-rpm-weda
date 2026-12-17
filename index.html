@@ -64,6 +64,7 @@ input:focus,select:focus{border-color:#1765a5;box-shadow:0 0 0 2px rgba(23,101,1
 .admin-section h3{color:#153b65;font-size:16px;margin-bottom:15px}
 .admin-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
 .admin-toolbar input{flex:1;min-width:180px}
+.admin-toolbar select{flex:0 1 190px;min-width:170px}
 .table-wrapper{width:100%;overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:850px;font-size:12px}
 th,td{padding:11px 9px;border-bottom:1px solid #e7ebf0;text-align:left;vertical-align:middle}
@@ -101,6 +102,7 @@ body{padding:8px}
 .admin-top .btn{width:100%}
 .tab{font-size:10px;padding:11px 3px}
 .sync-actions .btn{width:100%}
+.admin-toolbar input,.admin-toolbar select{flex:1 1 100%;min-width:100%}
 }
 </style>
 </head>
@@ -154,9 +156,7 @@ body{padding:8px}
     <div class="form-group">
       <label for="activationNomorId">Nomor ID</label>
       <input type="text" id="activationNomorId" inputmode="numeric" maxlength="10" placeholder="Contoh: 001" autocomplete="off" required>
-      <p class="help-text">
-        Masukkan Nomor ID Anda sesuai data karyawan. Contoh: 001, 004, 0202.
-      </p>
+      <p class="help-text">Masukkan Nomor ID Anda sesuai data karyawan. Contoh: 001, 004, 0202.</p>
     </div>
 
     <div class="form-group">
@@ -305,6 +305,11 @@ body{padding:8px}
       <h3>DATA KARYAWAN</h3>
       <div class="admin-toolbar">
         <input type="text" id="searchEmployee" placeholder="Cari nama, Nomor ID, NIK, jabatan, username...">
+        <select id="filterStatusAkun" aria-label="Filter status aktivasi">
+          <option value="SEMUA">SEMUA AKUN</option>
+          <option value="AKTIF">SUDAH AKTIVASI</option>
+          <option value="BELUM">BELUM AKTIVASI</option>
+        </select>
         <button class="btn" type="button" onclick="muatDaftarKaryawan()">CARI</button>
         <button class="btn btn-secondary" type="button" onclick="resetPencarian()">RESET</button>
       </div>
@@ -702,40 +707,111 @@ async function jalankanSinkronisasiPeriode(){
   }
 }
 
+/************************************************************
+ * DATA KARYAWAN + FILTER STATUS AKUN
+ ************************************************************/
 async function muatDaftarKaryawan(){
   const tbody=document.getElementById("employeeTableBody");
   const info=document.getElementById("employeeTableMessage");
-  tbody.replaceChildren();info.textContent="Memuat data karyawan...";
+  tbody.replaceChildren();
+  info.textContent="Memuat data karyawan...";
+
   try{
     const token=await ambilTokenAdmin();
     const pencarian=document.getElementById("searchEmployee").value.trim();
-    const result=await apiRequest({action:"daftarKaryawanAdmin",idToken:token,pencarian:pencarian});
-    const daftar=result.karyawan||[];
-    info.textContent="Menampilkan "+daftar.length+" data karyawan.";
-    if(daftar.length===0){
-      const row=document.createElement("tr"),cell=document.createElement("td");
-      cell.colSpan=9;cell.textContent="Data karyawan tidak ditemukan.";cell.style.textAlign="center";
-      row.appendChild(cell);tbody.appendChild(row);return;
+    const filter=document.getElementById("filterStatusAkun").value;
+
+    const result=await apiRequest({
+      action:"daftarKaryawanAdmin",
+      idToken:token,
+      pencarian:pencarian
+    });
+
+    let daftar=result.karyawan||[];
+
+    // Filter dilakukan pada data hasil pencarian tanpa mengubah database.
+    if(filter==="AKTIF"){
+      daftar=daftar.filter(function(k){
+        return String(k.statusAkun||"").trim().toUpperCase()==="AKTIF";
+      });
+    }else if(filter==="BELUM"){
+      daftar=daftar.filter(function(k){
+        return String(k.statusAkun||"").trim().toUpperCase()==="BELUM AKTIVASI";
+      });
     }
+
+    info.textContent="Menampilkan "+daftar.length+" data karyawan.";
+
+    if(daftar.length===0){
+      const row=document.createElement("tr");
+      const cell=document.createElement("td");
+      cell.colSpan=9;
+      cell.textContent="Data karyawan tidak ditemukan untuk filter yang dipilih.";
+      cell.style.textAlign="center";
+      row.appendChild(cell);
+      tbody.appendChild(row);
+      return;
+    }
+
     daftar.forEach(function(k,index){
       const row=document.createElement("tr");
-      [index+1,k.nomorId,k.nik,k.nama,k.jabatan].forEach(function(value){const cell=document.createElement("td");cell.textContent=value||"-";row.appendChild(cell)});
-      const statusCell=document.createElement("td"),statusBadge=document.createElement("span");
+
+      [index+1,k.nomorId,k.nik,k.nama,k.jabatan].forEach(function(value){
+        const cell=document.createElement("td");
+        cell.textContent=value||"-";
+        row.appendChild(cell);
+      });
+
+      const statusCell=document.createElement("td");
+      const statusBadge=document.createElement("span");
       statusBadge.className="status "+(String(k.status).toUpperCase()==="AKTIF"?"status-active":"status-inactive");
-      statusBadge.textContent=k.status||"-";statusCell.appendChild(statusBadge);row.appendChild(statusCell);
-      const usernameCell=document.createElement("td");usernameCell.textContent=k.username||"-";row.appendChild(usernameCell);
-      const akunCell=document.createElement("td"),akunBadge=document.createElement("span");
+      statusBadge.textContent=k.status||"-";
+      statusCell.appendChild(statusBadge);
+      row.appendChild(statusCell);
+
+      const usernameCell=document.createElement("td");
+      usernameCell.textContent=k.username||"-";
+      row.appendChild(usernameCell);
+
+      const akunCell=document.createElement("td");
+      const akunBadge=document.createElement("span");
       akunBadge.className="status "+(String(k.statusAkun).toUpperCase()==="AKTIF"?"status-active":"status-pending");
-      akunBadge.textContent=k.statusAkun||"-";akunCell.appendChild(akunBadge);row.appendChild(akunCell);
+      akunBadge.textContent=k.statusAkun||"-";
+      akunCell.appendChild(akunBadge);
+      row.appendChild(akunCell);
+
       const actionCell=document.createElement("td");
-      const editButton=document.createElement("button");editButton.className="btn btn-small";editButton.textContent="EDIT";editButton.type="button";editButton.addEventListener("click",function(){mulaiEditKaryawan(k)});actionCell.appendChild(editButton);
-      const statusButton=document.createElement("button");statusButton.className="btn btn-small "+(String(k.status).toUpperCase()==="AKTIF"?"btn-red":"btn-green");statusButton.textContent=String(k.status).toUpperCase()==="AKTIF"?"NONAKTIFKAN":"AKTIFKAN";statusButton.type="button";statusButton.addEventListener("click",function(){ubahStatusKaryawan(k)});actionCell.appendChild(statusButton);
+
+      const editButton=document.createElement("button");
+      editButton.className="btn btn-small";
+      editButton.textContent="EDIT";
+      editButton.type="button";
+      editButton.addEventListener("click",function(){mulaiEditKaryawan(k)});
+      actionCell.appendChild(editButton);
+
+      const statusButton=document.createElement("button");
+      statusButton.className="btn btn-small "+(String(k.status).toUpperCase()==="AKTIF"?"btn-red":"btn-green");
+      statusButton.textContent=String(k.status).toUpperCase()==="AKTIF"?"NONAKTIFKAN":"AKTIFKAN";
+      statusButton.type="button";
+      statusButton.addEventListener("click",function(){ubahStatusKaryawan(k)});
+      actionCell.appendChild(statusButton);
+
       if(String(k.status).trim().toUpperCase()==="AKTIF"&&String(k.statusAkun).trim().toUpperCase()==="AKTIF"&&String(k.username||"").trim()!==""){
-        const resetButton=document.createElement("button");resetButton.className="btn btn-small btn-red";resetButton.textContent="RESET AKUN";resetButton.type="button";resetButton.addEventListener("click",function(){resetAkunKaryawan(k,resetButton)});actionCell.appendChild(resetButton);
+        const resetButton=document.createElement("button");
+        resetButton.className="btn btn-small btn-red";
+        resetButton.textContent="RESET AKUN";
+        resetButton.type="button";
+        resetButton.addEventListener("click",function(){resetAkunKaryawan(k,resetButton)});
+        actionCell.appendChild(resetButton);
       }
-      row.appendChild(actionCell);tbody.appendChild(row);
+
+      row.appendChild(actionCell);
+      tbody.appendChild(row);
     });
-  }catch(error){info.textContent="Gagal mengambil data: "+error.message;showMessage(error.message,"error")}
+  }catch(error){
+    info.textContent="Gagal mengambil data: "+error.message;
+    showMessage(error.message,"error");
+  }
 }
 
 async function resetAkunKaryawan(karyawan,button){
@@ -746,12 +822,32 @@ async function resetAkunKaryawan(karyawan,button){
     const token=await ambilTokenAdmin();
     const result=await apiRequest({action:"resetAkunKaryawanAdmin",idToken:token,nomorId:karyawan.nomorId});
     showMessage("RESET DATA AKUN BERHASIL.\n\nKaryawan: "+karyawan.nama+"\nNomor ID: "+karyawan.nomorId+"\n\nEMAIL FIREBASE YANG HARUS DIHAPUS:\n"+result.firebaseEmail+"\n\nLANGKAH SELANJUTNYA:\n1. Buka Firebase Console.\n2. Pilih Authentication.\n3. Buka Users.\n4. Cari email Firebase di atas.\n5. Hapus akun tersebut.\n\nJANGAN izinkan karyawan melakukan aktivasi ulang sebelum akun Firebase lama dihapus.","success");
-    await muatDashboardAdmin();await muatDaftarKaryawan();
-  }catch(error){showMessage("RESET AKUN GAGAL:\n"+error.message,"error");button.disabled=false;button.textContent="RESET AKUN"}
+    await muatDashboardAdmin();
+    await muatDaftarKaryawan();
+  }catch(error){
+    showMessage("RESET AKUN GAGAL:\n"+error.message,"error");
+    button.disabled=false;
+    button.textContent="RESET AKUN";
+  }
 }
 
-document.getElementById("searchEmployee").addEventListener("keydown",function(event){if(event.key==="Enter"){event.preventDefault();muatDaftarKaryawan()}});
-function resetPencarian(){document.getElementById("searchEmployee").value="";muatDaftarKaryawan()}
+document.getElementById("searchEmployee").addEventListener("keydown",function(event){
+  if(event.key==="Enter"){
+    event.preventDefault();
+    muatDaftarKaryawan();
+  }
+});
+
+// Saat pilihan filter berubah, daftar langsung dimuat ulang.
+document.getElementById("filterStatusAkun").addEventListener("change",function(){
+  muatDaftarKaryawan();
+});
+
+function resetPencarian(){
+  document.getElementById("searchEmployee").value="";
+  document.getElementById("filterStatusAkun").value="SEMUA";
+  muatDaftarKaryawan();
+}
 
 document.getElementById("employeeAdminForm").addEventListener("submit",async function(event){
   event.preventDefault();
@@ -763,16 +859,26 @@ document.getElementById("employeeAdminForm").addEventListener("submit",async fun
     jabatan:document.getElementById("formJabatan").value.trim(),
     status:document.getElementById("formStatus").value
   };
-  if(!/^[0-9]{16}$/.test(karyawan.nik)){showMessage("NIK harus terdiri dari 16 digit angka.","error");return}
-  button.disabled=true;button.textContent="MENYIMPAN...";
+  if(!/^[0-9]{16}$/.test(karyawan.nik)){
+    showMessage("NIK harus terdiri dari 16 digit angka.","error");
+    return;
+  }
+  button.disabled=true;
+  button.textContent="MENYIMPAN...";
   try{
     const token=await ambilTokenAdmin();
     const action=modeEditKaryawan?"editKaryawanAdmin":"tambahKaryawanAdmin";
     const result=await apiRequest({action:action,idToken:token,karyawan:karyawan});
-    showMessage(result.message,"success");batalEditKaryawan();
-    await muatDashboardAdmin();await muatDaftarKaryawan();
-  }catch(error){showMessage(error.message,"error")}
-  finally{button.disabled=false;button.textContent=modeEditKaryawan?"SIMPAN PERUBAHAN":"SIMPAN KARYAWAN"}
+    showMessage(result.message,"success");
+    batalEditKaryawan();
+    await muatDashboardAdmin();
+    await muatDaftarKaryawan();
+  }catch(error){
+    showMessage(error.message,"error");
+  }finally{
+    button.disabled=false;
+    button.textContent=modeEditKaryawan?"SIMPAN PERUBAHAN":"SIMPAN KARYAWAN";
+  }
 });
 
 function mulaiEditKaryawan(k){
@@ -808,8 +914,12 @@ async function ubahStatusKaryawan(k){
   try{
     const token=await ambilTokenAdmin();
     const result=await apiRequest({action:"ubahStatusKaryawanAdmin",idToken:token,nomorId:k.nomorId,status:statusBaru});
-    showMessage(result.message,"success");await muatDashboardAdmin();await muatDaftarKaryawan();
-  }catch(error){showMessage(error.message,"error")}
+    showMessage(result.message,"success");
+    await muatDashboardAdmin();
+    await muatDaftarKaryawan();
+  }catch(error){
+    showMessage(error.message,"error");
+  }
 }
 
 async function logoutAdmin(){
@@ -825,7 +935,8 @@ async function logoutAdmin(){
   document.getElementById("syncResult").textContent="";
   document.getElementById("syncResult").className="sync-result";
   batalEditKaryawan();
-  showLogin("admin");showMessage("Anda telah keluar dari portal.","success");
+  showLogin("admin");
+  showMessage("Anda telah keluar dari portal.","success");
 }
 </script>
 </body>
