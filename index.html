@@ -86,6 +86,12 @@ td{color:#445466}
 .sync-result.success{display:block;background:#eaf8ef;color:#18753b}
 .sync-result.error{display:block;background:#fff0f0;color:#b42318}
 .sync-result.info{display:block;background:#edf5ff;color:#174d83}
+
+/* TOMBOL WHATSAPP AKTIVASI */
+.whatsapp-help{display:block;width:100%;padding:13px 16px;margin-top:12px;background:#187d43;color:white;text-align:center;text-decoration:none;border-radius:8px;font-size:13px;font-weight:bold}
+.whatsapp-help:hover{background:#125f33}
+.whatsapp-note{text-align:center;font-size:11px;color:#778494;line-height:1.5;margin-top:8px}
+
 @media(max-width:650px){
 body{padding:8px}
 .container{padding:20px 15px;margin:5px auto}
@@ -181,7 +187,14 @@ body{padding:8px}
     </div>
 
     <button class="btn btn-green" id="activationButton" type="submit" style="width:100%">AKTIVASI AKUN SEKARANG</button>
-    <p class="help-text">Jika Anda mengalami masalah aktivasi, silakan hubungi Admin Payroll.</p>
+
+    <p class="whatsapp-note">Mengalami kendala saat aktivasi akun?</p>
+    <a class="whatsapp-help"
+       href="https://wa.me/6281244253248?text=Halo%20Admin%20Payroll%2C%20saya%20mengalami%20kendala%20saat%20aktivasi%20akun%20Portal%20Karyawan%20RPM%20WEDA."
+       target="_blank"
+       rel="noopener noreferrer">
+       HUBUNGI ADMIN VIA WHATSAPP
+    </a>
   </form>
 
   <form id="adminForm" class="hidden">
