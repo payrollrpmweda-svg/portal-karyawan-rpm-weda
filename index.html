@@ -25,7 +25,7 @@
 
     .container {
       width: 100%;
-      max-width: 440px;
+      max-width: 500px;
       background: #fff;
       border-radius: 16px;
       padding: 32px;
@@ -37,7 +37,6 @@
       margin-bottom: 26px;
     }
 
-    /* LOGO PERUSAHAAN */
     .company-logo {
       width: 110px;
       height: 110px;
@@ -130,6 +129,14 @@
       cursor: not-allowed;
     }
 
+    .btn-secondary {
+      background: #68798b;
+    }
+
+    .btn-secondary:hover {
+      background: #4d5d6d;
+    }
+
     .message {
       display: none;
       margin-top: 17px;
@@ -137,6 +144,7 @@
       border-radius: 8px;
       font-size: 13px;
       line-height: 1.5;
+      overflow-wrap: anywhere;
     }
 
     .message.error {
@@ -166,7 +174,75 @@
     }
 
     .hidden {
-      display: none;
+      display: none !important;
+    }
+
+    .dashboard {
+      margin-top: 10px;
+    }
+
+    .employee-info {
+      background: #edf5ff;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 20px;
+      color: #174d83;
+      line-height: 1.6;
+      font-size: 13px;
+    }
+
+    .employee-info strong {
+      font-size: 16px;
+    }
+
+    .section-title {
+      color: #153b65;
+      font-size: 17px;
+      margin-bottom: 14px;
+    }
+
+    .slip-item {
+      border: 1px solid #dce4ed;
+      border-radius: 9px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .slip-item strong {
+      color: #153b65;
+      font-size: 14px;
+    }
+
+    .slip-item p {
+      color: #777;
+      font-size: 12px;
+      margin: 7px 0 12px;
+    }
+
+    .download-btn {
+      width: 100%;
+      padding: 11px;
+      background: #174d83;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .download-btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .empty-slip {
+      background: #f5f7fa;
+      border-radius: 9px;
+      padding: 20px;
+      color: #777;
+      font-size: 13px;
+      text-align: center;
+      line-height: 1.6;
     }
 
     @media(max-width:480px) {
@@ -187,8 +263,6 @@
   <div class="container">
 
     <div class="header">
-
-      <!-- LOGO RPM -->
       <img
         src="logo%20rpm.png"
         alt="Logo PT RPM WEDA"
@@ -196,14 +270,15 @@
 
       <h1>PORTAL KARYAWAN</h1>
       <p class="subtitle">PT RPM WEDA</p>
-
     </div>
 
-    <div class="tabs">
+    <!-- PILIHAN LOGIN -->
+    <div class="tabs" id="loginTabs">
 
       <button
         class="tab active"
         id="employeeTab"
+        type="button"
         onclick="showLogin('employee')">
         KARYAWAN
       </button>
@@ -211,17 +286,18 @@
       <button
         class="tab"
         id="adminTab"
+        type="button"
         onclick="showLogin('admin')">
         ADMIN PAYROLL
       </button>
 
     </div>
 
-    <!-- LOGIN KARYAWAN -->
+    <!-- FORM LOGIN KARYAWAN -->
     <form id="employeeForm">
 
       <div class="form-group">
-        <label>Username</label>
+        <label for="employeeUsername">Username</label>
 
         <input
           type="text"
@@ -232,7 +308,7 @@
       </div>
 
       <div class="form-group">
-        <label>Password</label>
+        <label for="employeePassword">Password</label>
 
         <input
           type="password"
@@ -242,17 +318,20 @@
           required>
       </div>
 
-      <button class="btn" type="submit">
+      <button
+        class="btn"
+        id="employeeLoginButton"
+        type="submit">
         LOGIN KARYAWAN
       </button>
 
     </form>
 
-    <!-- LOGIN ADMIN -->
+    <!-- FORM LOGIN ADMIN -->
     <form id="adminForm" class="hidden">
 
       <div class="form-group">
-        <label>Email Admin</label>
+        <label for="adminEmail">Email Admin</label>
 
         <input
           type="email"
@@ -263,7 +342,7 @@
       </div>
 
       <div class="form-group">
-        <label>Password Admin</label>
+        <label for="adminPassword">Password Admin</label>
 
         <input
           type="password"
@@ -282,6 +361,53 @@
 
     </form>
 
+    <!-- DASHBOARD KARYAWAN -->
+    <div id="employeeDashboard" class="dashboard hidden">
+
+      <div class="employee-info">
+        <strong id="employeeName">Nama Karyawan</strong>
+        <p id="employeeId"></p>
+        <p id="employeePosition"></p>
+      </div>
+
+      <h2 class="section-title">DAFTAR SLIP GAJI</h2>
+
+      <div id="slipList">
+        <div class="empty-slip">Memuat data slip gaji...</div>
+      </div>
+
+      <button
+        class="btn btn-secondary"
+        type="button"
+        onclick="logoutKaryawan()">
+        KELUAR
+      </button>
+
+    </div>
+
+    <!-- DASHBOARD ADMIN SEMENTARA -->
+    <div id="adminDashboard" class="dashboard hidden">
+
+      <div class="employee-info">
+        <strong>Admin Payroll</strong>
+        <p id="adminIdentity"></p>
+        <p>Verifikasi hak akses Admin berhasil.</p>
+      </div>
+
+      <div class="message info" style="display:block">
+        Login Admin berhasil. Dashboard pengelolaan karyawan
+        dan slip gaji belum dibuat.
+      </div>
+
+      <button
+        class="btn btn-secondary"
+        type="button"
+        onclick="logoutAdmin()">
+        KELUAR
+      </button>
+
+    </div>
+
     <div id="message" class="message"></div>
 
     <div class="footer">
@@ -291,11 +417,20 @@
 
   </div>
 
+
   <!-- FIREBASE SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 
   <script>
+
+    /**************************************************
+     * KONFIGURASI BACKEND
+     **************************************************/
+
+    const API_URL =
+      "https://script.google.com/macros/s/AKfycbwF7jBgpm2NUMR9gx9MDRR7uB2RQYY3oGBra5MXpa2LeEZlzPereJBLwqlj_uZLKm9atQ/exec";
+
 
     /**************************************************
      * KONFIGURASI FIREBASE
@@ -314,44 +449,92 @@
 
     const auth = firebase.auth();
 
+
+    /**************************************************
+     * STATUS SESI KARYAWAN
+     **************************************************/
+
+    let employeeIdToken = null;
+    let employeeTokenExpiresAt = 0;
+
+
+    /**************************************************
+     * KOMUNIKASI DENGAN BACKEND
+     **************************************************/
+
+    async function apiRequest(data) {
+
+      let response;
+
+      try {
+
+        response = await fetch(API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(data)
+        });
+
+      } catch (error) {
+
+        throw new Error(
+          "Tidak dapat terhubung ke backend. " +
+          "Periksa koneksi atau kemungkinan kendala CORS."
+        );
+
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          "Backend memberikan respons HTTP " +
+          response.status
+        );
+      }
+
+      let result;
+
+      try {
+        result = await response.json();
+      } catch (error) {
+        throw new Error(
+          "Respons backend tidak dapat dibaca. " +
+          "Periksa konfigurasi Web App dan CORS."
+        );
+      }
+
+      if (!result.success) {
+        throw new Error(
+          result.message || "Permintaan gagal."
+        );
+      }
+
+      return result;
+    }
+
+
     /**************************************************
      * PERPINDAHAN LOGIN
      **************************************************/
 
     function showLogin(type) {
 
-      const employeeForm =
-        document.getElementById("employeeForm");
+      document.getElementById("employeeForm")
+        .classList.toggle("hidden", type !== "employee");
 
-      const adminForm =
-        document.getElementById("adminForm");
+      document.getElementById("adminForm")
+        .classList.toggle("hidden", type !== "admin");
 
-      const employeeTab =
-        document.getElementById("employeeTab");
+      document.getElementById("employeeTab")
+        .classList.toggle("active", type === "employee");
 
-      const adminTab =
-        document.getElementById("adminTab");
+      document.getElementById("adminTab")
+        .classList.toggle("active", type === "admin");
 
       clearMessage();
-
-      if (type === "admin") {
-
-        employeeForm.classList.add("hidden");
-        adminForm.classList.remove("hidden");
-
-        employeeTab.classList.remove("active");
-        adminTab.classList.add("active");
-
-      } else {
-
-        adminForm.classList.add("hidden");
-        employeeForm.classList.remove("hidden");
-
-        adminTab.classList.remove("active");
-        employeeTab.classList.add("active");
-
-      }
     }
+
 
     /**************************************************
      * PESAN SISTEM
@@ -359,23 +542,315 @@
 
     function showMessage(text, type) {
 
-      const message =
-        document.getElementById("message");
+      const message = document.getElementById("message");
 
       message.textContent = text;
       message.className = "message " + type;
-
     }
 
     function clearMessage() {
 
-      const message =
-        document.getElementById("message");
+      const message = document.getElementById("message");
 
       message.textContent = "";
       message.className = "message";
-
     }
+
+
+    /**************************************************
+     * TAMPILKAN HALAMAN KARYAWAN
+     **************************************************/
+
+    function tampilkanDashboardKaryawan(karyawan) {
+
+      document.getElementById("loginTabs")
+        .classList.add("hidden");
+
+      document.getElementById("employeeForm")
+        .classList.add("hidden");
+
+      document.getElementById("adminForm")
+        .classList.add("hidden");
+
+      document.getElementById("adminDashboard")
+        .classList.add("hidden");
+
+      document.getElementById("employeeDashboard")
+        .classList.remove("hidden");
+
+      document.getElementById("employeeName").textContent =
+        karyawan.nama || "";
+
+      document.getElementById("employeeId").textContent =
+        "Nomor ID: " + (karyawan.nomorId || "");
+
+      document.getElementById("employeePosition").textContent =
+        "Jabatan: " + (karyawan.jabatan || "");
+
+      clearMessage();
+    }
+
+
+    /**************************************************
+     * LOGIN KARYAWAN
+     **************************************************/
+
+    document.getElementById("employeeForm")
+      .addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const username = document
+          .getElementById("employeeUsername")
+          .value.trim();
+
+        const password = document
+          .getElementById("employeePassword")
+          .value;
+
+        const button = document
+          .getElementById("employeeLoginButton");
+
+        button.disabled = true;
+        button.textContent = "MEMERIKSA...";
+
+        clearMessage();
+
+        try {
+
+          const result = await apiRequest({
+            action: "loginKaryawan",
+            username: username,
+            password: password
+          });
+
+          employeeIdToken = result.idToken;
+
+          employeeTokenExpiresAt =
+            Date.now() + (Number(result.expiresIn || 3600) * 1000);
+
+          tampilkanDashboardKaryawan(result.karyawan);
+
+          await muatDaftarSlip();
+
+        } catch (error) {
+
+          employeeIdToken = null;
+          employeeTokenExpiresAt = 0;
+
+          showMessage(
+            error.message || "Login karyawan gagal.",
+            "error"
+          );
+
+        } finally {
+
+          button.disabled = false;
+          button.textContent = "LOGIN KARYAWAN";
+
+        }
+
+      });
+
+
+    /**************************************************
+     * MEMUAT DAFTAR SLIP
+     **************************************************/
+
+    async function muatDaftarSlip() {
+
+      const slipList = document.getElementById("slipList");
+
+      slipList.replaceChildren();
+
+      const loading = document.createElement("div");
+      loading.className = "empty-slip";
+      loading.textContent = "Memuat daftar slip gaji...";
+
+      slipList.appendChild(loading);
+
+      try {
+
+        if (!employeeIdToken ||
+            Date.now() >= employeeTokenExpiresAt) {
+          throw new Error(
+            "Sesi login telah berakhir. Silakan login kembali."
+          );
+        }
+
+        const result = await apiRequest({
+          action: "daftarSlip",
+          idToken: employeeIdToken
+        });
+
+        slipList.replaceChildren();
+
+        if (!result.slip || result.slip.length === 0) {
+
+          const empty = document.createElement("div");
+          empty.className = "empty-slip";
+          empty.textContent =
+            "Belum ada slip gaji yang tersedia.";
+
+          slipList.appendChild(empty);
+          return;
+        }
+
+        result.slip.forEach(function(slip) {
+
+          const item = document.createElement("div");
+          item.className = "slip-item";
+
+          const title = document.createElement("strong");
+          title.textContent = slip.bulanGaji || "Slip Gaji";
+
+          const detail = document.createElement("p");
+          detail.textContent =
+            "Periode kerja: " + (slip.periodeKerja || "-") +
+            " | Dibayar: " + (slip.tanggalDibayar || "-");
+
+          const button = document.createElement("button");
+          button.className = "download-btn";
+          button.type = "button";
+          button.textContent = "UNDUH SLIP GAJI";
+
+          button.addEventListener("click", function() {
+            unduhSlip(slip, button);
+          });
+
+          item.appendChild(title);
+          item.appendChild(detail);
+          item.appendChild(button);
+
+          slipList.appendChild(item);
+
+        });
+
+      } catch (error) {
+
+        slipList.replaceChildren();
+
+        const errorBox = document.createElement("div");
+        errorBox.className = "empty-slip";
+        errorBox.textContent = error.message;
+
+        slipList.appendChild(errorBox);
+
+      }
+    }
+
+
+    /**************************************************
+     * UNDUH PDF
+     **************************************************/
+
+    async function unduhSlip(slip, button) {
+
+      if (!employeeIdToken ||
+          Date.now() >= employeeTokenExpiresAt) {
+
+        showMessage(
+          "Sesi login telah berakhir. Silakan login kembali.",
+          "error"
+        );
+
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "MENGAMBIL PDF...";
+
+      try {
+
+        const result = await apiRequest({
+          action: "unduhSlip",
+          idToken: employeeIdToken,
+          periodeKerja: slip.periodeKerja,
+          bulanGaji: slip.bulanGaji
+        });
+
+        if (!result.base64) {
+          throw new Error("Data PDF tidak ditemukan.");
+        }
+
+        const binary = atob(result.base64);
+        const bytes = new Uint8Array(binary.length);
+
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+
+        const blob = new Blob(
+          [bytes],
+          { type: "application/pdf" }
+        );
+
+        const objectUrl = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = result.filename || "Slip-Gaji.pdf";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(function() {
+          URL.revokeObjectURL(objectUrl);
+        }, 60000);
+
+        showMessage(
+          "PDF berhasil diambil. Periksa hasil unduhan Anda.",
+          "success"
+        );
+
+      } catch (error) {
+
+        showMessage(
+          error.message || "Gagal mengunduh slip gaji.",
+          "error"
+        );
+
+      } finally {
+
+        button.disabled = false;
+        button.textContent = "UNDUH SLIP GAJI";
+
+      }
+    }
+
+
+    /**************************************************
+     * KELUAR KARYAWAN
+     **************************************************/
+
+    function logoutKaryawan() {
+
+      employeeIdToken = null;
+      employeeTokenExpiresAt = 0;
+
+      document.getElementById("employeeDashboard")
+        .classList.add("hidden");
+
+      document.getElementById("loginTabs")
+        .classList.remove("hidden");
+
+      document.getElementById("employeeForm")
+        .classList.remove("hidden");
+
+      document.getElementById("employeeUsername").value = "";
+      document.getElementById("employeePassword").value = "";
+
+      document.getElementById("slipList").replaceChildren();
+
+      showLogin("employee");
+
+      showMessage(
+        "Anda telah keluar dari portal.",
+        "success"
+      );
+    }
+
 
     /**************************************************
      * LOGIN ADMIN
@@ -386,60 +861,64 @@
 
         event.preventDefault();
 
-        const email =
-          document.getElementById("adminEmail").value.trim();
+        const email = document
+          .getElementById("adminEmail")
+          .value.trim();
 
-        const password =
-          document.getElementById("adminPassword").value;
+        const password = document
+          .getElementById("adminPassword")
+          .value;
 
-        const button =
-          document.getElementById("adminLoginButton");
+        const button = document
+          .getElementById("adminLoginButton");
 
         button.disabled = true;
         button.textContent = "MEMERIKSA...";
 
+        clearMessage();
+
         try {
 
-          const result =
+          const credential =
             await auth.signInWithEmailAndPassword(
               email,
               password
             );
 
-          /*
-           * Login Firebase berhasil.
-           * Hak Admin belum diberikan di frontend.
-           * Backend harus memverifikasi ID Token dan ADMIN_UID.
-           */
+          const idToken =
+            await credential.user.getIdToken(true);
+
+          const result = await apiRequest({
+            action: "verifikasiAdmin",
+            idToken: idToken
+          });
+
+          document.getElementById("loginTabs")
+            .classList.add("hidden");
+
+          document.getElementById("employeeForm")
+            .classList.add("hidden");
+
+          document.getElementById("adminForm")
+            .classList.add("hidden");
+
+          document.getElementById("adminDashboard")
+            .classList.remove("hidden");
+
+          document.getElementById("adminIdentity").textContent =
+            result.email || email;
+
+          clearMessage();
+
+        } catch (error) {
+
+          await auth.signOut().catch(function() {});
 
           showMessage(
-            "Login Firebase berhasil. Identitas Admin sudah " +
-            "terautentikasi, tetapi verifikasi hak Admin dan " +
-            "dashboard belum dihubungkan ke backend.",
-            "info"
+            error.message ||
+            "Login atau verifikasi Admin gagal.",
+            "error"
           );
-
-          console.log("Login Firebase berhasil.");
-
-        } catch(error) {
-
-          let pesan =
-            "Login gagal. Periksa email dan password.";
-
-          if (
-            error.code === "auth/invalid-credential" ||
-            error.code === "auth/wrong-password" ||
-            error.code === "auth/user-not-found"
-          ) {
-            pesan = "Email atau password tidak sesuai.";
-          }
-
-          if (error.code === "auth/too-many-requests") {
-            pesan =
-              "Terlalu banyak percobaan. Coba kembali nanti.";
-          }
-
-          showMessage(pesan, "error");
 
         } finally {
 
@@ -450,23 +929,38 @@
 
       });
 
+
     /**************************************************
-     * LOGIN KARYAWAN
+     * KELUAR ADMIN
      **************************************************/
 
-    document.getElementById("employeeForm")
-      .addEventListener("submit", function(event) {
+    async function logoutAdmin() {
 
-        event.preventDefault();
+      try {
+        await auth.signOut();
+      } catch (error) {
+        // Tetap kembali ke halaman login.
+      }
 
-        showMessage(
-          "Login karyawan belum diaktifkan. " +
-          "Backend untuk pencarian username dan autentikasi " +
-          "karyawan sedang menunggu integrasi.",
-          "info"
-        );
+      document.getElementById("adminDashboard")
+        .classList.add("hidden");
 
-      });
+      document.getElementById("loginTabs")
+        .classList.remove("hidden");
+
+      document.getElementById("adminForm")
+        .classList.remove("hidden");
+
+      document.getElementById("adminEmail").value = "";
+      document.getElementById("adminPassword").value = "";
+
+      showLogin("admin");
+
+      showMessage(
+        "Anda telah keluar dari portal.",
+        "success"
+      );
+    }
 
   </script>
 
