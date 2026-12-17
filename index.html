@@ -617,8 +617,11 @@ document.getElementById("adminForm").addEventListener("submit",async function(ev
   }catch(error){
     adminIdToken=null;await auth.signOut().catch(function(){});
     showMessage(error.message||"Login atau verifikasi Admin gagal.","error");
-  }finally{button.disabled=false;button.textContent="LOGIN ADMIN"}
-}
+  }finally{
+    button.disabled=false;
+    button.textContent="LOGIN ADMIN";
+  }
+});
 
 async function muatDashboardAdmin(){
   try{
