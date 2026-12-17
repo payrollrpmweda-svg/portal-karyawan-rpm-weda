@@ -37,18 +37,13 @@
       margin-bottom: 26px;
     }
 
-    .logo {
-      width: 65px;
-      height: 65px;
-      background: #123e70;
-      color: white;
-      border-radius: 16px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+    /* LOGO PERUSAHAAN */
+    .company-logo {
+      width: 110px;
+      height: 110px;
+      object-fit: contain;
+      display: block;
       margin: 0 auto 15px;
-      font-size: 23px;
-      font-weight: bold;
     }
 
     h1 {
@@ -178,6 +173,11 @@
       .container {
         padding: 25px 20px;
       }
+
+      .company-logo {
+        width: 95px;
+        height: 95px;
+      }
     }
   </style>
 </head>
@@ -187,21 +187,34 @@
   <div class="container">
 
     <div class="header">
-      <div class="logo">RPM</div>
+
+      <!-- LOGO RPM -->
+      <img
+        src="rpm.png"
+        alt="Logo PT RPM WEDA"
+        class="company-logo">
+
       <h1>PORTAL KARYAWAN</h1>
       <p class="subtitle">PT RPM WEDA</p>
+
     </div>
 
     <div class="tabs">
-      <button class="tab active" id="employeeTab"
+
+      <button
+        class="tab active"
+        id="employeeTab"
         onclick="showLogin('employee')">
         KARYAWAN
       </button>
 
-      <button class="tab" id="adminTab"
+      <button
+        class="tab"
+        id="adminTab"
         onclick="showLogin('admin')">
         ADMIN PAYROLL
       </button>
+
     </div>
 
     <!-- LOGIN KARYAWAN -->
@@ -209,6 +222,7 @@
 
       <div class="form-group">
         <label>Username</label>
+
         <input
           type="text"
           id="employeeUsername"
@@ -219,6 +233,7 @@
 
       <div class="form-group">
         <label>Password</label>
+
         <input
           type="password"
           id="employeePassword"
@@ -238,6 +253,7 @@
 
       <div class="form-group">
         <label>Email Admin</label>
+
         <input
           type="email"
           id="adminEmail"
@@ -248,6 +264,7 @@
 
       <div class="form-group">
         <label>Password Admin</label>
+
         <input
           type="password"
           id="adminPassword"
@@ -256,7 +273,10 @@
           required>
       </div>
 
-      <button class="btn" id="adminLoginButton" type="submit">
+      <button
+        class="btn"
+        id="adminLoginButton"
+        type="submit">
         LOGIN ADMIN
       </button>
 
@@ -276,6 +296,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 
   <script>
+
     /**************************************************
      * KONFIGURASI FIREBASE
      **************************************************/
@@ -298,26 +319,37 @@
      **************************************************/
 
     function showLogin(type) {
-      const employeeForm = document.getElementById("employeeForm");
-      const adminForm = document.getElementById("adminForm");
 
-      const employeeTab = document.getElementById("employeeTab");
-      const adminTab = document.getElementById("adminTab");
+      const employeeForm =
+        document.getElementById("employeeForm");
+
+      const adminForm =
+        document.getElementById("adminForm");
+
+      const employeeTab =
+        document.getElementById("employeeTab");
+
+      const adminTab =
+        document.getElementById("adminTab");
 
       clearMessage();
 
       if (type === "admin") {
+
         employeeForm.classList.add("hidden");
         adminForm.classList.remove("hidden");
 
         employeeTab.classList.remove("active");
         adminTab.classList.add("active");
+
       } else {
+
         adminForm.classList.add("hidden");
         employeeForm.classList.remove("hidden");
 
         adminTab.classList.remove("active");
         employeeTab.classList.add("active");
+
       }
     }
 
@@ -326,17 +358,23 @@
      **************************************************/
 
     function showMessage(text, type) {
-      const message = document.getElementById("message");
+
+      const message =
+        document.getElementById("message");
 
       message.textContent = text;
       message.className = "message " + type;
+
     }
 
     function clearMessage() {
-      const message = document.getElementById("message");
+
+      const message =
+        document.getElementById("message");
 
       message.textContent = "";
       message.className = "message";
+
     }
 
     /**************************************************
@@ -362,10 +400,11 @@
 
         try {
 
-          const result = await auth.signInWithEmailAndPassword(
-            email,
-            password
-          );
+          const result =
+            await auth.signInWithEmailAndPassword(
+              email,
+              password
+            );
 
           /*
            * Login Firebase berhasil.
@@ -384,7 +423,8 @@
 
         } catch(error) {
 
-          let pesan = "Login gagal. Periksa email dan password.";
+          let pesan =
+            "Login gagal. Periksa email dan password.";
 
           if (
             error.code === "auth/invalid-credential" ||
@@ -395,7 +435,8 @@
           }
 
           if (error.code === "auth/too-many-requests") {
-            pesan = "Terlalu banyak percobaan. Coba kembali nanti.";
+            pesan =
+              "Terlalu banyak percobaan. Coba kembali nanti.";
           }
 
           showMessage(pesan, "error");
