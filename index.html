@@ -63,6 +63,7 @@ h1 {
   padding: 5px;
   border-radius: 9px;
   margin-bottom: 25px;
+  gap: 3px;
 }
 
 .tab {
@@ -74,7 +75,7 @@ h1 {
   background: transparent;
   color: #526477;
   font-weight: bold;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .tab.active {
@@ -425,6 +426,16 @@ td {
   margin-bottom: 18px;
 }
 
+.activation-info {
+  background: #edf5ff;
+  color: #174d83;
+  border-radius: 9px;
+  padding: 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
 @media(max-width:650px) {
   body {
     padding: 8px;
@@ -450,6 +461,11 @@ td {
   .admin-top .btn {
     width: 100%;
   }
+
+  .tab {
+    font-size: 10px;
+    padding: 11px 3px;
+  }
 }
 </style>
 </head>
@@ -467,8 +483,9 @@ td {
     <p class="subtitle">PT RPM WEDA</p>
   </div>
 
-  <!-- PILIHAN LOGIN -->
+  <!-- PILIHAN LOGIN DAN AKTIVASI -->
   <div class="tabs" id="loginTabs">
+
     <button class="tab active"
             id="employeeTab"
             type="button"
@@ -477,15 +494,24 @@ td {
     </button>
 
     <button class="tab"
+            id="activationTab"
+            type="button"
+            onclick="showLogin('activation')">
+      AKTIVASI AKUN
+    </button>
+
+    <button class="tab"
             id="adminTab"
             type="button"
             onclick="showLogin('admin')">
       ADMIN PAYROLL
     </button>
+
   </div>
 
   <!-- LOGIN KARYAWAN -->
   <form id="employeeForm">
+
     <div class="form-group">
       <label for="employeeUsername">Username</label>
       <input type="text"
@@ -510,10 +536,92 @@ td {
             style="width:100%">
       LOGIN KARYAWAN
     </button>
+
+  </form>
+
+  <!-- AKTIVASI AKUN KARYAWAN -->
+  <form id="activationForm" class="hidden">
+
+    <div class="activation-info">
+      <strong>AKTIVASI AKUN PERTAMA KALI</strong><br>
+      Masukkan Nomor ID dan NIK yang terdaftar di perusahaan.
+      Setelah data cocok, Anda dapat membuat username dan password sendiri.
+    </div>
+
+    <div class="form-group">
+      <label for="activationNomorId">Nomor ID Karyawan</label>
+      <input type="text"
+             id="activationNomorId"
+             placeholder="Contoh: HFNCRPM147"
+             maxlength="30"
+             autocomplete="off"
+             required>
+      <p class="help-text">
+        Masukkan Nomor ID tanpa tanda hubung (-).
+      </p>
+    </div>
+
+    <div class="form-group">
+      <label for="activationNik">NIK</label>
+      <input type="text"
+             id="activationNik"
+             inputmode="numeric"
+             maxlength="16"
+             placeholder="Masukkan 16 digit NIK"
+             autocomplete="off"
+             required>
+    </div>
+
+    <div class="form-group">
+      <label for="activationUsername">Buat Username</label>
+      <input type="text"
+             id="activationUsername"
+             minlength="4"
+             maxlength="30"
+             placeholder="Buat username Anda"
+             autocomplete="username"
+             required>
+      <p class="help-text">
+        4–30 karakter. Gunakan huruf, angka, titik, atau garis bawah.
+      </p>
+    </div>
+
+    <div class="form-group">
+      <label for="activationPassword">Buat Password</label>
+      <input type="password"
+             id="activationPassword"
+             minlength="6"
+             placeholder="Buat password minimal 6 karakter"
+             autocomplete="new-password"
+             required>
+    </div>
+
+    <div class="form-group">
+      <label for="activationPasswordConfirm">Konfirmasi Password</label>
+      <input type="password"
+             id="activationPasswordConfirm"
+             minlength="6"
+             placeholder="Masukkan ulang password"
+             autocomplete="new-password"
+             required>
+    </div>
+
+    <button class="btn btn-green"
+            id="activationButton"
+            type="submit"
+            style="width:100%">
+      AKTIVASI AKUN SEKARANG
+    </button>
+
+    <p class="help-text">
+      Jika Anda mengalami masalah aktivasi, silakan hubungi Admin Payroll.
+    </p>
+
   </form>
 
   <!-- LOGIN ADMIN -->
   <form id="adminForm" class="hidden">
+
     <div class="form-group">
       <label for="adminEmail">Email Admin</label>
       <input type="email"
@@ -538,6 +646,7 @@ td {
             style="width:100%">
       LOGIN ADMIN
     </button>
+
   </form>
 
 
@@ -561,6 +670,7 @@ td {
             onclick="logoutKaryawan()">
       KELUAR
     </button>
+
   </div>
 
 
@@ -879,11 +989,17 @@ function showLogin(type) {
   document.getElementById("employeeForm")
     .classList.toggle("hidden", type !== "employee");
 
+  document.getElementById("activationForm")
+    .classList.toggle("hidden", type !== "activation");
+
   document.getElementById("adminForm")
     .classList.toggle("hidden", type !== "admin");
 
   document.getElementById("employeeTab")
     .classList.toggle("active", type === "employee");
+
+  document.getElementById("activationTab")
+    .classList.toggle("active", type === "activation");
 
   document.getElementById("adminTab")
     .classList.toggle("active", type === "admin");
@@ -910,6 +1026,106 @@ function clearMessage() {
   message.textContent = "";
   message.className = "message";
 }
+
+
+/************************************************************
+ * AKTIVASI AKUN KARYAWAN
+ ************************************************************/
+document.getElementById("activationForm")
+.addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  const nomorId = document
+    .getElementById("activationNomorId").value
+    .replace(/[-\s]/g, "")
+    .toUpperCase();
+
+  const nik = document
+    .getElementById("activationNik").value.trim();
+
+  const username = document
+    .getElementById("activationUsername").value.trim();
+
+  const password = document
+    .getElementById("activationPassword").value;
+
+  const passwordConfirm = document
+    .getElementById("activationPasswordConfirm").value;
+
+  const button = document.getElementById("activationButton");
+
+  clearMessage();
+
+  if (!nomorId) {
+    showMessage("Nomor ID wajib diisi.", "error");
+    return;
+  }
+
+  if (!/^[0-9]{16}$/.test(nik)) {
+    showMessage("NIK harus terdiri dari 16 digit angka.", "error");
+    return;
+  }
+
+  if (!/^[A-Za-z0-9._]{4,30}$/.test(username)) {
+    showMessage(
+      "Username harus 4–30 karakter dan hanya boleh menggunakan huruf, angka, titik, atau garis bawah.",
+      "error"
+    );
+    return;
+  }
+
+  if (password.length < 6) {
+    showMessage("Password minimal 6 karakter.", "error");
+    return;
+  }
+
+  if (password !== passwordConfirm) {
+    showMessage("Konfirmasi password tidak sama.", "error");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "MEMPROSES AKTIVASI...";
+
+  try {
+
+    const result = await apiRequest({
+      action: "aktivasiKaryawan",
+      nomorId: nomorId,
+      nik: nik,
+      username: username,
+      password: password
+    });
+
+    document.getElementById("activationForm").reset();
+
+    document.getElementById("employeeUsername").value =
+      result.username || username;
+
+    showLogin("employee");
+
+    showMessage(
+      result.message ||
+      "Aktivasi akun berhasil. Silakan login menggunakan username dan password.",
+      "success"
+    );
+
+  } catch (error) {
+
+    showMessage(
+      "AKTIVASI GAGAL:\n" + error.message,
+      "error"
+    );
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "AKTIVASI AKUN SEKARANG";
+
+  }
+
+});
 
 
 /************************************************************
@@ -948,6 +1164,7 @@ document.getElementById("employeeForm")
 
     document.getElementById("loginTabs").classList.add("hidden");
     document.getElementById("employeeForm").classList.add("hidden");
+    document.getElementById("activationForm").classList.add("hidden");
     document.getElementById("adminForm").classList.add("hidden");
 
     document.getElementById("employeeDashboard")
@@ -1201,6 +1418,7 @@ document.getElementById("adminForm")
 
     document.getElementById("loginTabs").classList.add("hidden");
     document.getElementById("employeeForm").classList.add("hidden");
+    document.getElementById("activationForm").classList.add("hidden");
     document.getElementById("adminForm").classList.add("hidden");
 
     document.getElementById("adminDashboard")
@@ -1277,6 +1495,7 @@ async function muatDashboardAdmin() {
     );
 
   }
+
 }
 
 
@@ -1408,7 +1627,6 @@ async function muatDaftarKaryawan() {
       actionCell.appendChild(statusButton);
 
       // TOMBOL RESET AKUN
-      // Hanya muncul jika karyawan AKTIF dan akun AKTIF.
       if (
         String(k.status).trim().toUpperCase() === "AKTIF" &&
         String(k.statusAkun).trim().toUpperCase() === "AKTIF" &&
@@ -1732,6 +1950,7 @@ async function logoutAdmin() {
   showLogin("admin");
 
   showMessage("Anda telah keluar dari portal.", "success");
+
 }
 
 </script>
