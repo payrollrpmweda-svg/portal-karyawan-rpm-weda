@@ -168,6 +168,7 @@ input:focus, select:focus {
   font-size: 13px;
   line-height: 1.5;
   overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
 .message.error {
@@ -1373,6 +1374,7 @@ async function muatDaftarKaryawan() {
 
       const actionCell = document.createElement("td");
 
+      // TOMBOL EDIT
       const editButton = document.createElement("button");
       editButton.className = "btn btn-small";
       editButton.textContent = "EDIT";
@@ -1384,6 +1386,7 @@ async function muatDaftarKaryawan() {
 
       actionCell.appendChild(editButton);
 
+      // TOMBOL AKTIFKAN / NONAKTIFKAN
       const statusButton = document.createElement("button");
       statusButton.className =
         "btn btn-small " +
@@ -1404,6 +1407,27 @@ async function muatDaftarKaryawan() {
 
       actionCell.appendChild(statusButton);
 
+      // TOMBOL RESET AKUN
+      // Hanya muncul jika karyawan AKTIF dan akun AKTIF.
+      if (
+        String(k.status).trim().toUpperCase() === "AKTIF" &&
+        String(k.statusAkun).trim().toUpperCase() === "AKTIF" &&
+        String(k.username || "").trim() !== ""
+      ) {
+
+        const resetButton = document.createElement("button");
+
+        resetButton.className = "btn btn-small btn-red";
+        resetButton.textContent = "RESET AKUN";
+        resetButton.type = "button";
+
+        resetButton.addEventListener("click", function() {
+          resetAkunKaryawan(k, resetButton);
+        });
+
+        actionCell.appendChild(resetButton);
+      }
+
       row.appendChild(actionCell);
       tbody.appendChild(row);
 
@@ -1417,6 +1441,74 @@ async function muatDaftarKaryawan() {
     showMessage(error.message, "error");
 
   }
+
+}
+
+
+/************************************************************
+ * RESET AKUN KARYAWAN
+ ************************************************************/
+async function resetAkunKaryawan(karyawan, button) {
+
+  const konfirmasi = confirm(
+    "PERINGATAN RESET AKUN\n\n" +
+    "Nama: " + karyawan.nama + "\n" +
+    "Nomor ID: " + karyawan.nomorId + "\n\n" +
+    "Reset akan menghapus username dan mengembalikan " +
+    "status akun menjadi Belum Aktivasi.\n\n" +
+    "Setelah proses ini, Anda WAJIB menghapus akun Firebase " +
+    "karyawan secara manual melalui Authentication > Users.\n\n" +
+    "Data karyawan dan slip gaji tidak akan dihapus.\n\n" +
+    "Apakah Anda yakin ingin melanjutkan?"
+  );
+
+  if (!konfirmasi) return;
+
+  button.disabled = true;
+  button.textContent = "MEMPROSES...";
+
+  try {
+
+    const token = await ambilTokenAdmin();
+
+    const result = await apiRequest({
+      action: "resetAkunKaryawanAdmin",
+      idToken: token,
+      nomorId: karyawan.nomorId
+    });
+
+    const pesan =
+      "RESET DATA AKUN BERHASIL.\n\n" +
+      "Karyawan: " + karyawan.nama + "\n" +
+      "Nomor ID: " + karyawan.nomorId + "\n\n" +
+      "EMAIL FIREBASE YANG HARUS DIHAPUS:\n" +
+      result.firebaseEmail + "\n\n" +
+      "LANGKAH SELANJUTNYA:\n" +
+      "1. Buka Firebase Console.\n" +
+      "2. Pilih Authentication.\n" +
+      "3. Buka Users.\n" +
+      "4. Cari email Firebase di atas.\n" +
+      "5. Hapus akun tersebut.\n\n" +
+      "JANGAN izinkan karyawan melakukan aktivasi ulang " +
+      "sebelum akun Firebase lama dihapus.";
+
+    showMessage(pesan, "success");
+
+    await muatDashboardAdmin();
+    await muatDaftarKaryawan();
+
+  } catch (error) {
+
+    showMessage(
+      "RESET AKUN GAGAL:\n" + error.message,
+      "error"
+    );
+
+    button.disabled = false;
+    button.textContent = "RESET AKUN";
+
+  }
+
 }
 
 
@@ -1516,12 +1608,12 @@ function mulaiEditKaryawan(k) {
   document.getElementById("formNik").value = k.nik || "";
   document.getElementById("formNama").value = k.nama || "";
   document.getElementById("formJabatan").value = k.jabatan || "";
+
   document.getElementById("formStatus").value =
     String(k.status).toUpperCase() === "TIDAK AKTIF"
       ? "TIDAK AKTIF"
       : "AKTIF";
 
-  // Nomor ID adalah identitas permanen.
   document.getElementById("formNomorId").readOnly = true;
 
   document.getElementById("saveEmployeeButton").textContent =
