@@ -1,0 +1,433 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Karyawan RPM WEDA</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #102c54, #1765a5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 15px 45px rgba(0,0,0,.2);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .logo {
+      width: 65px;
+      height: 65px;
+      background: #123e70;
+      color: white;
+      border-radius: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto 15px;
+      font-size: 23px;
+      font-weight: bold;
+    }
+
+    h1 {
+      color: #153b65;
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #777;
+      font-size: 13px;
+    }
+
+    .tabs {
+      display: flex;
+      background: #edf2f8;
+      padding: 5px;
+      border-radius: 9px;
+      margin-bottom: 25px;
+    }
+
+    .tab {
+      flex: 1;
+      border: none;
+      padding: 12px 5px;
+      cursor: pointer;
+      border-radius: 7px;
+      background: transparent;
+      color: #526477;
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .tab.active {
+      background: #174d83;
+      color: white;
+    }
+
+    .form-group {
+      margin-bottom: 17px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: #34495e;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #d6dee8;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #1765a5;
+      box-shadow: 0 0 0 2px rgba(23,101,165,.1);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      background: #174d83;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+
+    .btn:hover {
+      background: #10375f;
+    }
+
+    .btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .message {
+      display: none;
+      margin-top: 17px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .message.error {
+      display: block;
+      background: #fff0f0;
+      color: #b42318;
+    }
+
+    .message.success {
+      display: block;
+      background: #eaf8ef;
+      color: #18753b;
+    }
+
+    .message.info {
+      display: block;
+      background: #edf5ff;
+      color: #174d83;
+    }
+
+    .footer {
+      margin-top: 25px;
+      text-align: center;
+      font-size: 11px;
+      color: #999;
+      line-height: 1.6;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media(max-width:480px) {
+      .container {
+        padding: 25px 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <div class="header">
+      <div class="logo">RPM</div>
+      <h1>PORTAL KARYAWAN</h1>
+      <p class="subtitle">PT RPM WEDA</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="employeeTab"
+        onclick="showLogin('employee')">
+        KARYAWAN
+      </button>
+
+      <button class="tab" id="adminTab"
+        onclick="showLogin('admin')">
+        ADMIN PAYROLL
+      </button>
+    </div>
+
+    <!-- LOGIN KARYAWAN -->
+    <form id="employeeForm">
+
+      <div class="form-group">
+        <label>Username</label>
+        <input
+          type="text"
+          id="employeeUsername"
+          placeholder="Masukkan username"
+          autocomplete="username"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input
+          type="password"
+          id="employeePassword"
+          placeholder="Masukkan password"
+          autocomplete="current-password"
+          required>
+      </div>
+
+      <button class="btn" type="submit">
+        LOGIN KARYAWAN
+      </button>
+
+    </form>
+
+    <!-- LOGIN ADMIN -->
+    <form id="adminForm" class="hidden">
+
+      <div class="form-group">
+        <label>Email Admin</label>
+        <input
+          type="email"
+          id="adminEmail"
+          placeholder="Masukkan email Admin"
+          autocomplete="username"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label>Password Admin</label>
+        <input
+          type="password"
+          id="adminPassword"
+          placeholder="Masukkan password Admin"
+          autocomplete="current-password"
+          required>
+      </div>
+
+      <button class="btn" id="adminLoginButton" type="submit">
+        LOGIN ADMIN
+      </button>
+
+    </form>
+
+    <div id="message" class="message"></div>
+
+    <div class="footer">
+      PT RPM WEDA<br>
+      Sistem Informasi Slip Gaji Karyawan
+    </div>
+
+  </div>
+
+  <!-- FIREBASE SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+
+  <script>
+    /**************************************************
+     * KONFIGURASI FIREBASE
+     **************************************************/
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD_Xw_FICO4MTWySmd6RJeTq3TH5Q488gQ",
+      authDomain: "portal-karyawan-rpm-weda.firebaseapp.com",
+      projectId: "portal-karyawan-rpm-weda",
+      storageBucket: "portal-karyawan-rpm-weda.firebasestorage.app",
+      messagingSenderId: "938160625057",
+      appId: "1:938160625057:web:e602024807f8df20d6a7e0"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+
+    const auth = firebase.auth();
+
+    /**************************************************
+     * PERPINDAHAN LOGIN
+     **************************************************/
+
+    function showLogin(type) {
+      const employeeForm = document.getElementById("employeeForm");
+      const adminForm = document.getElementById("adminForm");
+
+      const employeeTab = document.getElementById("employeeTab");
+      const adminTab = document.getElementById("adminTab");
+
+      clearMessage();
+
+      if (type === "admin") {
+        employeeForm.classList.add("hidden");
+        adminForm.classList.remove("hidden");
+
+        employeeTab.classList.remove("active");
+        adminTab.classList.add("active");
+      } else {
+        adminForm.classList.add("hidden");
+        employeeForm.classList.remove("hidden");
+
+        adminTab.classList.remove("active");
+        employeeTab.classList.add("active");
+      }
+    }
+
+    /**************************************************
+     * PESAN SISTEM
+     **************************************************/
+
+    function showMessage(text, type) {
+      const message = document.getElementById("message");
+
+      message.textContent = text;
+      message.className = "message " + type;
+    }
+
+    function clearMessage() {
+      const message = document.getElementById("message");
+
+      message.textContent = "";
+      message.className = "message";
+    }
+
+    /**************************************************
+     * LOGIN ADMIN
+     **************************************************/
+
+    document.getElementById("adminForm")
+      .addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const email =
+          document.getElementById("adminEmail").value.trim();
+
+        const password =
+          document.getElementById("adminPassword").value;
+
+        const button =
+          document.getElementById("adminLoginButton");
+
+        button.disabled = true;
+        button.textContent = "MEMERIKSA...";
+
+        try {
+
+          const result = await auth.signInWithEmailAndPassword(
+            email,
+            password
+          );
+
+          /*
+           * Login Firebase berhasil.
+           * Hak Admin belum diberikan di frontend.
+           * Backend harus memverifikasi ID Token dan ADMIN_UID.
+           */
+
+          showMessage(
+            "Login Firebase berhasil. Identitas Admin sudah " +
+            "terautentikasi, tetapi verifikasi hak Admin dan " +
+            "dashboard belum dihubungkan ke backend.",
+            "info"
+          );
+
+          console.log("Login Firebase berhasil.");
+
+        } catch(error) {
+
+          let pesan = "Login gagal. Periksa email dan password.";
+
+          if (
+            error.code === "auth/invalid-credential" ||
+            error.code === "auth/wrong-password" ||
+            error.code === "auth/user-not-found"
+          ) {
+            pesan = "Email atau password tidak sesuai.";
+          }
+
+          if (error.code === "auth/too-many-requests") {
+            pesan = "Terlalu banyak percobaan. Coba kembali nanti.";
+          }
+
+          showMessage(pesan, "error");
+
+        } finally {
+
+          button.disabled = false;
+          button.textContent = "LOGIN ADMIN";
+
+        }
+
+      });
+
+    /**************************************************
+     * LOGIN KARYAWAN
+     **************************************************/
+
+    document.getElementById("employeeForm")
+      .addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        showMessage(
+          "Login karyawan belum diaktifkan. " +
+          "Backend untuk pencarian username dan autentikasi " +
+          "karyawan sedang menunggu integrasi.",
+          "info"
+        );
+
+      });
+
+  </script>
+
+</body>
+</html>
