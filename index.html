@@ -5,645 +5,133 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Karyawan RPM WEDA</title>
-
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: Arial, sans-serif;
-}
-
-body {
-  min-height: 100vh;
-  background: linear-gradient(135deg,#102c54,#1765a5);
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 20px;
-}
-
-.container {
-  width: 100%;
-  max-width: 1050px;
-  background: #fff;
-  border-radius: 16px;
-  padding: 30px;
-  box-shadow: 0 15px 45px rgba(0,0,0,.2);
-  margin: 15px auto;
-}
-
-.header {
-  text-align: center;
-  margin-bottom: 25px;
-}
-
-.company-logo {
-  width: 100px;
-  height: 100px;
-  object-fit: contain;
-  display: block;
-  margin: 0 auto 12px;
-}
-
-h1 {
-  color: #153b65;
-  font-size: 22px;
-  margin-bottom: 8px;
-}
-
-.subtitle {
-  color: #777;
-  font-size: 13px;
-}
-
-.tabs {
-  display: flex;
-  background: #edf2f8;
-  padding: 5px;
-  border-radius: 9px;
-  margin-bottom: 25px;
-  gap: 3px;
-}
-
-.tab {
-  flex: 1;
-  border: none;
-  padding: 12px 5px;
-  cursor: pointer;
-  border-radius: 7px;
-  background: transparent;
-  color: #526477;
-  font-weight: bold;
-  font-size: 12px;
-}
-
-.tab.active {
-  background: #174d83;
-  color: white;
-}
-
-.form-group {
-  margin-bottom: 15px;
-}
-
-label {
-  display: block;
-  margin-bottom: 7px;
-  font-size: 13px;
-  color: #34495e;
-  font-weight: bold;
-}
-
-input, select {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #d6dee8;
-  border-radius: 8px;
-  font-size: 14px;
-  outline: none;
-  background: white;
-}
-
-input:focus, select:focus {
-  border-color: #1765a5;
-  box-shadow: 0 0 0 2px rgba(23,101,165,.1);
-}
-
-.btn {
-  padding: 13px 16px;
-  background: #174d83;
-  border: none;
-  border-radius: 8px;
-  color: white;
-  font-size: 13px;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 5px;
-}
-
-.btn:hover {
-  background: #10375f;
-}
-
-.btn:disabled {
-  opacity: .6;
-  cursor: not-allowed;
-}
-
-.btn-secondary {
-  background: #68798b;
-}
-
-.btn-secondary:hover {
-  background: #4d5d6d;
-}
-
-.btn-green {
-  background: #18753b;
-}
-
-.btn-green:hover {
-  background: #125b2d;
-}
-
-.btn-red {
-  background: #b42318;
-}
-
-.btn-red:hover {
-  background: #8f1c14;
-}
-
-.btn-small {
-  padding: 8px 10px;
-  font-size: 11px;
-  margin: 2px;
-}
-
-/* PASSWORD TAMPIL / SEMBUNYI */
-.password-wrapper {
-  display: flex;
-  width: 100%;
-  position: relative;
-}
-
-.password-wrapper input {
-  flex: 1;
-  min-width: 0;
-  padding-right: 75px;
-}
-
-.toggle-password {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  border: none;
-  background: #edf2f8;
-  color: #174d83;
-  border-radius: 5px;
-  padding: 7px 9px;
-  font-size: 11px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.message {
-  display: none;
-  margin-top: 17px;
-  padding: 12px;
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-
-.message.error {
-  display: block;
-  background: #fff0f0;
-  color: #b42318;
-}
-
-.message.success {
-  display: block;
-  background: #eaf8ef;
-  color: #18753b;
-}
-
-.message.info {
-  display: block;
-  background: #edf5ff;
-  color: #174d83;
-}
-
-.footer {
-  margin-top: 25px;
-  text-align: center;
-  font-size: 11px;
-  color: #999;
-  line-height: 1.6;
-}
-
-.hidden {
-  display: none !important;
-}
-
-.dashboard {
-  margin-top: 10px;
-}
-
-.employee-info {
-  background: #edf5ff;
-  border-radius: 10px;
-  padding: 15px;
-  margin-bottom: 15px;
-  color: #174d83;
-  line-height: 1.6;
-  font-size: 13px;
-}
-
-.employee-info strong {
-  font-size: 16px;
-}
-
-/* SAMBUTAN KARYAWAN */
-.welcome-box {
-  background: linear-gradient(135deg,#edf7ff,#f5f9ff);
-  border: 1px solid #d7e8f7;
-  border-left: 5px solid #18753b;
-  border-radius: 10px;
-  padding: 20px;
-  margin-bottom: 25px;
-  line-height: 1.7;
-  color: #34495e;
-}
-
-.welcome-box h2 {
-  color: #174d83;
-  font-size: 19px;
-  margin-bottom: 10px;
-}
-
-.welcome-box p {
-  font-size: 13px;
-  margin-bottom: 8px;
-}
-
-.welcome-box .welcome-period {
-  color: #18753b;
-  font-weight: bold;
-}
-
-.welcome-box .welcome-closing {
-  margin-top: 12px;
-  margin-bottom: 0;
-  color: #174d83;
-  font-weight: bold;
-}
-
-.section-title {
-  color: #153b65;
-  font-size: 17px;
-  margin-bottom: 14px;
-}
-
-.slip-item {
-  border: 1px solid #dce4ed;
-  border-radius: 9px;
-  padding: 14px;
-  margin-bottom: 12px;
-}
-
-.slip-item strong {
-  color: #153b65;
-  font-size: 14px;
-}
-
-.slip-item p {
-  color: #777;
-  font-size: 12px;
-  margin: 7px 0 12px;
-}
-
-.download-btn {
-  width: 100%;
-  padding: 11px;
-  background: #174d83;
-  color: white;
-  border: none;
-  border-radius: 7px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.download-btn:disabled {
-  opacity: .6;
-  cursor: not-allowed;
-}
-
-.empty-slip {
-  background: #f5f7fa;
-  border-radius: 9px;
-  padding: 20px;
-  color: #777;
-  font-size: 13px;
-  text-align: center;
-  line-height: 1.6;
-}
-
-/* DASHBOARD ADMIN */
-.admin-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 20px;
-}
-
-.admin-top h2 {
-  color: #153b65;
-  font-size: 19px;
-}
-
-.admin-cards {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 12px;
-  margin-bottom: 25px;
-}
-
-.stat-card {
-  padding: 18px;
-  border-radius: 10px;
-  background: #edf5ff;
-  border: 1px solid #dce8f5;
-}
-
-.stat-card p {
-  font-size: 12px;
-  color: #64748b;
-  margin-bottom: 8px;
-}
-
-.stat-card strong {
-  color: #174d83;
-  font-size: 25px;
-}
-
-.admin-section {
-  border: 1px solid #e1e7ef;
-  border-radius: 10px;
-  padding: 18px;
-  margin-bottom: 20px;
-}
-
-.admin-section h3 {
-  color: #153b65;
-  font-size: 16px;
-  margin-bottom: 15px;
-}
-
-.admin-toolbar {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 15px;
-}
-
-.admin-toolbar input {
-  flex: 1;
-  min-width: 180px;
-}
-
-.table-wrapper {
-  width: 100%;
-  overflow-x: auto;
-}
-
-table {
-  border-collapse: collapse;
-  width: 100%;
-  min-width: 850px;
-  font-size: 12px;
-}
-
-th, td {
-  padding: 11px 9px;
-  border-bottom: 1px solid #e7ebf0;
-  text-align: left;
-  vertical-align: middle;
-}
-
-th {
-  background: #edf2f8;
-  color: #174d83;
-  white-space: nowrap;
-}
-
-td {
-  color: #445466;
-}
-
-.status {
-  display: inline-block;
-  padding: 5px 8px;
-  border-radius: 20px;
-  font-size: 10px;
-  font-weight: bold;
-  white-space: nowrap;
-}
-
-.status-active {
-  background: #e6f7ec;
-  color: #18753b;
-}
-
-.status-inactive {
-  background: #fff0f0;
-  color: #b42318;
-}
-
-.status-pending {
-  background: #fff6df;
-  color: #946200;
-}
-
-.form-panel {
-  background: #f7f9fc;
-  border: 1px solid #dce4ed;
-  border-radius: 10px;
-  padding: 18px;
-  margin-bottom: 20px;
-}
-
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(2,1fr);
-  gap: 0 15px;
-}
-
-.form-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-}
-
-.help-text {
-  color: #778494;
-  font-size: 11px;
-  line-height: 1.5;
-  margin-top: 6px;
-}
-
-.admin-identity {
-  background: #edf5ff;
-  color: #174d83;
-  padding: 12px;
-  border-radius: 8px;
-  font-size: 13px;
-  margin-bottom: 18px;
-}
-
-.activation-info {
-  background: #edf5ff;
-  color: #174d83;
-  border-radius: 9px;
-  padding: 14px;
-  font-size: 12px;
-  line-height: 1.6;
-  margin-bottom: 18px;
-}
-
-/* PANEL SINKRONISASI */
-.sync-info {
-  background: #edf5ff;
-  border: 1px solid #dce8f5;
-  border-radius: 9px;
-  padding: 13px;
-  color: #174d83;
-  font-size: 12px;
-  line-height: 1.6;
-  margin-bottom: 15px;
-}
-
-.sync-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.sync-actions .btn {
-  margin-top: 0;
-}
-
-.sync-result {
-  display: none;
-  margin-top: 15px;
-  padding: 14px;
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 1.7;
-  white-space: pre-line;
-}
-
-.sync-result.success {
-  display: block;
-  background: #eaf8ef;
-  color: #18753b;
-}
-
-.sync-result.error {
-  display: block;
-  background: #fff0f0;
-  color: #b42318;
-}
-
-.sync-result.info {
-  display: block;
-  background: #edf5ff;
-  color: #174d83;
-}
-
-@media(max-width:650px) {
-  body {
-    padding: 8px;
-  }
-
-  .container {
-    padding: 20px 15px;
-    margin: 5px auto;
-  }
-
-  .admin-cards {
-    grid-template-columns: repeat(2,1fr);
-  }
-
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .admin-top {
-    align-items: flex-start;
-  }
-
-  .admin-top .btn {
-    width: 100%;
-  }
-
-  .tab {
-    font-size: 10px;
-    padding: 11px 3px;
-  }
-
-  .sync-actions .btn {
-    width: 100%;
-  }
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{min-height:100vh;background:linear-gradient(135deg,#102c54,#1765a5);display:flex;justify-content:center;align-items:flex-start;padding:20px}
+.container{width:100%;max-width:1050px;background:#fff;border-radius:16px;padding:30px;box-shadow:0 15px 45px rgba(0,0,0,.2);margin:15px auto}
+.header{text-align:center;margin-bottom:25px}
+.company-logo{width:100px;height:100px;object-fit:contain;display:block;margin:0 auto 12px}
+h1{color:#153b65;font-size:22px;margin-bottom:8px}
+.subtitle{color:#777;font-size:13px}
+.tabs{display:flex;background:#edf2f8;padding:5px;border-radius:9px;margin-bottom:25px;gap:3px}
+.tab{flex:1;border:none;padding:12px 5px;cursor:pointer;border-radius:7px;background:transparent;color:#526477;font-weight:bold;font-size:12px}
+.tab.active{background:#174d83;color:white}
+.form-group{margin-bottom:15px}
+label{display:block;margin-bottom:7px;font-size:13px;color:#34495e;font-weight:bold}
+input,select{width:100%;padding:12px;border:1px solid #d6dee8;border-radius:8px;font-size:14px;outline:none;background:white}
+input:focus,select:focus{border-color:#1765a5;box-shadow:0 0 0 2px rgba(23,101,165,.1)}
+.btn{padding:13px 16px;background:#174d83;border:none;border-radius:8px;color:white;font-size:13px;font-weight:bold;cursor:pointer;margin-top:5px}
+.btn:hover{background:#10375f}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-secondary{background:#68798b}
+.btn-secondary:hover{background:#4d5d6d}
+.btn-green{background:#18753b}
+.btn-green:hover{background:#125b2d}
+.btn-red{background:#b42318}
+.btn-red:hover{background:#8f1c14}
+.btn-small{padding:8px 10px;font-size:11px;margin:2px}
+.password-wrapper{display:flex;width:100%;position:relative}
+.password-wrapper input{flex:1;min-width:0;padding-right:75px}
+.toggle-password{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:#edf2f8;color:#174d83;border-radius:5px;padding:7px 9px;font-size:11px;font-weight:bold;cursor:pointer}
+.message{display:none;margin-top:17px;padding:12px;border-radius:8px;font-size:13px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-line}
+.message.error{display:block;background:#fff0f0;color:#b42318}
+.message.success{display:block;background:#eaf8ef;color:#18753b}
+.message.info{display:block;background:#edf5ff;color:#174d83}
+.footer{margin-top:25px;text-align:center;font-size:11px;color:#999;line-height:1.6}
+.hidden{display:none!important}
+.dashboard{margin-top:10px}
+.employee-info{background:#edf5ff;border-radius:10px;padding:15px;margin-bottom:15px;color:#174d83;line-height:1.6;font-size:13px}
+.employee-info strong{font-size:16px}
+.welcome-box{background:linear-gradient(135deg,#edf7ff,#f5f9ff);border:1px solid #d7e8f7;border-left:5px solid #18753b;border-radius:10px;padding:20px;margin-bottom:25px;line-height:1.7;color:#34495e}
+.welcome-box h2{color:#174d83;font-size:19px;margin-bottom:10px}
+.welcome-box p{font-size:13px;margin-bottom:8px}
+.welcome-box .welcome-period{color:#18753b;font-weight:bold}
+.welcome-box .welcome-closing{margin-top:12px;margin-bottom:0;color:#174d83;font-weight:bold}
+.section-title{color:#153b65;font-size:17px;margin-bottom:14px}
+.slip-item{border:1px solid #dce4ed;border-radius:9px;padding:14px;margin-bottom:12px}
+.slip-item strong{color:#153b65;font-size:14px}
+.slip-item p{color:#777;font-size:12px;margin:7px 0 12px}
+.download-btn{width:100%;padding:11px;background:#174d83;color:white;border:none;border-radius:7px;font-weight:bold;cursor:pointer}
+.download-btn:disabled{opacity:.6;cursor:not-allowed}
+.empty-slip{background:#f5f7fa;border-radius:9px;padding:20px;color:#777;font-size:13px;text-align:center;line-height:1.6}
+.admin-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.admin-top h2{color:#153b65;font-size:19px}
+.admin-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:25px}
+.stat-card{padding:18px;border-radius:10px;background:#edf5ff;border:1px solid #dce8f5}
+.stat-card p{font-size:12px;color:#64748b;margin-bottom:8px}
+.stat-card strong{color:#174d83;font-size:25px}
+.admin-section{border:1px solid #e1e7ef;border-radius:10px;padding:18px;margin-bottom:20px}
+.admin-section h3{color:#153b65;font-size:16px;margin-bottom:15px}
+.admin-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.admin-toolbar input{flex:1;min-width:180px}
+.table-wrapper{width:100%;overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:850px;font-size:12px}
+th,td{padding:11px 9px;border-bottom:1px solid #e7ebf0;text-align:left;vertical-align:middle}
+th{background:#edf2f8;color:#174d83;white-space:nowrap}
+td{color:#445466}
+.status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:bold;white-space:nowrap}
+.status-active{background:#e6f7ec;color:#18753b}
+.status-inactive{background:#fff0f0;color:#b42318}
+.status-pending{background:#fff6df;color:#946200}
+.form-panel{background:#f7f9fc;border:1px solid #dce4ed;border-radius:10px;padding:18px;margin-bottom:20px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 15px}
+.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.help-text{color:#778494;font-size:11px;line-height:1.5;margin-top:6px}
+.admin-identity{background:#edf5ff;color:#174d83;padding:12px;border-radius:8px;font-size:13px;margin-bottom:18px}
+.activation-info{background:#edf5ff;color:#174d83;border-radius:9px;padding:14px;font-size:12px;line-height:1.6;margin-bottom:18px}
+.sync-info{background:#edf5ff;border:1px solid #dce8f5;border-radius:9px;padding:13px;color:#174d83;font-size:12px;line-height:1.6;margin-bottom:15px}
+.sync-actions{display:flex;gap:8px;flex-wrap:wrap}
+.sync-actions .btn{margin-top:0}
+.sync-result{display:none;margin-top:15px;padding:14px;border-radius:8px;font-size:13px;line-height:1.7;white-space:pre-line}
+.sync-result.success{display:block;background:#eaf8ef;color:#18753b}
+.sync-result.error{display:block;background:#fff0f0;color:#b42318}
+.sync-result.info{display:block;background:#edf5ff;color:#174d83}
+@media(max-width:650px){
+body{padding:8px}
+.container{padding:20px 15px;margin:5px auto}
+.admin-cards{grid-template-columns:repeat(2,1fr)}
+.form-grid{grid-template-columns:1fr}
+.admin-top{align-items:flex-start}
+.admin-top .btn{width:100%}
+.tab{font-size:10px;padding:11px 3px}
+.sync-actions .btn{width:100%}
 }
 </style>
 </head>
-
 <body>
-
 <div class="container">
-
   <div class="header">
-    <img src="logo%20rpm.png"
-         alt="Logo PT RPM WEDA"
-         class="company-logo">
-
+    <img src="logo%20rpm.png" alt="Logo PT RPM WEDA" class="company-logo">
     <h1>PORTAL KARYAWAN</h1>
     <p class="subtitle">PT RPM WEDA</p>
   </div>
 
-  <!-- PILIHAN LOGIN DAN AKTIVASI -->
   <div class="tabs" id="loginTabs">
-    <button class="tab active" id="employeeTab" type="button"
-            onclick="showLogin('employee')">KARYAWAN</button>
-
-    <button class="tab" id="activationTab" type="button"
-            onclick="showLogin('activation')">AKTIVASI AKUN</button>
-
-    <button class="tab" id="adminTab" type="button"
-            onclick="showLogin('admin')">ADMIN PAYROLL</button>
+    <button class="tab active" id="employeeTab" type="button" onclick="showLogin('employee')">KARYAWAN</button>
+    <button class="tab" id="activationTab" type="button" onclick="showLogin('activation')">AKTIVASI AKUN</button>
+    <button class="tab" id="adminTab" type="button" onclick="showLogin('admin')">ADMIN PAYROLL</button>
   </div>
 
-  <!-- LOGIN KARYAWAN -->
   <form id="employeeForm">
     <div class="form-group">
       <label for="employeeUsername">Username</label>
-      <input type="text" id="employeeUsername"
-             placeholder="Masukkan username"
-             autocomplete="username" required>
+      <input type="text" id="employeeUsername" placeholder="Masukkan username" autocomplete="username" required>
     </div>
-
     <div class="form-group">
       <label for="employeePassword">Password</label>
       <div class="password-wrapper">
-        <input type="password" id="employeePassword"
-               placeholder="Masukkan password"
-               autocomplete="current-password" required>
-        <button type="button" class="toggle-password"
-                onclick="togglePasswordVisibility('employeePassword', this)">
-          LIHAT
-        </button>
+        <input type="password" id="employeePassword" placeholder="Masukkan password" autocomplete="current-password" required>
+        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('employeePassword',this)">LIHAT</button>
       </div>
     </div>
-
-    <button class="btn" id="employeeLoginButton"
-            type="submit" style="width:100%">
-      LOGIN KARYAWAN
-    </button>
+    <button class="btn" id="employeeLoginButton" type="submit" style="width:100%">LOGIN KARYAWAN</button>
   </form>
 
-  <!-- AKTIVASI AKUN KARYAWAN -->
+  <!-- AKTIVASI AKUN -->
   <form id="activationForm" class="hidden">
     <div class="activation-info">
       <strong>AKTIVASI AKUN PERTAMA KALI</strong><br>
-      Pilih perusahaan, masukkan nomor urut dan NIK yang terdaftar.
+      Pilih perusahaan, masukkan Nomor ID dan NIK yang terdaftar.
       Setelah data cocok, Anda dapat membuat username dan password sendiri.
     </div>
 
@@ -658,234 +146,131 @@ td {
     </div>
 
     <div class="form-group">
-      <label for="activationNomorUrut">Nomor Urut Karyawan</label>
-      <input type="text" id="activationNomorUrut"
-             inputmode="numeric" maxlength="10"
-             placeholder="Contoh: 001"
-             autocomplete="off" required>
+      <label for="activationNomorId">Nomor ID</label>
+      <input type="text" id="activationNomorId" inputmode="numeric" maxlength="10" placeholder="Contoh: 001" autocomplete="off" required>
       <p class="help-text">
-        Masukkan nomor urut saja, tanpa kode perusahaan.
-        Contoh: 001, 004, 0202.
+        Masukkan Nomor ID Anda sesuai data karyawan. Contoh: 001, 004, 0202.
       </p>
     </div>
 
     <div class="form-group">
       <label for="activationNik">NIK</label>
-      <input type="text" id="activationNik" inputmode="numeric"
-             maxlength="16" placeholder="Masukkan 16 digit NIK"
-             autocomplete="off" required>
+      <input type="text" id="activationNik" inputmode="numeric" maxlength="16" placeholder="Masukkan 16 digit NIK" autocomplete="off" required>
     </div>
 
     <div class="form-group">
       <label for="activationUsername">Buat Username</label>
-      <input type="text" id="activationUsername"
-             minlength="4" maxlength="30"
-             placeholder="Buat username Anda"
-             autocomplete="username" required>
-      <p class="help-text">
-        4–30 karakter. Gunakan huruf, angka, titik, atau garis bawah.
-      </p>
+      <input type="text" id="activationUsername" minlength="4" maxlength="30" placeholder="Buat username Anda" autocomplete="username" required>
+      <p class="help-text">4–30 karakter. Gunakan huruf, angka, titik, atau garis bawah.</p>
     </div>
 
     <div class="form-group">
       <label for="activationPassword">Buat Password</label>
       <div class="password-wrapper">
-        <input type="password" id="activationPassword"
-               minlength="6"
-               placeholder="Buat password minimal 6 karakter"
-               autocomplete="new-password" required>
-        <button type="button" class="toggle-password"
-                onclick="togglePasswordVisibility('activationPassword', this)">
-          LIHAT
-        </button>
+        <input type="password" id="activationPassword" minlength="6" placeholder="Buat password minimal 6 karakter" autocomplete="new-password" required>
+        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('activationPassword',this)">LIHAT</button>
       </div>
     </div>
 
     <div class="form-group">
       <label for="activationPasswordConfirm">Konfirmasi Password</label>
       <div class="password-wrapper">
-        <input type="password" id="activationPasswordConfirm"
-               minlength="6" placeholder="Masukkan ulang password"
-               autocomplete="new-password" required>
-        <button type="button" class="toggle-password"
-                onclick="togglePasswordVisibility('activationPasswordConfirm', this)">
-          LIHAT
-        </button>
+        <input type="password" id="activationPasswordConfirm" minlength="6" placeholder="Masukkan ulang password" autocomplete="new-password" required>
+        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('activationPasswordConfirm',this)">LIHAT</button>
       </div>
     </div>
 
-    <button class="btn btn-green" id="activationButton"
-            type="submit" style="width:100%">
-      AKTIVASI AKUN SEKARANG
-    </button>
-
-    <p class="help-text">
-      Jika Anda mengalami masalah aktivasi, silakan hubungi Admin Payroll.
-    </p>
+    <button class="btn btn-green" id="activationButton" type="submit" style="width:100%">AKTIVASI AKUN SEKARANG</button>
+    <p class="help-text">Jika Anda mengalami masalah aktivasi, silakan hubungi Admin Payroll.</p>
   </form>
 
-  <!-- LOGIN ADMIN -->
   <form id="adminForm" class="hidden">
     <div class="form-group">
       <label for="adminEmail">Email Admin</label>
-      <input type="email" id="adminEmail"
-             placeholder="Masukkan email Admin"
-             autocomplete="username" required>
+      <input type="email" id="adminEmail" placeholder="Masukkan email Admin" autocomplete="username" required>
     </div>
-
     <div class="form-group">
       <label for="adminPassword">Password Admin</label>
       <div class="password-wrapper">
-        <input type="password" id="adminPassword"
-               placeholder="Masukkan password Admin"
-               autocomplete="current-password" required>
-        <button type="button" class="toggle-password"
-                onclick="togglePasswordVisibility('adminPassword', this)">
-          LIHAT
-        </button>
+        <input type="password" id="adminPassword" placeholder="Masukkan password Admin" autocomplete="current-password" required>
+        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('adminPassword',this)">LIHAT</button>
       </div>
     </div>
-
-    <button class="btn" id="adminLoginButton"
-            type="submit" style="width:100%">
-      LOGIN ADMIN
-    </button>
+    <button class="btn" id="adminLoginButton" type="submit" style="width:100%">LOGIN ADMIN</button>
   </form>
 
-  <!-- DASHBOARD KARYAWAN -->
   <div id="employeeDashboard" class="dashboard hidden">
-
     <div class="employee-info">
       <strong id="employeeName">Nama Karyawan</strong>
       <p id="employeeId"></p>
       <p id="employeePosition"></p>
     </div>
-
     <div id="employeeWelcome" class="welcome-box">
       <h2>Halo!</h2>
       <p>Selamat datang di Portal Karyawan RPM WEDA.</p>
     </div>
-
     <h2 class="section-title">DAFTAR SLIP GAJI</h2>
-
-    <div id="slipList">
-      <div class="empty-slip">Memuat data slip gaji...</div>
-    </div>
-
-    <button class="btn btn-secondary" type="button"
-            onclick="logoutKaryawan()">KELUAR</button>
+    <div id="slipList"><div class="empty-slip">Memuat data slip gaji...</div></div>
+    <button class="btn btn-secondary" type="button" onclick="logoutKaryawan()">KELUAR</button>
   </div>
 
-  <!-- DASHBOARD ADMIN -->
   <div id="adminDashboard" class="dashboard hidden">
-
     <div class="admin-identity">
       <strong>ADMIN PAYROLL</strong>
       <p id="adminIdentity"></p>
       <p>Hak akses Admin telah diverifikasi.</p>
     </div>
-
     <div class="admin-top">
       <h2>DASHBOARD ADMIN</h2>
-      <button class="btn btn-secondary" type="button"
-              onclick="logoutAdmin()">KELUAR</button>
+      <button class="btn btn-secondary" type="button" onclick="logoutAdmin()">KELUAR</button>
     </div>
 
-    <!-- STATISTIK -->
     <div class="admin-cards">
-      <div class="stat-card">
-        <p>Total Karyawan</p><strong id="statTotal">0</strong>
-      </div>
-      <div class="stat-card">
-        <p>Karyawan Aktif</p><strong id="statAktif">0</strong>
-      </div>
-      <div class="stat-card">
-        <p>Karyawan Tidak Aktif</p><strong id="statTidakAktif">0</strong>
-      </div>
-      <div class="stat-card">
-        <p>Akun Aktif</p><strong id="statAkunAktif">0</strong>
-      </div>
-      <div class="stat-card">
-        <p>Belum Aktivasi</p><strong id="statBelumAktivasi">0</strong>
-      </div>
-      <div class="stat-card">
-        <p>Total Slip Gaji</p><strong id="statSlip">0</strong>
-      </div>
+      <div class="stat-card"><p>Total Karyawan</p><strong id="statTotal">0</strong></div>
+      <div class="stat-card"><p>Karyawan Aktif</p><strong id="statAktif">0</strong></div>
+      <div class="stat-card"><p>Karyawan Tidak Aktif</p><strong id="statTidakAktif">0</strong></div>
+      <div class="stat-card"><p>Akun Aktif</p><strong id="statAkunAktif">0</strong></div>
+      <div class="stat-card"><p>Belum Aktivasi</p><strong id="statBelumAktivasi">0</strong></div>
+      <div class="stat-card"><p>Total Slip Gaji</p><strong id="statSlip">0</strong></div>
     </div>
 
-    <!-- PANEL SINKRONISASI SLIP GAJI -->
     <div class="admin-section">
       <h3>SINKRONISASI SLIP GAJI</h3>
-
-      <div class="sync-info">
-        Pilih bulan gaji yang akan disinkronkan.
-        Sistem akan membaca folder Google Drive dan hanya
-        memproses folder yang sesuai dengan bulan pilihan.
-        Data periode lainnya tidak dihapus.
-      </div>
-
+      <div class="sync-info">Pilih bulan gaji yang akan disinkronkan. Sistem akan membaca folder Google Drive dan hanya memproses folder yang sesuai dengan bulan pilihan. Data periode lainnya tidak dihapus.</div>
       <div class="form-group">
         <label for="syncPeriodSelect">Bulan Gaji</label>
-        <select id="syncPeriodSelect">
-          <option value="">Memuat daftar bulan gaji...</option>
-        </select>
-        <p class="help-text" id="syncPeriodInfo">
-          Daftar bulan gaji diambil dari folder Google Drive.
-        </p>
+        <select id="syncPeriodSelect"><option value="">Memuat daftar bulan gaji...</option></select>
+        <p class="help-text" id="syncPeriodInfo">Daftar bulan gaji diambil dari folder Google Drive.</p>
       </div>
-
       <div class="sync-actions">
-        <button class="btn btn-secondary" type="button"
-                id="refreshPeriodButton"
-                onclick="muatDaftarPeriodeSinkronisasi()">
-          MUAT ULANG DAFTAR BULAN
-        </button>
-
-        <button class="btn btn-green" type="button"
-                id="syncPeriodButton"
-                onclick="jalankanSinkronisasiPeriode()">
-          SINKRONKAN BULAN TERPILIH
-        </button>
+        <button class="btn btn-secondary" type="button" id="refreshPeriodButton" onclick="muatDaftarPeriodeSinkronisasi()">MUAT ULANG DAFTAR BULAN</button>
+        <button class="btn btn-green" type="button" id="syncPeriodButton" onclick="jalankanSinkronisasiPeriode()">SINKRONKAN BULAN TERPILIH</button>
       </div>
-
       <div id="syncResult" class="sync-result"></div>
     </div>
 
-    <!-- FORM TAMBAH / EDIT -->
     <div class="admin-section">
       <h3 id="formKaryawanTitle">TAMBAH KARYAWAN BARU</h3>
-
       <div id="formKaryawan" class="form-panel">
         <form id="employeeAdminForm">
           <div class="form-grid">
-
             <div class="form-group">
               <label for="formNomorId">Nomor ID</label>
-              <input type="text" id="formNomorId"
-                     placeholder="Contoh: HFNC-RPM-147" required>
-              <p class="help-text">
-                Nomor ID permanen. Tidak boleh sama dengan data lain.
-              </p>
+              <input type="text" id="formNomorId" placeholder="Contoh: HFNC-RPM-147" required>
+              <p class="help-text">Nomor ID permanen. Tidak boleh sama dengan data lain.</p>
             </div>
-
             <div class="form-group">
               <label for="formNik">NIK</label>
-              <input type="text" id="formNik" inputmode="numeric"
-                     maxlength="16" placeholder="16 digit NIK" required>
+              <input type="text" id="formNik" inputmode="numeric" maxlength="16" placeholder="16 digit NIK" required>
             </div>
-
             <div class="form-group">
               <label for="formNama">Nama Karyawan</label>
-              <input type="text" id="formNama"
-                     maxlength="100" placeholder="Nama lengkap" required>
+              <input type="text" id="formNama" maxlength="100" placeholder="Nama lengkap" required>
             </div>
-
             <div class="form-group">
               <label for="formJabatan">Jabatan</label>
-              <input type="text" id="formJabatan"
-                     maxlength="100" placeholder="Jabatan karyawan" required>
+              <input type="text" id="formJabatan" maxlength="100" placeholder="Jabatan karyawan" required>
             </div>
-
             <div class="form-group">
               <label for="formStatus">Status Karyawan</label>
               <select id="formStatus" required>
@@ -894,52 +279,26 @@ td {
               </select>
             </div>
           </div>
-
           <div class="form-actions">
-            <button class="btn btn-green" id="saveEmployeeButton"
-                    type="submit">SIMPAN KARYAWAN</button>
-
-            <button class="btn btn-secondary hidden"
-                    id="cancelEditButton" type="button"
-                    onclick="batalEditKaryawan()">BATAL EDIT</button>
+            <button class="btn btn-green" id="saveEmployeeButton" type="submit">SIMPAN KARYAWAN</button>
+            <button class="btn btn-secondary hidden" id="cancelEditButton" type="button" onclick="batalEditKaryawan()">BATAL EDIT</button>
           </div>
-
-          <p class="help-text" id="formHelp">
-            Karyawan baru akan memiliki status akun Belum Aktivasi.
-            Akun Firebase dibuat ketika karyawan melakukan aktivasi.
-          </p>
+          <p class="help-text" id="formHelp">Karyawan baru akan memiliki status akun Belum Aktivasi. Akun Firebase dibuat ketika karyawan melakukan aktivasi.</p>
         </form>
       </div>
     </div>
 
-    <!-- DAFTAR KARYAWAN -->
     <div class="admin-section">
       <h3>DATA KARYAWAN</h3>
-
       <div class="admin-toolbar">
-        <input type="text" id="searchEmployee"
-               placeholder="Cari nama, Nomor ID, NIK, jabatan, username...">
-
-        <button class="btn" type="button"
-                onclick="muatDaftarKaryawan()">CARI</button>
-
-        <button class="btn btn-secondary" type="button"
-                onclick="resetPencarian()">RESET</button>
+        <input type="text" id="searchEmployee" placeholder="Cari nama, Nomor ID, NIK, jabatan, username...">
+        <button class="btn" type="button" onclick="muatDaftarKaryawan()">CARI</button>
+        <button class="btn btn-secondary" type="button" onclick="resetPencarian()">RESET</button>
       </div>
-
-      <div id="employeeTableMessage" class="help-text">
-        Memuat data karyawan...
-      </div>
-
+      <div id="employeeTableMessage" class="help-text">Memuat data karyawan...</div>
       <div class="table-wrapper">
         <table>
-          <thead>
-            <tr>
-              <th>No.</th><th>Nomor ID</th><th>NIK</th><th>Nama</th>
-              <th>Jabatan</th><th>Status</th><th>Username</th>
-              <th>Status Akun</th><th>Aksi</th>
-            </tr>
-          </thead>
+          <thead><tr><th>No.</th><th>Nomor ID</th><th>NIK</th><th>Nama</th><th>Jabatan</th><th>Status</th><th>Username</th><th>Status Akun</th><th>Aksi</th></tr></thead>
           <tbody id="employeeTableBody"></tbody>
         </table>
       </div>
@@ -947,1307 +306,511 @@ td {
   </div>
 
   <div id="message" class="message"></div>
-
-  <div class="footer">
-    PT RPM WEDA<br>
-    Sistem Informasi Slip Gaji Karyawan
-  </div>
-
+  <div class="footer">PT RPM WEDA<br>Sistem Informasi Slip Gaji Karyawan</div>
 </div>
 
-<!-- FIREBASE SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-
 <script>
+const API_URL="https://script.google.com/macros/s/AKfycbwF7jBgpm2NUMR9gx9MDRR7uB2RQYY3oGBra5MXpa2LeEZlzPereJBLwqlj_uZLKm9atQ/exec";
 
-/************************************************************
- * KONFIGURASI BACKEND
- ************************************************************/
-const API_URL =
-"https://script.google.com/macros/s/AKfycbwF7jBgpm2NUMR9gx9MDRR7uB2RQYY3oGBra5MXpa2LeEZlzPereJBLwqlj_uZLKm9atQ/exec";
-
-/************************************************************
- * KONFIGURASI FIREBASE
- ************************************************************/
-const firebaseConfig = {
-  apiKey: "AIzaSyD_Xw_FICO4MTWySmd6RJeTq3TH5Q488gQ",
-  authDomain: "portal-karyawan-rpm-weda.firebaseapp.com",
-  projectId: "portal-karyawan-rpm-weda",
-  storageBucket: "portal-karyawan-rpm-weda.firebasestorage.app",
-  messagingSenderId: "938160625057",
-  appId: "1:938160625057:web:e602024807f8df20d6a7e0"
+const firebaseConfig={
+  apiKey:"AIzaSyD_Xw_FICO4MTWySmd6RJeTq3TH5Q488gQ",
+  authDomain:"portal-karyawan-rpm-weda.firebaseapp.com",
+  projectId:"portal-karyawan-rpm-weda",
+  storageBucket:"portal-karyawan-rpm-weda.firebasestorage.app",
+  messagingSenderId:"938160625057",
+  appId:"1:938160625057:web:e602024807f8df20d6a7e0"
 };
 
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
+const auth=firebase.auth();
 
-/************************************************************
- * STATUS SESI
- ************************************************************/
-let employeeIdToken = null;
-let employeeTokenExpiresAt = 0;
-let adminIdToken = null;
-let modeEditKaryawan = false;
+let employeeIdToken=null;
+let employeeTokenExpiresAt=0;
+let adminIdToken=null;
+let modeEditKaryawan=false;
 
-/************************************************************
- * KOMUNIKASI BACKEND
- ************************************************************/
-async function apiRequest(data) {
+async function apiRequest(data){
   let response;
-
-  try {
-    response = await fetch(API_URL, {
-      method: "POST",
-      redirect: "follow",
-      headers: {
-        "Content-Type": "text/plain;charset=utf-8"
-      },
-      body: JSON.stringify(data)
+  try{
+    response=await fetch(API_URL,{
+      method:"POST",
+      redirect:"follow",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(data)
     });
-  } catch (error) {
-    throw new Error(
-      "Tidak dapat terhubung ke backend. Periksa koneksi internet."
-    );
+  }catch(error){
+    throw new Error("Tidak dapat terhubung ke backend. Periksa koneksi internet.");
   }
-
-  if (!response.ok) {
-    throw new Error("Backend memberikan respons HTTP " + response.status);
-  }
-
+  if(!response.ok)throw new Error("Backend memberikan respons HTTP "+response.status);
   let result;
-
-  try {
-    result = await response.json();
-  } catch (error) {
-    throw new Error("Respons backend tidak dapat dibaca.");
-  }
-
-  if (!result.success) {
-    throw new Error(result.message || "Permintaan gagal.");
-  }
-
+  try{result=await response.json()}catch(error){throw new Error("Respons backend tidak dapat dibaca.")}
+  if(!result.success)throw new Error(result.message||"Permintaan gagal.");
   return result;
 }
 
-/************************************************************
- * TAMPIL / SEMBUNYIKAN PASSWORD
- ************************************************************/
-function togglePasswordVisibility(inputId, button) {
-  const input = document.getElementById(inputId);
-
-  if (!input) return;
-
-  if (input.type === "password") {
-    input.type = "text";
-    button.textContent = "SEMBUNYIKAN";
-    button.setAttribute("aria-label", "Sembunyikan password");
-  } else {
-    input.type = "password";
-    button.textContent = "LIHAT";
-    button.setAttribute("aria-label", "Tampilkan password");
+function togglePasswordVisibility(inputId,button){
+  const input=document.getElementById(inputId);
+  if(!input)return;
+  if(input.type==="password"){
+    input.type="text";
+    button.textContent="SEMBUNYIKAN";
+    button.setAttribute("aria-label","Sembunyikan password");
+  }else{
+    input.type="password";
+    button.textContent="LIHAT";
+    button.setAttribute("aria-label","Tampilkan password");
   }
 }
 
-/************************************************************
- * TOKEN ADMIN TERBARU
- ************************************************************/
-async function ambilTokenAdmin() {
-  if (!auth.currentUser) {
-    adminIdToken = null;
+async function ambilTokenAdmin(){
+  if(!auth.currentUser){
+    adminIdToken=null;
     throw new Error("Sesi Admin tidak tersedia. Silakan login kembali.");
   }
-
-  adminIdToken = await auth.currentUser.getIdToken();
+  adminIdToken=await auth.currentUser.getIdToken();
   return adminIdToken;
 }
 
-/************************************************************
- * TAMPILAN LOGIN
- ************************************************************/
-function showLogin(type) {
-  document.getElementById("employeeForm")
-    .classList.toggle("hidden", type !== "employee");
-
-  document.getElementById("activationForm")
-    .classList.toggle("hidden", type !== "activation");
-
-  document.getElementById("adminForm")
-    .classList.toggle("hidden", type !== "admin");
-
-  document.getElementById("employeeTab")
-    .classList.toggle("active", type === "employee");
-
-  document.getElementById("activationTab")
-    .classList.toggle("active", type === "activation");
-
-  document.getElementById("adminTab")
-    .classList.toggle("active", type === "admin");
-
+function showLogin(type){
+  document.getElementById("employeeForm").classList.toggle("hidden",type!=="employee");
+  document.getElementById("activationForm").classList.toggle("hidden",type!=="activation");
+  document.getElementById("adminForm").classList.toggle("hidden",type!=="admin");
+  document.getElementById("employeeTab").classList.toggle("active",type==="employee");
+  document.getElementById("activationTab").classList.toggle("active",type==="activation");
+  document.getElementById("adminTab").classList.toggle("active",type==="admin");
   clearMessage();
 }
 
-/************************************************************
- * PESAN
- ************************************************************/
-function showMessage(text, type) {
-  const message = document.getElementById("message");
-  message.textContent = text;
-  message.className = "message " + type;
+function showMessage(text,type){
+  const message=document.getElementById("message");
+  message.textContent=text;
+  message.className="message "+type;
+}
+function clearMessage(){
+  const message=document.getElementById("message");
+  message.textContent="";
+  message.className="message";
+}
+function hanyaAngka(input){input.value=input.value.replace(/\D/g,"")}
+
+document.getElementById("activationNomorId").addEventListener("input",function(){hanyaAngka(this)});
+document.getElementById("activationNik").addEventListener("input",function(){hanyaAngka(this)});
+document.getElementById("formNik").addEventListener("input",function(){hanyaAngka(this)});
+
+function ambilNilaiUrutanPeriode(bulanGaji){
+  const teks=String(bulanGaji||"").trim().toLowerCase().replace(/\s+/g," ");
+  const cocok=teks.match(/^([a-z]+)\s+(\d{4})$/);
+  if(!cocok)return null;
+  const namaBulan=cocok[1],tahun=Number(cocok[2]);
+  const daftarBulan={jan:1,januari:1,feb:2,februari:2,mar:3,maret:3,apr:4,april:4,mei:5,jun:6,juni:6,jul:7,juli:7,agu:8,agt:8,agustus:8,sep:9,september:9,okt:10,oktober:10,nov:11,november:11,des:12,desember:12};
+  const bulan=daftarBulan[namaBulan];
+  if(!bulan||!tahun)return null;
+  return tahun*100+bulan;
 }
 
-function clearMessage() {
-  const message = document.getElementById("message");
-  message.textContent = "";
-  message.className = "message";
-}
-
-/************************************************************
- * FILTER INPUT ANGKA
- * Mempertahankan angka nol di depan.
- ************************************************************/
-function hanyaAngka(input) {
-  input.value = input.value.replace(/\D/g, "");
-}
-
-document.getElementById("activationNomorUrut")
-  .addEventListener("input", function() {
-    hanyaAngka(this);
-  });
-
-document.getElementById("activationNik")
-  .addEventListener("input", function() {
-    hanyaAngka(this);
-  });
-
-document.getElementById("formNik")
-  .addEventListener("input", function() {
-    hanyaAngka(this);
-  });
-
-/************************************************************
- * MENENTUKAN URUTAN BULAN GAJI
- ************************************************************/
-function ambilNilaiUrutanPeriode(bulanGaji) {
-  const teks = String(bulanGaji || "")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, " ");
-
-  const cocok = teks.match(/^([a-z]+)\s+(\d{4})$/);
-
-  if (!cocok) return null;
-
-  const namaBulan = cocok[1];
-  const tahun = Number(cocok[2]);
-
-  const daftarBulan = {
-    jan: 1, januari: 1,
-    feb: 2, februari: 2,
-    mar: 3, maret: 3,
-    apr: 4, april: 4,
-    mei: 5,
-    jun: 6, juni: 6,
-    jul: 7, juli: 7,
-    agu: 8, agt: 8, agustus: 8,
-    sep: 9, september: 9,
-    okt: 10, oktober: 10,
-    nov: 11, november: 11,
-    des: 12, desember: 12
-  };
-
-  const bulan = daftarBulan[namaBulan];
-
-  if (!bulan || !tahun) return null;
-
-  return tahun * 100 + bulan;
-}
-
-/************************************************************
- * MENAMPILKAN SAMBUTAN KARYAWAN
- ************************************************************/
-function tampilkanSambutanKaryawan(namaKaryawan, daftarSlip) {
-  const welcome = document.getElementById("employeeWelcome");
+function tampilkanSambutanKaryawan(namaKaryawan,daftarSlip){
+  const welcome=document.getElementById("employeeWelcome");
   welcome.replaceChildren();
-
-  const nama = document.createElement("h2");
-  nama.textContent = "Halo, " + (namaKaryawan || "Karyawan") + "! 👋";
+  const nama=document.createElement("h2");
+  nama.textContent="Halo, "+(namaKaryawan||"Karyawan")+"! 👋";
   welcome.appendChild(nama);
-
-  const slip = Array.isArray(daftarSlip) ? daftarSlip : [];
-
-  if (slip.length === 0) {
-    const pesan = document.createElement("p");
-    pesan.textContent =
-      "Selamat datang di Portal Karyawan RPM WEDA. " +
-      "Saat ini belum ada slip gaji yang tersedia untuk akun Anda.";
+  const slip=Array.isArray(daftarSlip)?daftarSlip:[];
+  if(slip.length===0){
+    const pesan=document.createElement("p");
+    pesan.textContent="Selamat datang di Portal Karyawan RPM WEDA. Saat ini belum ada slip gaji yang tersedia untuk akun Anda.";
     welcome.appendChild(pesan);
-  } else {
-    let slipTerbaru = null;
-    let nilaiTerbaru = -1;
-
-    slip.forEach(function(item) {
-      const nilai = ambilNilaiUrutanPeriode(item.bulanGaji);
-
-      if (nilai !== null && nilai > nilaiTerbaru) {
-        nilaiTerbaru = nilai;
-        slipTerbaru = item;
-      }
+  }else{
+    let slipTerbaru=null,nilaiTerbaru=-1;
+    slip.forEach(function(item){
+      const nilai=ambilNilaiUrutanPeriode(item.bulanGaji);
+      if(nilai!==null&&nilai>nilaiTerbaru){nilaiTerbaru=nilai;slipTerbaru=item}
     });
-
-    if (slipTerbaru) {
-      const pesan = document.createElement("p");
-      pesan.textContent =
-        "Kabar baik! Slip gaji Anda untuk periode ";
-
-      const periode = document.createElement("span");
-      periode.className = "welcome-period";
-      periode.textContent = slipTerbaru.bulanGaji;
-
-      const akhir = document.createElement("span");
-      akhir.textContent = " kini sudah tersedia dan siap diunduh.";
-
-      pesan.appendChild(periode);
-      pesan.appendChild(akhir);
-      welcome.appendChild(pesan);
-    } else {
-      const pesan = document.createElement("p");
-      pesan.textContent =
-        "Slip gaji Anda sudah tersedia. Silakan periksa daftar " +
-        "di bawah ini untuk melihat periode dan mengunduh slip gaji.";
-      welcome.appendChild(pesan);
+    const pesan=document.createElement("p");
+    if(slipTerbaru){
+      pesan.textContent="Kabar baik! Slip gaji Anda untuk periode "+slipTerbaru.bulanGaji+" kini sudah tersedia dan siap diunduh.";
+    }else{
+      pesan.textContent="Slip gaji Anda sudah tersedia. Silakan periksa daftar di bawah ini untuk melihat periode dan mengunduh slip gaji.";
     }
+    welcome.appendChild(pesan);
   }
-
-  const petunjuk = document.createElement("p");
-  petunjuk.textContent =
-    "Silakan buka daftar slip gaji di bawah ini untuk melihat " +
-    "dan mengunduh slip Anda.";
+  const petunjuk=document.createElement("p");
+  petunjuk.textContent="Silakan buka daftar slip gaji di bawah ini untuk melihat dan mengunduh slip Anda.";
   welcome.appendChild(petunjuk);
-
-  const penutup = document.createElement("p");
-  penutup.className = "welcome-closing";
-  penutup.textContent =
-    "Terima kasih telah menjadi bagian dari keluarga besar RPM WEDA. " +
-    "Salam hangat, Tim Payroll RPM WEDA.";
+  const penutup=document.createElement("p");
+  penutup.className="welcome-closing";
+  penutup.textContent="Terima kasih telah menjadi bagian dari keluarga besar RPM WEDA. Salam hangat, Tim Payroll RPM WEDA.";
   welcome.appendChild(penutup);
 }
 
 /************************************************************
- * AKTIVASI AKUN KARYAWAN
+ * AKTIVASI AKUN - NOMOR ID
  ************************************************************/
-document.getElementById("activationForm")
-.addEventListener("submit", async function(event) {
+document.getElementById("activationForm").addEventListener("submit",async function(event){
   event.preventDefault();
-
-  const tenant = document
-    .getElementById("activationTenant").value;
-
-  // Tetap berupa STRING agar angka nol di depan tidak hilang.
-  const nomorUrut = document
-    .getElementById("activationNomorUrut").value.trim();
-
-  const nomorId = tenant + "-RPM-" + nomorUrut;
-
-  const nik = document
-    .getElementById("activationNik").value.trim();
-
-  const username = document
-    .getElementById("activationUsername").value.trim();
-
-  const password = document
-    .getElementById("activationPassword").value;
-
-  const passwordConfirm = document
-    .getElementById("activationPasswordConfirm").value;
-
-  const button = document.getElementById("activationButton");
-
+  const tenant=document.getElementById("activationTenant").value;
+  const nomorIdInput=document.getElementById("activationNomorId").value.trim();
+  const nomorId=tenant+"-RPM-"+nomorIdInput;
+  const nik=document.getElementById("activationNik").value.trim();
+  const username=document.getElementById("activationUsername").value.trim();
+  const password=document.getElementById("activationPassword").value;
+  const passwordConfirm=document.getElementById("activationPasswordConfirm").value;
+  const button=document.getElementById("activationButton");
   clearMessage();
 
-  if (!["HFNC", "HXRI", "HNNM"].includes(tenant)) {
-    showMessage("Silakan pilih perusahaan.", "error");
-    return;
+  if(!["HFNC","HXRI","HNNM"].includes(tenant)){
+    showMessage("Silakan pilih perusahaan.","error");return;
+  }
+  if(!/^\d{1,10}$/.test(nomorIdInput)){
+    showMessage("Nomor ID harus berupa angka 1–10 digit.","error");return;
+  }
+  if(!/^\d{16}$/.test(nik)){
+    showMessage("NIK harus terdiri dari 16 digit angka.","error");return;
+  }
+  if(!/^[A-Za-z0-9._]{4,30}$/.test(username)){
+    showMessage("Username harus 4–30 karakter dan hanya boleh menggunakan huruf, angka, titik, atau garis bawah.","error");return;
+  }
+  if(password.length<6){
+    showMessage("Password minimal 6 karakter.","error");return;
+  }
+  if(password!==passwordConfirm){
+    showMessage("Konfirmasi password tidak sama.","error");return;
   }
 
-  if (!/^\d{1,10}$/.test(nomorUrut)) {
-    showMessage(
-      "Nomor urut harus berupa angka 1–10 digit.",
-      "error"
-    );
-    return;
-  }
-
-  if (!/^\d{16}$/.test(nik)) {
-    showMessage("NIK harus terdiri dari 16 digit angka.", "error");
-    return;
-  }
-
-  if (!/^[A-Za-z0-9._]{4,30}$/.test(username)) {
-    showMessage(
-      "Username harus 4–30 karakter dan hanya boleh menggunakan huruf, angka, titik, atau garis bawah.",
-      "error"
-    );
-    return;
-  }
-
-  if (password.length < 6) {
-    showMessage("Password minimal 6 karakter.", "error");
-    return;
-  }
-
-  if (password !== passwordConfirm) {
-    showMessage("Konfirmasi password tidak sama.", "error");
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "MEMPROSES AKTIVASI...";
-
-  try {
-    const result = await apiRequest({
-      action: "aktivasiKaryawan",
-      nomorId: nomorId,
-      nik: nik,
-      username: username,
-      password: password
+  button.disabled=true;
+  button.textContent="MEMPROSES AKTIVASI...";
+  try{
+    const result=await apiRequest({
+      action:"aktivasiKaryawan",
+      nomorId:nomorId,
+      nik:nik,
+      username:username,
+      password:password
     });
-
     document.getElementById("activationForm").reset();
-
-    document.getElementById("employeeUsername").value =
-      result.username || username;
-
+    document.getElementById("employeeUsername").value=result.username||username;
     showLogin("employee");
-
-    showMessage(
-      result.message ||
-      "Aktivasi akun berhasil. Silakan login menggunakan username dan password.",
-      "success"
-    );
-
-  } catch (error) {
-    showMessage("AKTIVASI GAGAL:\n" + error.message, "error");
-
-  } finally {
-    button.disabled = false;
-    button.textContent = "AKTIVASI AKUN SEKARANG";
+    showMessage(result.message||"Aktivasi akun berhasil. Silakan login menggunakan username dan password.","success");
+  }catch(error){
+    showMessage("AKTIVASI GAGAL:\n"+error.message,"error");
+  }finally{
+    button.disabled=false;
+    button.textContent="AKTIVASI AKUN SEKARANG";
   }
 });
 
 /************************************************************
  * LOGIN KARYAWAN
  ************************************************************/
-document.getElementById("employeeForm")
-.addEventListener("submit", async function(event) {
+document.getElementById("employeeForm").addEventListener("submit",async function(event){
   event.preventDefault();
-
-  const username = document
-    .getElementById("employeeUsername").value.trim();
-
-  const password = document
-    .getElementById("employeePassword").value;
-
-  const button = document.getElementById("employeeLoginButton");
-
-  button.disabled = true;
-  button.textContent = "MEMERIKSA...";
-  clearMessage();
-
-  try {
-    const result = await apiRequest({
-      action: "loginKaryawan",
-      username: username,
-      password: password
-    });
-
-    employeeIdToken = result.idToken;
-
-    employeeTokenExpiresAt =
-      Date.now() + Number(result.expiresIn || 3600) * 1000;
-
+  const username=document.getElementById("employeeUsername").value.trim();
+  const password=document.getElementById("employeePassword").value;
+  const button=document.getElementById("employeeLoginButton");
+  button.disabled=true;button.textContent="MEMERIKSA...";clearMessage();
+  try{
+    const result=await apiRequest({action:"loginKaryawan",username:username,password:password});
+    employeeIdToken=result.idToken;
+    employeeTokenExpiresAt=Date.now()+Number(result.expiresIn||3600)*1000;
     document.getElementById("loginTabs").classList.add("hidden");
     document.getElementById("employeeForm").classList.add("hidden");
     document.getElementById("activationForm").classList.add("hidden");
     document.getElementById("adminForm").classList.add("hidden");
-
-    document.getElementById("employeeDashboard")
-      .classList.remove("hidden");
-
-    document.getElementById("employeeName").textContent =
-      result.karyawan.nama || "";
-
-    document.getElementById("employeeId").textContent =
-      "Nomor ID: " + (result.karyawan.nomorId || "");
-
-    document.getElementById("employeePosition").textContent =
-      "Jabatan: " + (result.karyawan.jabatan || "");
-
+    document.getElementById("employeeDashboard").classList.remove("hidden");
+    document.getElementById("employeeName").textContent=result.karyawan.nama||"";
+    document.getElementById("employeeId").textContent="Nomor ID: "+(result.karyawan.nomorId||"");
+    document.getElementById("employeePosition").textContent="Jabatan: "+(result.karyawan.jabatan||"");
     await muatDaftarSlip();
-
-  } catch (error) {
-    employeeIdToken = null;
-    employeeTokenExpiresAt = 0;
-    showMessage(error.message, "error");
-
-  } finally {
-    button.disabled = false;
-    button.textContent = "LOGIN KARYAWAN";
+  }catch(error){
+    employeeIdToken=null;employeeTokenExpiresAt=0;showMessage(error.message,"error");
+  }finally{
+    button.disabled=false;button.textContent="LOGIN KARYAWAN";
   }
 });
 
-/************************************************************
- * DAFTAR SLIP
- ************************************************************/
-async function muatDaftarSlip() {
-  const slipList = document.getElementById("slipList");
+async function muatDaftarSlip(){
+  const slipList=document.getElementById("slipList");
   slipList.replaceChildren();
-
-  const loading = document.createElement("div");
-  loading.className = "empty-slip";
-  loading.textContent = "Memuat daftar slip gaji...";
+  const loading=document.createElement("div");
+  loading.className="empty-slip";loading.textContent="Memuat daftar slip gaji...";
   slipList.appendChild(loading);
-
-  try {
-    if (
-      !employeeIdToken ||
-      Date.now() >= employeeTokenExpiresAt
-    ) {
-      throw new Error("Sesi login telah berakhir. Silakan login kembali.");
-    }
-
-    const result = await apiRequest({
-      action: "daftarSlip",
-      idToken: employeeIdToken
-    });
-
-    const daftarSlip = Array.isArray(result.slip)
-      ? result.slip
-      : [];
-
-    tampilkanSambutanKaryawan(
-      result.karyawan && result.karyawan.nama
-        ? result.karyawan.nama
-        : document.getElementById("employeeName").textContent,
-      daftarSlip
-    );
-
+  try{
+    if(!employeeIdToken||Date.now()>=employeeTokenExpiresAt)throw new Error("Sesi login telah berakhir. Silakan login kembali.");
+    const result=await apiRequest({action:"daftarSlip",idToken:employeeIdToken});
+    const daftarSlip=Array.isArray(result.slip)?result.slip:[];
+    tampilkanSambutanKaryawan(result.karyawan&&result.karyawan.nama?result.karyawan.nama:document.getElementById("employeeName").textContent,daftarSlip);
     slipList.replaceChildren();
-
-    if (daftarSlip.length === 0) {
-      const empty = document.createElement("div");
-      empty.className = "empty-slip";
-      empty.textContent = "Belum ada slip gaji yang tersedia.";
-      slipList.appendChild(empty);
-      return;
+    if(daftarSlip.length===0){
+      const empty=document.createElement("div");empty.className="empty-slip";empty.textContent="Belum ada slip gaji yang tersedia.";slipList.appendChild(empty);return;
     }
-
-    daftarSlip.forEach(function(slip) {
-      const item = document.createElement("div");
-      item.className = "slip-item";
-
-      const title = document.createElement("strong");
-      title.textContent = slip.bulanGaji || "Slip Gaji";
-
-      const detail = document.createElement("p");
-      detail.textContent =
-        "Periode kerja: " + (slip.periodeKerja || "-") +
-        " | Dibayar: " + (slip.tanggalDibayar || "-");
-
-      const button = document.createElement("button");
-      button.className = "download-btn";
-      button.type = "button";
-      button.textContent = "UNDUH SLIP GAJI";
-
-      button.addEventListener("click", function() {
-        unduhSlip(slip, button);
-      });
-
-      item.appendChild(title);
-      item.appendChild(detail);
-      item.appendChild(button);
-      slipList.appendChild(item);
+    daftarSlip.forEach(function(slip){
+      const item=document.createElement("div");item.className="slip-item";
+      const title=document.createElement("strong");title.textContent=slip.bulanGaji||"Slip Gaji";
+      const detail=document.createElement("p");detail.textContent="Periode kerja: "+(slip.periodeKerja||"-")+" | Dibayar: "+(slip.tanggalDibayar||"-");
+      const button=document.createElement("button");button.className="download-btn";button.type="button";button.textContent="UNDUH SLIP GAJI";
+      button.addEventListener("click",function(){unduhSlip(slip,button)});
+      item.appendChild(title);item.appendChild(detail);item.appendChild(button);slipList.appendChild(item);
     });
-
-  } catch (error) {
-    tampilkanSambutanKaryawan(
-      document.getElementById("employeeName").textContent,
-      []
-    );
-
+  }catch(error){
+    tampilkanSambutanKaryawan(document.getElementById("employeeName").textContent,[]);
     slipList.replaceChildren();
-
-    const errorBox = document.createElement("div");
-    errorBox.className = "empty-slip";
-    errorBox.textContent = error.message;
-    slipList.appendChild(errorBox);
+    const errorBox=document.createElement("div");errorBox.className="empty-slip";errorBox.textContent=error.message;slipList.appendChild(errorBox);
   }
 }
 
-/************************************************************
- * UNDUH PDF
- ************************************************************/
-async function unduhSlip(slip, button) {
-  if (
-    !employeeIdToken ||
-    Date.now() >= employeeTokenExpiresAt
-  ) {
-    showMessage(
-      "Sesi login telah berakhir. Silakan login kembali.",
-      "error"
-    );
-    return;
+async function unduhSlip(slip,button){
+  if(!employeeIdToken||Date.now()>=employeeTokenExpiresAt){
+    showMessage("Sesi login telah berakhir. Silakan login kembali.","error");return;
   }
-
-  button.disabled = true;
-  button.textContent = "MENGAMBIL PDF...";
-
-  try {
-    const result = await apiRequest({
-      action: "unduhSlip",
-      idToken: employeeIdToken,
-      periodeKerja: slip.periodeKerja,
-      bulanGaji: slip.bulanGaji
-    });
-
-    if (!result.base64) {
-      throw new Error("Data PDF tidak ditemukan.");
-    }
-
-    const binary = atob(result.base64);
-    const bytes = new Uint8Array(binary.length);
-
-    for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i);
-    }
-
-    const blob = new Blob(
-      [bytes],
-      {type: "application/pdf"}
-    );
-
-    const objectUrl = URL.createObjectURL(blob);
-
-    const link = document.createElement("a");
-    link.href = objectUrl;
-    link.download = result.filename || "Slip-Gaji.pdf";
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    setTimeout(function() {
-      URL.revokeObjectURL(objectUrl);
-    }, 60000);
-
-    showMessage("PDF berhasil diunduh.", "success");
-
-  } catch (error) {
-    showMessage(error.message, "error");
-
-  } finally {
-    button.disabled = false;
-    button.textContent = "UNDUH SLIP GAJI";
-  }
+  button.disabled=true;button.textContent="MENGAMBIL PDF...";
+  try{
+    const result=await apiRequest({action:"unduhSlip",idToken:employeeIdToken,periodeKerja:slip.periodeKerja,bulanGaji:slip.bulanGaji});
+    if(!result.base64)throw new Error("Data PDF tidak ditemukan.");
+    const binary=atob(result.base64),bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    const blob=new Blob([bytes],{type:"application/pdf"});
+    const objectUrl=URL.createObjectURL(blob);
+    const link=document.createElement("a");link.href=objectUrl;link.download=result.filename||"Slip-Gaji.pdf";
+    document.body.appendChild(link);link.click();link.remove();
+    setTimeout(function(){URL.revokeObjectURL(objectUrl)},60000);
+    showMessage("PDF berhasil diunduh.","success");
+  }catch(error){showMessage(error.message,"error")}
+  finally{button.disabled=false;button.textContent="UNDUH SLIP GAJI"}
 }
 
-/************************************************************
- * LOGOUT KARYAWAN
- ************************************************************/
-function logoutKaryawan() {
-  employeeIdToken = null;
-  employeeTokenExpiresAt = 0;
-
-  document.getElementById("employeeDashboard")
-    .classList.add("hidden");
-
-  document.getElementById("loginTabs")
-    .classList.remove("hidden");
-
-  document.getElementById("employeeForm")
-    .classList.remove("hidden");
-
-  document.getElementById("employeeUsername").value = "";
-  document.getElementById("employeePassword").value = "";
-
+function logoutKaryawan(){
+  employeeIdToken=null;employeeTokenExpiresAt=0;
+  document.getElementById("employeeDashboard").classList.add("hidden");
+  document.getElementById("loginTabs").classList.remove("hidden");
+  document.getElementById("employeeForm").classList.remove("hidden");
+  document.getElementById("employeeUsername").value="";
+  document.getElementById("employeePassword").value="";
   document.getElementById("slipList").replaceChildren();
   document.getElementById("employeeWelcome").replaceChildren();
-
-  showLogin("employee");
-  showMessage("Anda telah keluar dari portal.", "success");
+  showLogin("employee");showMessage("Anda telah keluar dari portal.","success");
 }
 
 /************************************************************
  * LOGIN ADMIN
  ************************************************************/
-document.getElementById("adminForm")
-.addEventListener("submit", async function(event) {
+document.getElementById("adminForm").addEventListener("submit",async function(event){
   event.preventDefault();
-
-  const email = document.getElementById("adminEmail").value.trim();
-  const password = document.getElementById("adminPassword").value;
-
-  const button = document.getElementById("adminLoginButton");
-
-  button.disabled = true;
-  button.textContent = "MEMERIKSA...";
-  clearMessage();
-
-  try {
-    const credential = await auth.signInWithEmailAndPassword(
-      email,
-      password
-    );
-
-    adminIdToken = await credential.user.getIdToken(true);
-
-    const result = await apiRequest({
-      action: "verifikasiAdmin",
-      idToken: adminIdToken
-    });
-
+  const email=document.getElementById("adminEmail").value.trim();
+  const password=document.getElementById("adminPassword").value;
+  const button=document.getElementById("adminLoginButton");
+  button.disabled=true;button.textContent="MEMERIKSA...";clearMessage();
+  try{
+    const credential=await auth.signInWithEmailAndPassword(email,password);
+    adminIdToken=await credential.user.getIdToken(true);
+    const result=await apiRequest({action:"verifikasiAdmin",idToken:adminIdToken});
     document.getElementById("loginTabs").classList.add("hidden");
     document.getElementById("employeeForm").classList.add("hidden");
     document.getElementById("activationForm").classList.add("hidden");
     document.getElementById("adminForm").classList.add("hidden");
-
-    document.getElementById("adminDashboard")
-      .classList.remove("hidden");
-
-    document.getElementById("adminIdentity").textContent =
-      result.email || email;
-
+    document.getElementById("adminDashboard").classList.remove("hidden");
+    document.getElementById("adminIdentity").textContent=result.email||email;
     clearMessage();
-
     await muatDashboardAdmin();
     await muatDaftarKaryawan();
     await muatDaftarPeriodeSinkronisasi();
-
-  } catch (error) {
-    adminIdToken = null;
-    await auth.signOut().catch(function(){});
-
-    showMessage(
-      error.message || "Login atau verifikasi Admin gagal.",
-      "error"
-    );
-
-  } finally {
-    button.disabled = false;
-    button.textContent = "LOGIN ADMIN";
-  }
-});
-
-/************************************************************
- * DASHBOARD ADMIN - STATISTIK
- ************************************************************/
-async function muatDashboardAdmin() {
-  try {
-    const token = await ambilTokenAdmin();
-
-    const result = await apiRequest({
-      action: "dashboardAdmin",
-      idToken: token
-    });
-
-    const s = result.statistik;
-
-    document.getElementById("statTotal").textContent =
-      s.totalKaryawan ?? 0;
-
-    document.getElementById("statAktif").textContent =
-      s.karyawanAktif ?? 0;
-
-    document.getElementById("statTidakAktif").textContent =
-      s.karyawanTidakAktif ?? 0;
-
-    document.getElementById("statAkunAktif").textContent =
-      s.akunAktif ?? 0;
-
-    document.getElementById("statBelumAktivasi").textContent =
-      s.belumAktivasi ?? 0;
-
-    document.getElementById("statSlip").textContent =
-      s.totalSlip ?? 0;
-
-  } catch (error) {
-    showMessage(
-      "Gagal memuat statistik: " + error.message,
-      "error"
-    );
-  }
+  }catch(error){
+    adminIdToken=null;await auth.signOut().catch(function(){});
+    showMessage(error.message||"Login atau verifikasi Admin gagal.","error");
+  }finally{button.disabled=false;button.textContent="LOGIN ADMIN"}
 }
 
-/************************************************************
- * MEMUAT DAFTAR PERIODE SINKRONISASI
- ************************************************************/
-async function muatDaftarPeriodeSinkronisasi() {
-  const select = document.getElementById("syncPeriodSelect");
-  const info = document.getElementById("syncPeriodInfo");
-  const refreshButton = document.getElementById("refreshPeriodButton");
-  const syncButton = document.getElementById("syncPeriodButton");
-  const resultBox = document.getElementById("syncResult");
+async function muatDashboardAdmin(){
+  try{
+    const token=await ambilTokenAdmin();
+    const result=await apiRequest({action:"dashboardAdmin",idToken:token});
+    const s=result.statistik;
+    document.getElementById("statTotal").textContent=s.totalKaryawan??0;
+    document.getElementById("statAktif").textContent=s.karyawanAktif??0;
+    document.getElementById("statTidakAktif").textContent=s.karyawanTidakAktif??0;
+    document.getElementById("statAkunAktif").textContent=s.akunAktif??0;
+    document.getElementById("statBelumAktivasi").textContent=s.belumAktivasi??0;
+    document.getElementById("statSlip").textContent=s.totalSlip??0;
+  }catch(error){showMessage("Gagal memuat statistik: "+error.message,"error")}
+}
 
-  refreshButton.disabled = true;
-  syncButton.disabled = true;
-
-  select.replaceChildren();
-
-  const loadingOption = document.createElement("option");
-  loadingOption.value = "";
-  loadingOption.textContent = "Memuat daftar bulan gaji...";
-  select.appendChild(loadingOption);
-
-  info.textContent = "Mengambil daftar periode dari Google Drive...";
-  resultBox.className = "sync-result";
-  resultBox.textContent = "";
-
-  try {
-    const token = await ambilTokenAdmin();
-
-    const result = await apiRequest({
-      action: "daftarPeriodeSinkronisasiAdmin",
-      idToken: token
-    });
-
+async function muatDaftarPeriodeSinkronisasi(){
+  const select=document.getElementById("syncPeriodSelect");
+  const info=document.getElementById("syncPeriodInfo");
+  const refreshButton=document.getElementById("refreshPeriodButton");
+  const syncButton=document.getElementById("syncPeriodButton");
+  const resultBox=document.getElementById("syncResult");
+  refreshButton.disabled=true;syncButton.disabled=true;select.replaceChildren();
+  const loadingOption=document.createElement("option");loadingOption.value="";loadingOption.textContent="Memuat daftar bulan gaji...";select.appendChild(loadingOption);
+  info.textContent="Mengambil daftar periode dari Google Drive...";
+  resultBox.className="sync-result";resultBox.textContent="";
+  try{
+    const token=await ambilTokenAdmin();
+    const result=await apiRequest({action:"daftarPeriodeSinkronisasiAdmin",idToken:token});
     select.replaceChildren();
-
-    const periode = Array.isArray(result.periode)
-      ? result.periode
-      : [];
-
-    if (periode.length === 0) {
-      const option = document.createElement("option");
-      option.value = "";
-      option.textContent = "Tidak ada periode tersedia";
-      select.appendChild(option);
-
-      info.textContent =
-        "Tidak ditemukan folder periode yang dikenali di Google Drive.";
-
-      return;
+    const periode=Array.isArray(result.periode)?result.periode:[];
+    if(periode.length===0){
+      const option=document.createElement("option");option.value="";option.textContent="Tidak ada periode tersedia";select.appendChild(option);
+      info.textContent="Tidak ditemukan folder periode yang dikenali di Google Drive.";return;
     }
-
-    const defaultOption = document.createElement("option");
-    defaultOption.value = "";
-    defaultOption.textContent = "-- PILIH BULAN GAJI --";
-    select.appendChild(defaultOption);
-
-    periode.forEach(function(bulan) {
-      const option = document.createElement("option");
-      option.value = bulan;
-      option.textContent = bulan;
-      select.appendChild(option);
-    });
-
-    info.textContent =
-      "Ditemukan " + periode.length +
-      " pilihan bulan gaji dari folder Google Drive.";
-
-  } catch (error) {
-    select.replaceChildren();
-
-    const option = document.createElement("option");
-    option.value = "";
-    option.textContent = "Gagal memuat periode";
-    select.appendChild(option);
-
-    info.textContent = "Gagal mengambil daftar periode.";
-    resultBox.textContent = error.message;
-    resultBox.className = "sync-result error";
-
-  } finally {
-    refreshButton.disabled = false;
-    syncButton.disabled = false;
-  }
+    const defaultOption=document.createElement("option");defaultOption.value="";defaultOption.textContent="-- PILIH BULAN GAJI --";select.appendChild(defaultOption);
+    periode.forEach(function(bulan){const option=document.createElement("option");option.value=bulan;option.textContent=bulan;select.appendChild(option)});
+    info.textContent="Ditemukan "+periode.length+" pilihan bulan gaji dari folder Google Drive.";
+  }catch(error){
+    select.replaceChildren();const option=document.createElement("option");option.value="";option.textContent="Gagal memuat periode";select.appendChild(option);
+    info.textContent="Gagal mengambil daftar periode.";resultBox.textContent=error.message;resultBox.className="sync-result error";
+  }finally{refreshButton.disabled=false;syncButton.disabled=false}
 }
 
-/************************************************************
- * SINKRONISASI BULAN TERPILIH
- ************************************************************/
-async function jalankanSinkronisasiPeriode() {
-  const select = document.getElementById("syncPeriodSelect");
-  const syncButton = document.getElementById("syncPeriodButton");
-  const refreshButton = document.getElementById("refreshPeriodButton");
-  const resultBox = document.getElementById("syncResult");
-
-  const bulanGaji = select.value;
-
-  if (!bulanGaji) {
-    resultBox.textContent = "Pilih bulan gaji terlebih dahulu.";
-    resultBox.className = "sync-result error";
-    return;
-  }
-
-  const konfirmasi = confirm(
-    "KONFIRMASI SINKRONISASI\n\n" +
-    "Bulan gaji: " + bulanGaji + "\n\n" +
-    "Sistem hanya akan memproses folder Google Drive " +
-    "yang termasuk bulan gaji tersebut.\n\n" +
-    "Data slip periode lain tidak akan dihapus.\n\n" +
-    "Apakah Anda yakin ingin melanjutkan?"
-  );
-
-  if (!konfirmasi) return;
-
-  syncButton.disabled = true;
-  refreshButton.disabled = true;
-  syncButton.textContent = "SEDANG SINKRONISASI...";
-
-  resultBox.textContent =
-    "Sinkronisasi sedang berjalan.\nMohon tunggu dan jangan menutup halaman.";
-  resultBox.className = "sync-result info";
-
-  try {
-    const token = await ambilTokenAdmin();
-
-    const result = await apiRequest({
-      action: "sinkronisasiPeriodeAdmin",
-      idToken: token,
-      bulanGaji: bulanGaji
-    });
-
-    const pesan =
-      "SINKRONISASI SELESAI\n\n" +
-      "Bulan gaji: " + (result.periode || bulanGaji) + "\n" +
-      "Folder ditemukan: " + (result.folderDitemukan ?? 0) + "\n" +
-      "Slip berhasil diproses: " + (result.berhasil ?? 0) + "\n" +
-      "Gagal / tidak cocok: " + (result.gagal ?? 0) + "\n" +
-      "Data ambigu: " + (result.ambigu ?? 0) + "\n\n" +
-      "Periksa kembali Database Slip untuk memastikan hasilnya.";
-
-    resultBox.textContent = pesan;
-    resultBox.className = "sync-result success";
-
+async function jalankanSinkronisasiPeriode(){
+  const select=document.getElementById("syncPeriodSelect");
+  const syncButton=document.getElementById("syncPeriodButton");
+  const refreshButton=document.getElementById("refreshPeriodButton");
+  const resultBox=document.getElementById("syncResult");
+  const bulanGaji=select.value;
+  if(!bulanGaji){resultBox.textContent="Pilih bulan gaji terlebih dahulu.";resultBox.className="sync-result error";return}
+  const konfirmasi=confirm("KONFIRMASI SINKRONISASI\n\nBulan gaji: "+bulanGaji+"\n\nSistem hanya akan memproses folder Google Drive yang termasuk bulan gaji tersebut.\n\nData slip periode lain tidak akan dihapus.\n\nApakah Anda yakin ingin melanjutkan?");
+  if(!konfirmasi)return;
+  syncButton.disabled=true;refreshButton.disabled=true;syncButton.textContent="SEDANG SINKRONISASI...";
+  resultBox.textContent="Sinkronisasi sedang berjalan.\nMohon tunggu dan jangan menutup halaman.";resultBox.className="sync-result info";
+  try{
+    const token=await ambilTokenAdmin();
+    const result=await apiRequest({action:"sinkronisasiPeriodeAdmin",idToken:token,bulanGaji:bulanGaji});
+    resultBox.textContent="SINKRONISASI SELESAI\n\nBulan gaji: "+(result.periode||bulanGaji)+"\nFolder ditemukan: "+(result.folderDitemukan??0)+"\nSlip berhasil diproses: "+(result.berhasil??0)+"\nGagal / tidak cocok: "+(result.gagal??0)+"\nData ambigu: "+(result.ambigu??0)+"\n\nPeriksa kembali Database Slip untuk memastikan hasilnya.";
+    resultBox.className="sync-result success";
     await muatDashboardAdmin();
-
-  } catch (error) {
-    resultBox.textContent =
-      "SINKRONISASI GAGAL\n\n" + error.message;
-
-    resultBox.className = "sync-result error";
-
-  } finally {
-    syncButton.disabled = false;
-    refreshButton.disabled = false;
-    syncButton.textContent = "SINKRONKAN BULAN TERPILIH";
+  }catch(error){
+    resultBox.textContent="SINKRONISASI GAGAL\n\n"+error.message;resultBox.className="sync-result error";
+  }finally{
+    syncButton.disabled=false;refreshButton.disabled=false;syncButton.textContent="SINKRONKAN BULAN TERPILIH";
   }
 }
 
-/************************************************************
- * DAFTAR KARYAWAN ADMIN
- ************************************************************/
-async function muatDaftarKaryawan() {
-  const tbody = document.getElementById("employeeTableBody");
-  const info = document.getElementById("employeeTableMessage");
-
-  tbody.replaceChildren();
-  info.textContent = "Memuat data karyawan...";
-
-  try {
-    const token = await ambilTokenAdmin();
-
-    const pencarian = document
-      .getElementById("searchEmployee").value.trim();
-
-    const result = await apiRequest({
-      action: "daftarKaryawanAdmin",
-      idToken: token,
-      pencarian: pencarian
-    });
-
-    const daftar = result.karyawan || [];
-
-    info.textContent =
-      "Menampilkan " + daftar.length + " data karyawan.";
-
-    if (daftar.length === 0) {
-      const row = document.createElement("tr");
-      const cell = document.createElement("td");
-
-      cell.colSpan = 9;
-      cell.textContent = "Data karyawan tidak ditemukan.";
-      cell.style.textAlign = "center";
-
-      row.appendChild(cell);
-      tbody.appendChild(row);
-      return;
+async function muatDaftarKaryawan(){
+  const tbody=document.getElementById("employeeTableBody");
+  const info=document.getElementById("employeeTableMessage");
+  tbody.replaceChildren();info.textContent="Memuat data karyawan...";
+  try{
+    const token=await ambilTokenAdmin();
+    const pencarian=document.getElementById("searchEmployee").value.trim();
+    const result=await apiRequest({action:"daftarKaryawanAdmin",idToken:token,pencarian:pencarian});
+    const daftar=result.karyawan||[];
+    info.textContent="Menampilkan "+daftar.length+" data karyawan.";
+    if(daftar.length===0){
+      const row=document.createElement("tr"),cell=document.createElement("td");
+      cell.colSpan=9;cell.textContent="Data karyawan tidak ditemukan.";cell.style.textAlign="center";
+      row.appendChild(cell);tbody.appendChild(row);return;
     }
-
-    daftar.forEach(function(k, index) {
-      const row = document.createElement("tr");
-
-      const nilai = [
-        index + 1,
-        k.nomorId,
-        k.nik,
-        k.nama,
-        k.jabatan
-      ];
-
-      nilai.forEach(function(value) {
-        const cell = document.createElement("td");
-        cell.textContent = value || "-";
-        row.appendChild(cell);
-      });
-
-      const statusCell = document.createElement("td");
-      const statusBadge = document.createElement("span");
-
-      statusBadge.className =
-        "status " +
-        (String(k.status).toUpperCase() === "AKTIF"
-          ? "status-active"
-          : "status-inactive");
-
-      statusBadge.textContent = k.status || "-";
-      statusCell.appendChild(statusBadge);
-      row.appendChild(statusCell);
-
-      const usernameCell = document.createElement("td");
-      usernameCell.textContent = k.username || "-";
-      row.appendChild(usernameCell);
-
-      const akunCell = document.createElement("td");
-      const akunBadge = document.createElement("span");
-
-      akunBadge.className =
-        "status " +
-        (String(k.statusAkun).toUpperCase() === "AKTIF"
-          ? "status-active"
-          : "status-pending");
-
-      akunBadge.textContent = k.statusAkun || "-";
-      akunCell.appendChild(akunBadge);
-      row.appendChild(akunCell);
-
-      const actionCell = document.createElement("td");
-
-      const editButton = document.createElement("button");
-      editButton.className = "btn btn-small";
-      editButton.textContent = "EDIT";
-      editButton.type = "button";
-
-      editButton.addEventListener("click", function() {
-        mulaiEditKaryawan(k);
-      });
-
-      actionCell.appendChild(editButton);
-
-      const statusButton = document.createElement("button");
-      statusButton.className =
-        "btn btn-small " +
-        (String(k.status).toUpperCase() === "AKTIF"
-          ? "btn-red"
-          : "btn-green");
-
-      statusButton.textContent =
-        String(k.status).toUpperCase() === "AKTIF"
-          ? "NONAKTIFKAN"
-          : "AKTIFKAN";
-
-      statusButton.type = "button";
-
-      statusButton.addEventListener("click", function() {
-        ubahStatusKaryawan(k);
-      });
-
-      actionCell.appendChild(statusButton);
-
-      if (
-        String(k.status).trim().toUpperCase() === "AKTIF" &&
-        String(k.statusAkun).trim().toUpperCase() === "AKTIF" &&
-        String(k.username || "").trim() !== ""
-      ) {
-        const resetButton = document.createElement("button");
-
-        resetButton.className = "btn btn-small btn-red";
-        resetButton.textContent = "RESET AKUN";
-        resetButton.type = "button";
-
-        resetButton.addEventListener("click", function() {
-          resetAkunKaryawan(k, resetButton);
-        });
-
-        actionCell.appendChild(resetButton);
+    daftar.forEach(function(k,index){
+      const row=document.createElement("tr");
+      [index+1,k.nomorId,k.nik,k.nama,k.jabatan].forEach(function(value){const cell=document.createElement("td");cell.textContent=value||"-";row.appendChild(cell)});
+      const statusCell=document.createElement("td"),statusBadge=document.createElement("span");
+      statusBadge.className="status "+(String(k.status).toUpperCase()==="AKTIF"?"status-active":"status-inactive");
+      statusBadge.textContent=k.status||"-";statusCell.appendChild(statusBadge);row.appendChild(statusCell);
+      const usernameCell=document.createElement("td");usernameCell.textContent=k.username||"-";row.appendChild(usernameCell);
+      const akunCell=document.createElement("td"),akunBadge=document.createElement("span");
+      akunBadge.className="status "+(String(k.statusAkun).toUpperCase()==="AKTIF"?"status-active":"status-pending");
+      akunBadge.textContent=k.statusAkun||"-";akunCell.appendChild(akunBadge);row.appendChild(akunCell);
+      const actionCell=document.createElement("td");
+      const editButton=document.createElement("button");editButton.className="btn btn-small";editButton.textContent="EDIT";editButton.type="button";editButton.addEventListener("click",function(){mulaiEditKaryawan(k)});actionCell.appendChild(editButton);
+      const statusButton=document.createElement("button");statusButton.className="btn btn-small "+(String(k.status).toUpperCase()==="AKTIF"?"btn-red":"btn-green");statusButton.textContent=String(k.status).toUpperCase()==="AKTIF"?"NONAKTIFKAN":"AKTIFKAN";statusButton.type="button";statusButton.addEventListener("click",function(){ubahStatusKaryawan(k)});actionCell.appendChild(statusButton);
+      if(String(k.status).trim().toUpperCase()==="AKTIF"&&String(k.statusAkun).trim().toUpperCase()==="AKTIF"&&String(k.username||"").trim()!==""){
+        const resetButton=document.createElement("button");resetButton.className="btn btn-small btn-red";resetButton.textContent="RESET AKUN";resetButton.type="button";resetButton.addEventListener("click",function(){resetAkunKaryawan(k,resetButton)});actionCell.appendChild(resetButton);
       }
-
-      row.appendChild(actionCell);
-      tbody.appendChild(row);
+      row.appendChild(actionCell);tbody.appendChild(row);
     });
-
-  } catch (error) {
-    info.textContent =
-      "Gagal mengambil data: " + error.message;
-
-    showMessage(error.message, "error");
-  }
+  }catch(error){info.textContent="Gagal mengambil data: "+error.message;showMessage(error.message,"error")}
 }
 
-/************************************************************
- * RESET AKUN KARYAWAN
- ************************************************************/
-async function resetAkunKaryawan(karyawan, button) {
-  const konfirmasi = confirm(
-    "PERINGATAN RESET AKUN\n\n" +
-    "Nama: " + karyawan.nama + "\n" +
-    "Nomor ID: " + karyawan.nomorId + "\n\n" +
-    "Reset akan menghapus username dan mengembalikan " +
-    "status akun menjadi Belum Aktivasi.\n\n" +
-    "Setelah proses ini, Anda WAJIB menghapus akun Firebase " +
-    "karyawan secara manual melalui Authentication > Users.\n\n" +
-    "Data karyawan dan slip gaji tidak akan dihapus.\n\n" +
-    "Apakah Anda yakin ingin melanjutkan?"
-  );
-
-  if (!konfirmasi) return;
-
-  button.disabled = true;
-  button.textContent = "MEMPROSES...";
-
-  try {
-    const token = await ambilTokenAdmin();
-
-    const result = await apiRequest({
-      action: "resetAkunKaryawanAdmin",
-      idToken: token,
-      nomorId: karyawan.nomorId
-    });
-
-    const pesan =
-      "RESET DATA AKUN BERHASIL.\n\n" +
-      "Karyawan: " + karyawan.nama + "\n" +
-      "Nomor ID: " + karyawan.nomorId + "\n\n" +
-      "EMAIL FIREBASE YANG HARUS DIHAPUS:\n" +
-      result.firebaseEmail + "\n\n" +
-      "LANGKAH SELANJUTNYA:\n" +
-      "1. Buka Firebase Console.\n" +
-      "2. Pilih Authentication.\n" +
-      "3. Buka Users.\n" +
-      "4. Cari email Firebase di atas.\n" +
-      "5. Hapus akun tersebut.\n\n" +
-      "JANGAN izinkan karyawan melakukan aktivasi ulang " +
-      "sebelum akun Firebase lama dihapus.";
-
-    showMessage(pesan, "success");
-
-    await muatDashboardAdmin();
-    await muatDaftarKaryawan();
-
-  } catch (error) {
-    showMessage(
-      "RESET AKUN GAGAL:\n" + error.message,
-      "error"
-    );
-
-    button.disabled = false;
-    button.textContent = "RESET AKUN";
-  }
+async function resetAkunKaryawan(karyawan,button){
+  const konfirmasi=confirm("PERINGATAN RESET AKUN\n\nNama: "+karyawan.nama+"\nNomor ID: "+karyawan.nomorId+"\n\nReset akan menghapus username dan mengembalikan status akun menjadi Belum Aktivasi.\n\nSetelah proses ini, Anda WAJIB menghapus akun Firebase karyawan secara manual melalui Authentication > Users.\n\nData karyawan dan slip gaji tidak akan dihapus.\n\nApakah Anda yakin ingin melanjutkan?");
+  if(!konfirmasi)return;
+  button.disabled=true;button.textContent="MEMPROSES...";
+  try{
+    const token=await ambilTokenAdmin();
+    const result=await apiRequest({action:"resetAkunKaryawanAdmin",idToken:token,nomorId:karyawan.nomorId});
+    showMessage("RESET DATA AKUN BERHASIL.\n\nKaryawan: "+karyawan.nama+"\nNomor ID: "+karyawan.nomorId+"\n\nEMAIL FIREBASE YANG HARUS DIHAPUS:\n"+result.firebaseEmail+"\n\nLANGKAH SELANJUTNYA:\n1. Buka Firebase Console.\n2. Pilih Authentication.\n3. Buka Users.\n4. Cari email Firebase di atas.\n5. Hapus akun tersebut.\n\nJANGAN izinkan karyawan melakukan aktivasi ulang sebelum akun Firebase lama dihapus.","success");
+    await muatDashboardAdmin();await muatDaftarKaryawan();
+  }catch(error){showMessage("RESET AKUN GAGAL:\n"+error.message,"error");button.disabled=false;button.textContent="RESET AKUN"}
 }
 
-/************************************************************
- * PENCARIAN
- ************************************************************/
-document.getElementById("searchEmployee")
-.addEventListener("keydown", function(event) {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    muatDaftarKaryawan();
-  }
-});
+document.getElementById("searchEmployee").addEventListener("keydown",function(event){if(event.key==="Enter"){event.preventDefault();muatDaftarKaryawan()}});
+function resetPencarian(){document.getElementById("searchEmployee").value="";muatDaftarKaryawan()}
 
-function resetPencarian() {
-  document.getElementById("searchEmployee").value = "";
-  muatDaftarKaryawan();
-}
-
-/************************************************************
- * TAMBAH / EDIT KARYAWAN
- ************************************************************/
-document.getElementById("employeeAdminForm")
-.addEventListener("submit", async function(event) {
+document.getElementById("employeeAdminForm").addEventListener("submit",async function(event){
   event.preventDefault();
-
-  const button = document.getElementById("saveEmployeeButton");
-
-  const karyawan = {
-    nomorId: document.getElementById("formNomorId").value.trim(),
-    nik: document.getElementById("formNik").value.trim(),
-    nama: document.getElementById("formNama").value.trim(),
-    jabatan: document.getElementById("formJabatan").value.trim(),
-    status: document.getElementById("formStatus").value
+  const button=document.getElementById("saveEmployeeButton");
+  const karyawan={
+    nomorId:document.getElementById("formNomorId").value.trim(),
+    nik:document.getElementById("formNik").value.trim(),
+    nama:document.getElementById("formNama").value.trim(),
+    jabatan:document.getElementById("formJabatan").value.trim(),
+    status:document.getElementById("formStatus").value
   };
-
-  if (!/^[0-9]{16}$/.test(karyawan.nik)) {
-    showMessage("NIK harus terdiri dari 16 digit angka.", "error");
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "MENYIMPAN...";
-
-  try {
-    const token = await ambilTokenAdmin();
-
-    const action = modeEditKaryawan
-      ? "editKaryawanAdmin"
-      : "tambahKaryawanAdmin";
-
-    const result = await apiRequest({
-      action: action,
-      idToken: token,
-      karyawan: karyawan
-    });
-
-    showMessage(result.message, "success");
-
-    batalEditKaryawan();
-
-    await muatDashboardAdmin();
-    await muatDaftarKaryawan();
-
-  } catch (error) {
-    showMessage(error.message, "error");
-
-  } finally {
-    button.disabled = false;
-    button.textContent = modeEditKaryawan
-      ? "SIMPAN PERUBAHAN"
-      : "SIMPAN KARYAWAN";
-  }
+  if(!/^[0-9]{16}$/.test(karyawan.nik)){showMessage("NIK harus terdiri dari 16 digit angka.","error");return}
+  button.disabled=true;button.textContent="MENYIMPAN...";
+  try{
+    const token=await ambilTokenAdmin();
+    const action=modeEditKaryawan?"editKaryawanAdmin":"tambahKaryawanAdmin";
+    const result=await apiRequest({action:action,idToken:token,karyawan:karyawan});
+    showMessage(result.message,"success");batalEditKaryawan();
+    await muatDashboardAdmin();await muatDaftarKaryawan();
+  }catch(error){showMessage(error.message,"error")}
+  finally{button.disabled=false;button.textContent=modeEditKaryawan?"SIMPAN PERUBAHAN":"SIMPAN KARYAWAN"}
 });
 
-/************************************************************
- * MODE EDIT KARYAWAN
- ************************************************************/
-function mulaiEditKaryawan(k) {
-  modeEditKaryawan = true;
-
-  document.getElementById("formKaryawanTitle").textContent =
-    "EDIT DATA KARYAWAN";
-
-  document.getElementById("formNomorId").value = k.nomorId || "";
-  document.getElementById("formNik").value = k.nik || "";
-  document.getElementById("formNama").value = k.nama || "";
-  document.getElementById("formJabatan").value = k.jabatan || "";
-
-  document.getElementById("formStatus").value =
-    String(k.status).toUpperCase() === "TIDAK AKTIF"
-      ? "TIDAK AKTIF"
-      : "AKTIF";
-
-  document.getElementById("formNomorId").readOnly = true;
-
-  document.getElementById("saveEmployeeButton").textContent =
-    "SIMPAN PERUBAHAN";
-
-  document.getElementById("cancelEditButton")
-    .classList.remove("hidden");
-
-  document.getElementById("formHelp").textContent =
-    "Nomor ID tidak dapat diubah. Username dan status akun tidak diubah.";
-
-  document.getElementById("formKaryawanTitle")
-    .scrollIntoView({behavior:"smooth",block:"center"});
+function mulaiEditKaryawan(k){
+  modeEditKaryawan=true;
+  document.getElementById("formKaryawanTitle").textContent="EDIT DATA KARYAWAN";
+  document.getElementById("formNomorId").value=k.nomorId||"";
+  document.getElementById("formNik").value=k.nik||"";
+  document.getElementById("formNama").value=k.nama||"";
+  document.getElementById("formJabatan").value=k.jabatan||"";
+  document.getElementById("formStatus").value=String(k.status).toUpperCase()==="TIDAK AKTIF"?"TIDAK AKTIF":"AKTIF";
+  document.getElementById("formNomorId").readOnly=true;
+  document.getElementById("saveEmployeeButton").textContent="SIMPAN PERUBAHAN";
+  document.getElementById("cancelEditButton").classList.remove("hidden");
+  document.getElementById("formHelp").textContent="Nomor ID tidak dapat diubah. Username dan status akun tidak diubah.";
+  document.getElementById("formKaryawanTitle").scrollIntoView({behavior:"smooth",block:"center"});
 }
 
-/************************************************************
- * BATAL EDIT
- ************************************************************/
-function batalEditKaryawan() {
-  modeEditKaryawan = false;
-
+function batalEditKaryawan(){
+  modeEditKaryawan=false;
   document.getElementById("employeeAdminForm").reset();
-  document.getElementById("formNomorId").readOnly = false;
-
-  document.getElementById("formKaryawanTitle").textContent =
-    "TAMBAH KARYAWAN BARU";
-
-  document.getElementById("saveEmployeeButton").textContent =
-    "SIMPAN KARYAWAN";
-
-  document.getElementById("cancelEditButton")
-    .classList.add("hidden");
-
-  document.getElementById("formHelp").textContent =
-    "Karyawan baru akan memiliki status akun Belum Aktivasi. Akun Firebase dibuat ketika karyawan melakukan aktivasi.";
+  document.getElementById("formNomorId").readOnly=false;
+  document.getElementById("formKaryawanTitle").textContent="TAMBAH KARYAWAN BARU";
+  document.getElementById("saveEmployeeButton").textContent="SIMPAN KARYAWAN";
+  document.getElementById("cancelEditButton").classList.add("hidden");
+  document.getElementById("formHelp").textContent="Karyawan baru akan memiliki status akun Belum Aktivasi. Akun Firebase dibuat ketika karyawan melakukan aktivasi.";
 }
 
-/************************************************************
- * UBAH STATUS KARYAWAN
- ************************************************************/
-async function ubahStatusKaryawan(k) {
-  const statusSekarang = String(k.status).toUpperCase();
-
-  const statusBaru = statusSekarang === "AKTIF"
-    ? "TIDAK AKTIF"
-    : "AKTIF";
-
-  const konfirmasi = confirm(
-    "Apakah Anda yakin ingin mengubah status " +
-    k.nama + " menjadi " + statusBaru + "?"
-  );
-
-  if (!konfirmasi) return;
-
-  try {
-    const token = await ambilTokenAdmin();
-
-    const result = await apiRequest({
-      action: "ubahStatusKaryawanAdmin",
-      idToken: token,
-      nomorId: k.nomorId,
-      status: statusBaru
-    });
-
-    showMessage(result.message, "success");
-
-    await muatDashboardAdmin();
-    await muatDaftarKaryawan();
-
-  } catch (error) {
-    showMessage(error.message, "error");
-  }
+async function ubahStatusKaryawan(k){
+  const statusSekarang=String(k.status).toUpperCase();
+  const statusBaru=statusSekarang==="AKTIF"?"TIDAK AKTIF":"AKTIF";
+  const konfirmasi=confirm("Apakah Anda yakin ingin mengubah status "+k.nama+" menjadi "+statusBaru+"?");
+  if(!konfirmasi)return;
+  try{
+    const token=await ambilTokenAdmin();
+    const result=await apiRequest({action:"ubahStatusKaryawanAdmin",idToken:token,nomorId:k.nomorId,status:statusBaru});
+    showMessage(result.message,"success");await muatDashboardAdmin();await muatDaftarKaryawan();
+  }catch(error){showMessage(error.message,"error")}
 }
 
-/************************************************************
- * LOGOUT ADMIN
- ************************************************************/
-async function logoutAdmin() {
-  try {
-    await auth.signOut();
-  } catch (error) {
-    // Tetap kembali ke halaman login.
-  }
-
-  adminIdToken = null;
-
-  document.getElementById("adminDashboard")
-    .classList.add("hidden");
-
-  document.getElementById("loginTabs")
-    .classList.remove("hidden");
-
-  document.getElementById("adminForm")
-    .classList.remove("hidden");
-
-  document.getElementById("adminEmail").value = "";
-  document.getElementById("adminPassword").value = "";
-
+async function logoutAdmin(){
+  try{await auth.signOut()}catch(error){}
+  adminIdToken=null;
+  document.getElementById("adminDashboard").classList.add("hidden");
+  document.getElementById("loginTabs").classList.remove("hidden");
+  document.getElementById("adminForm").classList.remove("hidden");
+  document.getElementById("adminEmail").value="";
+  document.getElementById("adminPassword").value="";
   document.getElementById("employeeTableBody").replaceChildren();
-
   document.getElementById("syncPeriodSelect").replaceChildren();
-
-  document.getElementById("syncResult").textContent = "";
-  document.getElementById("syncResult").className = "sync-result";
-
+  document.getElementById("syncResult").textContent="";
+  document.getElementById("syncResult").className="sync-result";
   batalEditKaryawan();
-
-  showLogin("admin");
-  showMessage("Anda telah keluar dari portal.", "success");
+  showLogin("admin");showMessage("Anda telah keluar dari portal.","success");
 }
-
 </script>
-
 </body>
 </html>
