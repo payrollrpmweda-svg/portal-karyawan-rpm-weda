@@ -210,7 +210,7 @@ input:focus, select:focus {
   background: #edf5ff;
   border-radius: 10px;
   padding: 15px;
-  margin-bottom: 20px;
+  margin-bottom: 15px;
   color: #174d83;
   line-height: 1.6;
   font-size: 13px;
@@ -218,6 +218,41 @@ input:focus, select:focus {
 
 .employee-info strong {
   font-size: 16px;
+}
+
+/* SAMBUTAN KARYAWAN */
+.welcome-box {
+  background: linear-gradient(135deg,#edf7ff,#f5f9ff);
+  border: 1px solid #d7e8f7;
+  border-left: 5px solid #18753b;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 25px;
+  line-height: 1.7;
+  color: #34495e;
+}
+
+.welcome-box h2 {
+  color: #174d83;
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+
+.welcome-box p {
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.welcome-box .welcome-period {
+  color: #18753b;
+  font-weight: bold;
+}
+
+.welcome-box .welcome-closing {
+  margin-top: 12px;
+  margin-bottom: 0;
+  color: #174d83;
+  font-weight: bold;
 }
 
 .section-title {
@@ -271,7 +306,6 @@ input:focus, select:focus {
 }
 
 /* DASHBOARD ADMIN */
-
 .admin-top {
   display: flex;
   justify-content: space-between;
@@ -539,52 +573,34 @@ td {
 
   <!-- PILIHAN LOGIN DAN AKTIVASI -->
   <div class="tabs" id="loginTabs">
-    <button class="tab active"
-            id="employeeTab"
-            type="button"
-            onclick="showLogin('employee')">
-      KARYAWAN
-    </button>
+    <button class="tab active" id="employeeTab" type="button"
+            onclick="showLogin('employee')">KARYAWAN</button>
 
-    <button class="tab"
-            id="activationTab"
-            type="button"
-            onclick="showLogin('activation')">
-      AKTIVASI AKUN
-    </button>
+    <button class="tab" id="activationTab" type="button"
+            onclick="showLogin('activation')">AKTIVASI AKUN</button>
 
-    <button class="tab"
-            id="adminTab"
-            type="button"
-            onclick="showLogin('admin')">
-      ADMIN PAYROLL
-    </button>
+    <button class="tab" id="adminTab" type="button"
+            onclick="showLogin('admin')">ADMIN PAYROLL</button>
   </div>
 
   <!-- LOGIN KARYAWAN -->
   <form id="employeeForm">
     <div class="form-group">
       <label for="employeeUsername">Username</label>
-      <input type="text"
-             id="employeeUsername"
+      <input type="text" id="employeeUsername"
              placeholder="Masukkan username"
-             autocomplete="username"
-             required>
+             autocomplete="username" required>
     </div>
 
     <div class="form-group">
       <label for="employeePassword">Password</label>
-      <input type="password"
-             id="employeePassword"
+      <input type="password" id="employeePassword"
              placeholder="Masukkan password"
-             autocomplete="current-password"
-             required>
+             autocomplete="current-password" required>
     </div>
 
-    <button class="btn"
-            id="employeeLoginButton"
-            type="submit"
-            style="width:100%">
+    <button class="btn" id="employeeLoginButton"
+            type="submit" style="width:100%">
       LOGIN KARYAWAN
     </button>
   </form>
@@ -599,37 +615,25 @@ td {
 
     <div class="form-group">
       <label for="activationNomorId">Nomor ID Karyawan</label>
-      <input type="text"
-             id="activationNomorId"
+      <input type="text" id="activationNomorId"
              placeholder="Contoh: HFNCRPM147"
-             maxlength="30"
-             autocomplete="off"
-             required>
-      <p class="help-text">
-        Masukkan Nomor ID tanpa tanda hubung (-).
-      </p>
+             maxlength="30" autocomplete="off" required>
+      <p class="help-text">Masukkan Nomor ID tanpa tanda hubung (-).</p>
     </div>
 
     <div class="form-group">
       <label for="activationNik">NIK</label>
-      <input type="text"
-             id="activationNik"
-             inputmode="numeric"
-             maxlength="16"
-             placeholder="Masukkan 16 digit NIK"
-             autocomplete="off"
-             required>
+      <input type="text" id="activationNik" inputmode="numeric"
+             maxlength="16" placeholder="Masukkan 16 digit NIK"
+             autocomplete="off" required>
     </div>
 
     <div class="form-group">
       <label for="activationUsername">Buat Username</label>
-      <input type="text"
-             id="activationUsername"
-             minlength="4"
-             maxlength="30"
+      <input type="text" id="activationUsername"
+             minlength="4" maxlength="30"
              placeholder="Buat username Anda"
-             autocomplete="username"
-             required>
+             autocomplete="username" required>
       <p class="help-text">
         4–30 karakter. Gunakan huruf, angka, titik, atau garis bawah.
       </p>
@@ -637,28 +641,20 @@ td {
 
     <div class="form-group">
       <label for="activationPassword">Buat Password</label>
-      <input type="password"
-             id="activationPassword"
-             minlength="6"
-             placeholder="Buat password minimal 6 karakter"
-             autocomplete="new-password"
-             required>
+      <input type="password" id="activationPassword"
+             minlength="6" placeholder="Buat password minimal 6 karakter"
+             autocomplete="new-password" required>
     </div>
 
     <div class="form-group">
       <label for="activationPasswordConfirm">Konfirmasi Password</label>
-      <input type="password"
-             id="activationPasswordConfirm"
-             minlength="6"
-             placeholder="Masukkan ulang password"
-             autocomplete="new-password"
-             required>
+      <input type="password" id="activationPasswordConfirm"
+             minlength="6" placeholder="Masukkan ulang password"
+             autocomplete="new-password" required>
     </div>
 
-    <button class="btn btn-green"
-            id="activationButton"
-            type="submit"
-            style="width:100%">
+    <button class="btn btn-green" id="activationButton"
+            type="submit" style="width:100%">
       AKTIVASI AKUN SEKARANG
     </button>
 
@@ -671,36 +667,37 @@ td {
   <form id="adminForm" class="hidden">
     <div class="form-group">
       <label for="adminEmail">Email Admin</label>
-      <input type="email"
-             id="adminEmail"
+      <input type="email" id="adminEmail"
              placeholder="Masukkan email Admin"
-             autocomplete="username"
-             required>
+             autocomplete="username" required>
     </div>
 
     <div class="form-group">
       <label for="adminPassword">Password Admin</label>
-      <input type="password"
-             id="adminPassword"
+      <input type="password" id="adminPassword"
              placeholder="Masukkan password Admin"
-             autocomplete="current-password"
-             required>
+             autocomplete="current-password" required>
     </div>
 
-    <button class="btn"
-            id="adminLoginButton"
-            type="submit"
-            style="width:100%">
+    <button class="btn" id="adminLoginButton"
+            type="submit" style="width:100%">
       LOGIN ADMIN
     </button>
   </form>
 
   <!-- DASHBOARD KARYAWAN -->
   <div id="employeeDashboard" class="dashboard hidden">
+
     <div class="employee-info">
       <strong id="employeeName">Nama Karyawan</strong>
       <p id="employeeId"></p>
       <p id="employeePosition"></p>
+    </div>
+
+    <!-- SAMBUTAN OTOMATIS -->
+    <div id="employeeWelcome" class="welcome-box">
+      <h2>Halo!</h2>
+      <p>Selamat datang di Portal Karyawan RPM WEDA.</p>
     </div>
 
     <h2 class="section-title">DAFTAR SLIP GAJI</h2>
@@ -709,11 +706,8 @@ td {
       <div class="empty-slip">Memuat data slip gaji...</div>
     </div>
 
-    <button class="btn btn-secondary"
-            type="button"
-            onclick="logoutKaryawan()">
-      KELUAR
-    </button>
+    <button class="btn btn-secondary" type="button"
+            onclick="logoutKaryawan()">KELUAR</button>
   </div>
 
   <!-- DASHBOARD ADMIN -->
@@ -727,43 +721,29 @@ td {
 
     <div class="admin-top">
       <h2>DASHBOARD ADMIN</h2>
-      <button class="btn btn-secondary"
-              type="button"
-              onclick="logoutAdmin()">
-        KELUAR
-      </button>
+      <button class="btn btn-secondary" type="button"
+              onclick="logoutAdmin()">KELUAR</button>
     </div>
 
     <!-- STATISTIK -->
     <div class="admin-cards">
       <div class="stat-card">
-        <p>Total Karyawan</p>
-        <strong id="statTotal">0</strong>
+        <p>Total Karyawan</p><strong id="statTotal">0</strong>
       </div>
-
       <div class="stat-card">
-        <p>Karyawan Aktif</p>
-        <strong id="statAktif">0</strong>
+        <p>Karyawan Aktif</p><strong id="statAktif">0</strong>
       </div>
-
       <div class="stat-card">
-        <p>Karyawan Tidak Aktif</p>
-        <strong id="statTidakAktif">0</strong>
+        <p>Karyawan Tidak Aktif</p><strong id="statTidakAktif">0</strong>
       </div>
-
       <div class="stat-card">
-        <p>Akun Aktif</p>
-        <strong id="statAkunAktif">0</strong>
+        <p>Akun Aktif</p><strong id="statAkunAktif">0</strong>
       </div>
-
       <div class="stat-card">
-        <p>Belum Aktivasi</p>
-        <strong id="statBelumAktivasi">0</strong>
+        <p>Belum Aktivasi</p><strong id="statBelumAktivasi">0</strong>
       </div>
-
       <div class="stat-card">
-        <p>Total Slip Gaji</p>
-        <strong id="statSlip">0</strong>
+        <p>Total Slip Gaji</p><strong id="statSlip">0</strong>
       </div>
     </div>
 
@@ -789,15 +769,13 @@ td {
       </div>
 
       <div class="sync-actions">
-        <button class="btn btn-secondary"
-                type="button"
+        <button class="btn btn-secondary" type="button"
                 id="refreshPeriodButton"
                 onclick="muatDaftarPeriodeSinkronisasi()">
           MUAT ULANG DAFTAR BULAN
         </button>
 
-        <button class="btn btn-green"
-                type="button"
+        <button class="btn btn-green" type="button"
                 id="syncPeriodButton"
                 onclick="jalankanSinkronisasiPeriode()">
           SINKRONKAN BULAN TERPILIH
@@ -817,10 +795,8 @@ td {
 
             <div class="form-group">
               <label for="formNomorId">Nomor ID</label>
-              <input type="text"
-                     id="formNomorId"
-                     placeholder="Contoh: HFNC-RPM-147"
-                     required>
+              <input type="text" id="formNomorId"
+                     placeholder="Contoh: HFNC-RPM-147" required>
               <p class="help-text">
                 Nomor ID permanen. Tidak boleh sama dengan data lain.
               </p>
@@ -828,30 +804,20 @@ td {
 
             <div class="form-group">
               <label for="formNik">NIK</label>
-              <input type="text"
-                     id="formNik"
-                     inputmode="numeric"
-                     maxlength="16"
-                     placeholder="16 digit NIK"
-                     required>
+              <input type="text" id="formNik" inputmode="numeric"
+                     maxlength="16" placeholder="16 digit NIK" required>
             </div>
 
             <div class="form-group">
               <label for="formNama">Nama Karyawan</label>
-              <input type="text"
-                     id="formNama"
-                     maxlength="100"
-                     placeholder="Nama lengkap"
-                     required>
+              <input type="text" id="formNama"
+                     maxlength="100" placeholder="Nama lengkap" required>
             </div>
 
             <div class="form-group">
               <label for="formJabatan">Jabatan</label>
-              <input type="text"
-                     id="formJabatan"
-                     maxlength="100"
-                     placeholder="Jabatan karyawan"
-                     required>
+              <input type="text" id="formJabatan"
+                     maxlength="100" placeholder="Jabatan karyawan" required>
             </div>
 
             <div class="form-group">
@@ -864,18 +830,12 @@ td {
           </div>
 
           <div class="form-actions">
-            <button class="btn btn-green"
-                    id="saveEmployeeButton"
-                    type="submit">
-              SIMPAN KARYAWAN
-            </button>
+            <button class="btn btn-green" id="saveEmployeeButton"
+                    type="submit">SIMPAN KARYAWAN</button>
 
             <button class="btn btn-secondary hidden"
-                    id="cancelEditButton"
-                    type="button"
-                    onclick="batalEditKaryawan()">
-              BATAL EDIT
-            </button>
+                    id="cancelEditButton" type="button"
+                    onclick="batalEditKaryawan()">BATAL EDIT</button>
           </div>
 
           <p class="help-text" id="formHelp">
@@ -891,21 +851,14 @@ td {
       <h3>DATA KARYAWAN</h3>
 
       <div class="admin-toolbar">
-        <input type="text"
-               id="searchEmployee"
+        <input type="text" id="searchEmployee"
                placeholder="Cari nama, Nomor ID, NIK, jabatan, username...">
 
-        <button class="btn"
-                type="button"
-                onclick="muatDaftarKaryawan()">
-          CARI
-        </button>
+        <button class="btn" type="button"
+                onclick="muatDaftarKaryawan()">CARI</button>
 
-        <button class="btn btn-secondary"
-                type="button"
-                onclick="resetPencarian()">
-          RESET
-        </button>
+        <button class="btn btn-secondary" type="button"
+                onclick="resetPencarian()">RESET</button>
       </div>
 
       <div id="employeeTableMessage" class="help-text">
@@ -916,23 +869,15 @@ td {
         <table>
           <thead>
             <tr>
-              <th>No.</th>
-              <th>Nomor ID</th>
-              <th>NIK</th>
-              <th>Nama</th>
-              <th>Jabatan</th>
-              <th>Status</th>
-              <th>Username</th>
-              <th>Status Akun</th>
-              <th>Aksi</th>
+              <th>No.</th><th>Nomor ID</th><th>NIK</th><th>Nama</th>
+              <th>Jabatan</th><th>Status</th><th>Username</th>
+              <th>Status Akun</th><th>Aksi</th>
             </tr>
           </thead>
-
           <tbody id="employeeTableBody"></tbody>
         </table>
       </div>
     </div>
-
   </div>
 
   <div id="message" class="message"></div>
@@ -976,7 +921,6 @@ const auth = firebase.auth();
  ************************************************************/
 let employeeIdToken = null;
 let employeeTokenExpiresAt = 0;
-
 let adminIdToken = null;
 let modeEditKaryawan = false;
 
@@ -1074,6 +1018,115 @@ function clearMessage() {
 }
 
 /************************************************************
+ * MENENTUKAN URUTAN BULAN GAJI
+ * Mendukung format Jan 2026, Januari 2026, dan seterusnya.
+ ************************************************************/
+function ambilNilaiUrutanPeriode(bulanGaji) {
+  const teks = String(bulanGaji || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+
+  const cocok = teks.match(/^([a-z]+)\s+(\d{4})$/);
+
+  if (!cocok) return null;
+
+  const namaBulan = cocok[1];
+  const tahun = Number(cocok[2]);
+
+  const daftarBulan = {
+    jan: 1, januari: 1,
+    feb: 2, februari: 2,
+    mar: 3, maret: 3,
+    apr: 4, april: 4,
+    mei: 5,
+    jun: 6, juni: 6,
+    jul: 7, juli: 7,
+    agu: 8, agt: 8, agustus: 8,
+    sep: 9, september: 9,
+    okt: 10, oktober: 10,
+    nov: 11, november: 11,
+    des: 12, desember: 12
+  };
+
+  const bulan = daftarBulan[namaBulan];
+
+  if (!bulan || !tahun) return null;
+
+  return tahun * 100 + bulan;
+}
+
+/************************************************************
+ * MENAMPILKAN SAMBUTAN KARYAWAN
+ ************************************************************/
+function tampilkanSambutanKaryawan(namaKaryawan, daftarSlip) {
+  const welcome = document.getElementById("employeeWelcome");
+  welcome.replaceChildren();
+
+  const nama = document.createElement("h2");
+  nama.textContent = "Halo, " + (namaKaryawan || "Karyawan") + "! 👋";
+  welcome.appendChild(nama);
+
+  const slip = Array.isArray(daftarSlip) ? daftarSlip : [];
+
+  if (slip.length === 0) {
+    const pesan = document.createElement("p");
+    pesan.textContent =
+      "Selamat datang di Portal Karyawan RPM WEDA. " +
+      "Saat ini belum ada slip gaji yang tersedia untuk akun Anda.";
+    welcome.appendChild(pesan);
+  } else {
+    let slipTerbaru = null;
+    let nilaiTerbaru = -1;
+
+    slip.forEach(function(item) {
+      const nilai = ambilNilaiUrutanPeriode(item.bulanGaji);
+
+      if (nilai !== null && nilai > nilaiTerbaru) {
+        nilaiTerbaru = nilai;
+        slipTerbaru = item;
+      }
+    });
+
+    if (slipTerbaru) {
+      const pesan = document.createElement("p");
+      pesan.textContent =
+        "Kabar baik! Slip gaji Anda untuk periode ";
+
+      const periode = document.createElement("span");
+      periode.className = "welcome-period";
+      periode.textContent = slipTerbaru.bulanGaji;
+
+      const akhir = document.createElement("span");
+      akhir.textContent = " kini sudah tersedia dan siap diunduh.";
+
+      pesan.appendChild(periode);
+      pesan.appendChild(akhir);
+      welcome.appendChild(pesan);
+    } else {
+      const pesan = document.createElement("p");
+      pesan.textContent =
+        "Slip gaji Anda sudah tersedia. Silakan periksa daftar " +
+        "di bawah ini untuk melihat periode dan mengunduh slip gaji.";
+      welcome.appendChild(pesan);
+    }
+  }
+
+  const petunjuk = document.createElement("p");
+  petunjuk.textContent =
+    "Silakan buka daftar slip gaji di bawah ini untuk melihat " +
+    "dan mengunduh slip Anda.";
+  welcome.appendChild(petunjuk);
+
+  const penutup = document.createElement("p");
+  penutup.className = "welcome-closing";
+  penutup.textContent =
+    "Terima kasih telah menjadi bagian dari keluarga besar RPM WEDA. " +
+    "Salam hangat, Tim Payroll RPM WEDA.";
+  welcome.appendChild(penutup);
+}
+
+/************************************************************
  * AKTIVASI AKUN KARYAWAN
  ************************************************************/
 document.getElementById("activationForm")
@@ -1155,10 +1208,7 @@ document.getElementById("activationForm")
     );
 
   } catch (error) {
-    showMessage(
-      "AKTIVASI GAGAL:\n" + error.message,
-      "error"
-    );
+    showMessage("AKTIVASI GAGAL:\n" + error.message, "error");
 
   } finally {
     button.disabled = false;
@@ -1229,6 +1279,7 @@ document.getElementById("employeeForm")
 
 /************************************************************
  * DAFTAR SLIP
+ * Seluruh slip lama tetap ditampilkan dan bisa diunduh.
  ************************************************************/
 async function muatDaftarSlip() {
   const slipList = document.getElementById("slipList");
@@ -1252,9 +1303,20 @@ async function muatDaftarSlip() {
       idToken: employeeIdToken
     });
 
+    const daftarSlip = Array.isArray(result.slip)
+      ? result.slip
+      : [];
+
+    tampilkanSambutanKaryawan(
+      result.karyawan && result.karyawan.nama
+        ? result.karyawan.nama
+        : document.getElementById("employeeName").textContent,
+      daftarSlip
+    );
+
     slipList.replaceChildren();
 
-    if (!result.slip || result.slip.length === 0) {
+    if (daftarSlip.length === 0) {
       const empty = document.createElement("div");
       empty.className = "empty-slip";
       empty.textContent = "Belum ada slip gaji yang tersedia.";
@@ -1262,7 +1324,7 @@ async function muatDaftarSlip() {
       return;
     }
 
-    result.slip.forEach(function(slip) {
+    daftarSlip.forEach(function(slip) {
       const item = document.createElement("div");
       item.className = "slip-item";
 
@@ -1290,6 +1352,11 @@ async function muatDaftarSlip() {
     });
 
   } catch (error) {
+    tampilkanSambutanKaryawan(
+      document.getElementById("employeeName").textContent,
+      []
+    );
+
     slipList.replaceChildren();
 
     const errorBox = document.createElement("div");
@@ -1386,6 +1453,7 @@ function logoutKaryawan() {
   document.getElementById("employeePassword").value = "";
 
   document.getElementById("slipList").replaceChildren();
+  document.getElementById("employeeWelcome").replaceChildren();
 
   showLogin("employee");
   showMessage("Anda telah keluar dari portal.", "success");
@@ -1493,7 +1561,7 @@ async function muatDashboardAdmin() {
 }
 
 /************************************************************
- * API FRONTEND BARU: MEMUAT DAFTAR PERIODE SINKRONISASI
+ * MEMUAT DAFTAR PERIODE SINKRONISASI
  ************************************************************/
 async function muatDaftarPeriodeSinkronisasi() {
   const select = document.getElementById("syncPeriodSelect");
@@ -1577,7 +1645,7 @@ async function muatDaftarPeriodeSinkronisasi() {
 }
 
 /************************************************************
- * API FRONTEND BARU: SINKRONISASI BULAN TERPILIH
+ * SINKRONISASI BULAN TERPILIH
  ************************************************************/
 async function jalankanSinkronisasiPeriode() {
   const select = document.getElementById("syncPeriodSelect");
@@ -1737,7 +1805,6 @@ async function muatDaftarKaryawan() {
 
       const actionCell = document.createElement("td");
 
-      // TOMBOL EDIT
       const editButton = document.createElement("button");
       editButton.className = "btn btn-small";
       editButton.textContent = "EDIT";
@@ -1749,7 +1816,6 @@ async function muatDaftarKaryawan() {
 
       actionCell.appendChild(editButton);
 
-      // TOMBOL AKTIFKAN / NONAKTIFKAN
       const statusButton = document.createElement("button");
       statusButton.className =
         "btn btn-small " +
@@ -1770,7 +1836,6 @@ async function muatDaftarKaryawan() {
 
       actionCell.appendChild(statusButton);
 
-      // TOMBOL RESET AKUN
       if (
         String(k.status).trim().toUpperCase() === "AKTIF" &&
         String(k.statusAkun).trim().toUpperCase() === "AKTIF" &&
@@ -2053,7 +2118,6 @@ async function logoutAdmin() {
 
   document.getElementById("employeeTableBody").replaceChildren();
 
-  // Bersihkan panel sinkronisasi saat Admin keluar.
   document.getElementById("syncPeriodSelect").replaceChildren();
 
   document.getElementById("syncResult").textContent = "";
