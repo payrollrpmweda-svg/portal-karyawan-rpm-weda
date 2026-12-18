@@ -87,6 +87,7 @@ td{color:#445466}
 .sync-result.success{display:block;background:#eaf8ef;color:#18753b}
 .sync-result.error{display:block;background:#fff0f0;color:#b42318}
 .sync-result.info{display:block;background:#edf5ff;color:#174d83}
+.announcement-targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:8px 0 14px}.announcement-targets label{display:flex;align-items:center;gap:8px;font-weight:normal;margin:0}.announcement-targets input{width:auto}.announcement-admin-item{border:1px solid #e1e7ef;border-radius:8px;padding:12px;margin:10px 0}.announcement-admin-item strong{color:#174d83}.announcement-admin-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .whatsapp-help{display:block;width:100%;padding:13px 16px;margin-top:12px;background:#187d43;color:white;text-align:center;text-decoration:none;border-radius:8px;font-size:13px;font-weight:bold}
 .whatsapp-help:hover{background:#125f33}
 .whatsapp-note{text-align:center;font-size:11px;color:#778494;line-height:1.5;margin-top:8px}
@@ -299,15 +300,6 @@ body{padding:8px}
       <h3>SINKRONISASI SLIP GAJI</h3>
       <div class="sync-info">Pilih bulan gaji yang akan disinkronkan. Sistem akan membaca folder Google Drive dan hanya memproses folder yang sesuai dengan bulan pilihan. Data periode lainnya tidak dihapus.</div>
       <div class="form-group">
-        <label for="syncJenisSelect">Kategori Slip Gaji</label>
-        <select id="syncJenisSelect">
-          <option value="">-- PILIH KATEGORI --</option>
-          <option value="TENANT">TENANT</option>
-          <option value="MANAJEMEN">MANAJEMEN RPM</option>
-        </select>
-        <p class="help-text">Pilih sumber slip gaji yang akan disinkronkan.</p>
-      </div>
-      <div class="form-group">
         <label for="syncPeriodSelect">Bulan Gaji</label>
         <select id="syncPeriodSelect"><option value="">Memuat daftar bulan gaji...</option></select>
         <p class="help-text" id="syncPeriodInfo">Daftar bulan gaji diambil dari folder Google Drive.</p>
@@ -317,6 +309,52 @@ body{padding:8px}
         <button class="btn btn-green" type="button" id="syncPeriodButton" onclick="jalankanSinkronisasiPeriode()">SINKRONKAN BULAN TERPILIH</button>
       </div>
       <div id="syncResult" class="sync-result"></div>
+    </div>
+
+    <div class="admin-section" id="announcementAdminSection">
+      <h3>KELOLA PENGUMUMAN</h3>
+      <form id="announcementAdminForm" class="form-panel">
+        <input type="hidden" id="announcementRow">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="announcementTitle">Judul Pengumuman</label>
+            <input type="text" id="announcementTitle" maxlength="150" placeholder="Masukkan judul pengumuman" required>
+          </div>
+          <div class="form-group">
+            <label for="announcementDate">Tanggal Pengumuman</label>
+            <input type="date" id="announcementDate" required>
+          </div>
+          <div class="form-group">
+            <label for="announcementExpiry">Tanggal Berakhir (opsional)</label>
+            <input type="date" id="announcementExpiry">
+          </div>
+          <div class="form-group">
+            <label for="announcementStatus">Status</label>
+            <select id="announcementStatus"><option value="AKTIF">AKTIF</option><option value="NONAKTIF">NONAKTIF</option></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="announcementBody">Isi Pengumuman</label>
+          <textarea id="announcementBody" rows="5" maxlength="10000" placeholder="Tuliskan isi pengumuman..." required></textarea>
+        </div>
+        <label>Target Perusahaan (bisa pilih lebih dari satu)</label>
+        <div class="announcement-targets">
+          <label><input type="checkbox" name="announcementTarget" value="SEMUA"> SEMUA PERUSAHAAN</label>
+          <label><input type="checkbox" name="announcementTarget" value="TENANT"> TENANT (semua tenant)</label>
+          <label><input type="checkbox" name="announcementTarget" value="MANAJEMEN RPM"> MANAJEMEN RPM</label>
+          <label><input type="checkbox" name="announcementTarget" value="HUAFEI"> HUAFEI</label>
+          <label><input type="checkbox" name="announcementTarget" value="HUANENG"> HUANENG</label>
+          <label><input type="checkbox" name="announcementTarget" value="HUAXIANG"> HUAXIANG</label>
+        </div>
+        <p class="help-text">TENANT mencakup Huafei, Huaneng, dan Huaxiang. Jika memilih SEMUA PERUSAHAAN, jangan pilih target lain.</p>
+        <div class="form-actions">
+          <button class="btn btn-green" id="saveAnnouncementButton" type="submit">SIMPAN PENGUMUMAN</button>
+          <button class="btn btn-secondary hidden" id="cancelAnnouncementEdit" type="button" onclick="resetFormPengumuman()">BATAL EDIT</button>
+          <button class="btn btn-secondary" type="button" onclick="muatDaftarPengumumanAdmin()">MUAT ULANG</button>
+        </div>
+      </form>
+      <div id="announcementAdminMessage" class="help-text">Memuat daftar pengumuman...</div>
+      <div id="announcementAdminList"></div>
     </div>
 
     <div class="admin-section">
@@ -362,13 +400,6 @@ body{padding:8px}
       <h3>DATA KARYAWAN</h3>
       <div class="admin-toolbar">
         <input type="text" id="searchEmployee" placeholder="Cari nama, Nomor ID, NIK, jabatan, email...">
-        <select id="filterPerusahaan" aria-label="Filter perusahaan">
-          <option value="SEMUA">SEMUA PERUSAHAAN</option>
-          <option value="RPM">MANAJEMEN RPM</option>
-          <option value="HFNC">HUAFEI</option>
-          <option value="HNNM">HUANENG</option>
-          <option value="HXRI">HUAXIANG</option>
-        </select>
         <select id="filterStatusAkun" aria-label="Filter status aktivasi">
           <option value="SEMUA">SEMUA AKUN</option>
           <option value="AKTIF">SUDAH AKTIVASI</option>
@@ -920,6 +951,7 @@ document.getElementById("adminForm").addEventListener("submit",async function(ev
     await muatDashboardAdmin();
     await muatDaftarKaryawan();
     await muatDaftarPeriodeSinkronisasi();
+    await muatDaftarPengumumanAdmin();
 
   }catch(error){
     adminIdToken=null;
@@ -1030,13 +1062,6 @@ async function jalankanSinkronisasiPeriode(){
   const refreshButton=document.getElementById("refreshPeriodButton");
   const resultBox=document.getElementById("syncResult");
   const bulanGaji=select.value;
-  const jenisFolder=document.getElementById("syncJenisSelect").value;
-
-  if(!jenisFolder){
-    resultBox.textContent="Pilih kategori Tenant atau Manajemen RPM terlebih dahulu.";
-    resultBox.className="sync-result error";
-    return;
-  }
 
   if(!bulanGaji){
     resultBox.textContent="Pilih bulan gaji terlebih dahulu.";
@@ -1046,9 +1071,8 @@ async function jalankanSinkronisasiPeriode(){
 
   const konfirmasi=confirm(
     "KONFIRMASI SINKRONISASI\n\n"+
-    "Kategori: "+(jenisFolder==="TENANT"?"TENANT":"MANAJEMEN RPM")+"\n"+
     "Bulan gaji: "+bulanGaji+"\n\n"+
-    "Sistem hanya akan memproses folder kategori dan bulan gaji yang dipilih.\n\n"+
+    "Sistem hanya akan memproses folder Google Drive yang termasuk bulan gaji tersebut.\n\n"+
     "Data slip periode lain tidak akan dihapus.\n\n"+
     "Apakah Anda yakin ingin melanjutkan?"
   );
@@ -1067,13 +1091,11 @@ async function jalankanSinkronisasiPeriode(){
     const result=await apiRequest({
       action:"sinkronisasiPeriodeAdmin",
       idToken:token,
-      bulanGaji:bulanGaji,
-      jenisFolder:jenisFolder
+      bulanGaji:bulanGaji
     });
 
     resultBox.textContent=
       "SINKRONISASI SELESAI\n\n"+
-      "Kategori: "+(jenisFolder==="TENANT"?"TENANT":"MANAJEMEN RPM")+"\n"+
       "Bulan gaji: "+(result.periode||bulanGaji)+"\n"+
       "Folder ditemukan: "+(result.folderDitemukan??0)+"\n"+
       "Slip berhasil diproses: "+(result.berhasil??0)+"\n"+
@@ -1109,7 +1131,6 @@ async function muatDaftarKaryawan(){
     const token=await ambilTokenAdmin();
     const pencarian=document.getElementById("searchEmployee").value.trim();
     const filter=document.getElementById("filterStatusAkun").value;
-    const filterPerusahaan=document.getElementById("filterPerusahaan").value;
 
     const result=await apiRequest({
       action:"daftarKaryawanAdmin",
@@ -1118,14 +1139,6 @@ async function muatDaftarKaryawan(){
     });
 
     let daftar=result.karyawan||[];
-
-    if(filterPerusahaan!=="SEMUA"){
-      daftar=daftar.filter(function(k){
-        const nomor=String(k.nomorId||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
-        if(filterPerusahaan==="RPM") return nomor.startsWith("RPM");
-        return nomor.startsWith(filterPerusahaan+"RPM");
-      });
-    }
 
     if(filter==="AKTIF"){
       daftar=daftar.filter(function(k){
@@ -1289,14 +1302,9 @@ document.getElementById("filterStatusAkun").addEventListener("change",function()
   muatDaftarKaryawan();
 });
 
-document.getElementById("filterPerusahaan").addEventListener("change",function(){
-  muatDaftarKaryawan();
-});
-
 function resetPencarian(){
   document.getElementById("searchEmployee").value="";
   document.getElementById("filterStatusAkun").value="SEMUA";
-  document.getElementById("filterPerusahaan").value="SEMUA";
   muatDaftarKaryawan();
 }
 
@@ -1413,6 +1421,116 @@ async function ubahStatusKaryawan(k){
 }
 
 /************************************************************
+ * KELOLA PENGUMUMAN ADMIN
+ ************************************************************/
+function targetPengumumanTerpilih(){
+  return Array.from(document.querySelectorAll('input[name="announcementTarget"]:checked')).map(function(x){return x.value;});
+}
+
+document.querySelectorAll('input[name="announcementTarget"]').forEach(function(input){
+  input.addEventListener("change",function(){
+    const all=document.querySelector('input[name="announcementTarget"][value="SEMUA"]');
+    const tenant=document.querySelector('input[name="announcementTarget"][value="TENANT"]');
+    const company=Array.from(document.querySelectorAll('input[name="announcementTarget"]')).filter(function(x){return !["SEMUA","TENANT"].includes(x.value);});
+    if(input.value==="SEMUA"&&input.checked){
+      document.querySelectorAll('input[name="announcementTarget"]').forEach(function(x){if(x!==input)x.checked=false;});
+    }else if(input.checked){
+      all.checked=false;
+      if(input.value==="TENANT")company.forEach(function(x){x.checked=false;});
+      else if(company.includes(input))tenant.checked=false;
+    }
+  });
+});
+
+function resetFormPengumuman(){
+  document.getElementById("announcementAdminForm").reset();
+  document.getElementById("announcementRow").value="";
+  document.getElementById("announcementDate").value=new Date().toLocaleDateString("en-CA");
+  document.getElementById("announcementStatus").value="AKTIF";
+  document.querySelectorAll('input[name="announcementTarget"]').forEach(function(x){x.checked=false;});
+  document.getElementById("saveAnnouncementButton").textContent="SIMPAN PENGUMUMAN";
+  document.getElementById("cancelAnnouncementEdit").classList.add("hidden");
+}
+
+async function muatDaftarPengumumanAdmin(){
+  const box=document.getElementById("announcementAdminList");
+  const info=document.getElementById("announcementAdminMessage");
+  if(!box||!info)return;
+  box.replaceChildren();
+  info.textContent="Memuat daftar pengumuman...";
+  try{
+    const token=await ambilTokenAdmin();
+    const result=await apiRequest({action:"daftarPengumumanAdmin",idToken:token});
+    const daftar=Array.isArray(result.pengumuman)?result.pengumuman:[];
+    info.textContent="Total pengumuman: "+daftar.length;
+    if(!daftar.length){info.textContent="Belum ada pengumuman.";return;}
+    daftar.forEach(function(item){
+      const card=document.createElement("div");card.className="announcement-admin-item";
+      const title=document.createElement("strong");title.textContent=item.judul||"Tanpa judul";
+      const meta=document.createElement("p");meta.className="help-text";meta.textContent="Tanggal: "+(item.tanggal||"-")+" | Berakhir: "+(item.tanggalBerakhir||"-")+" | Status: "+(item.status||"-");
+      const target=document.createElement("p");target.className="help-text";target.textContent="Target: "+(item.target||"SEMUA");
+      const body=document.createElement("p");body.style.whiteSpace="pre-line";body.textContent=item.isi||"";
+      const actions=document.createElement("div");actions.className="announcement-admin-actions";
+      const edit=document.createElement("button");edit.type="button";edit.className="btn btn-small";edit.textContent="EDIT";edit.addEventListener("click",function(){editPengumuman(item);});
+      const del=document.createElement("button");del.type="button";del.className="btn btn-small btn-red";del.textContent="HAPUS";del.addEventListener("click",function(){hapusPengumuman(item);});
+      actions.append(edit,del);card.append(title,meta,target,body,actions);box.appendChild(card);
+    });
+  }catch(error){info.textContent="Gagal memuat pengumuman: "+error.message;}
+}
+
+function editPengumuman(item){
+  document.getElementById("announcementRow").value=item.baris;
+  document.getElementById("announcementTitle").value=item.judul||"";
+  document.getElementById("announcementBody").value=item.isi||"";
+  document.getElementById("announcementDate").value=item.tanggal||"";
+  document.getElementById("announcementExpiry").value=item.tanggalBerakhir||"";
+  document.getElementById("announcementStatus").value=item.status||"AKTIF";
+  const targets=String(item.target||"SEMUA").split(/[,;|]/).map(function(x){return x.trim().toUpperCase();});
+  document.querySelectorAll('input[name="announcementTarget"]').forEach(function(x){x.checked=targets.includes(x.value);});
+  document.getElementById("saveAnnouncementButton").textContent="SIMPAN PERUBAHAN";
+  document.getElementById("cancelAnnouncementEdit").classList.remove("hidden");
+  document.getElementById("announcementAdminSection").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+async function hapusPengumuman(item){
+  if(!confirm("Hapus pengumuman berikut?\\n\\n"+(item.judul||"Tanpa judul")+"\\n\\nPenghapusan tidak dapat dibatalkan."))return;
+  try{
+    const token=await ambilTokenAdmin();
+    const result=await apiRequest({action:"hapusPengumumanAdmin",idToken:token,baris:item.baris});
+    showMessage(result.message||"Pengumuman dihapus.","success");
+    await muatDaftarPengumumanAdmin();
+  }catch(error){showMessage(error.message,"error");}
+}
+
+document.getElementById("announcementAdminForm").addEventListener("submit",async function(event){
+  event.preventDefault();
+  const target=targetPengumumanTerpilih();
+  if(!target.length){showMessage("Pilih minimal satu target perusahaan.","error");return;}
+  const button=document.getElementById("saveAnnouncementButton");
+  button.disabled=true;button.textContent="MENYIMPAN...";
+  try{
+    const token=await ambilTokenAdmin();
+    const result=await apiRequest({
+      action:"simpanPengumumanAdmin",
+      idToken:token,
+      pengumuman:{
+        baris:document.getElementById("announcementRow").value,
+        judul:document.getElementById("announcementTitle").value.trim(),
+        isi:document.getElementById("announcementBody").value.trim(),
+        tanggal:document.getElementById("announcementDate").value,
+        tanggalBerakhir:document.getElementById("announcementExpiry").value,
+        status:document.getElementById("announcementStatus").value,
+        target:target
+      }
+    });
+    showMessage(result.message||"Pengumuman berhasil disimpan.","success");
+    resetFormPengumuman();
+    await muatDaftarPengumumanAdmin();
+  }catch(error){showMessage(error.message,"error");}
+  finally{button.disabled=false;button.textContent=document.getElementById("announcementRow").value?"SIMPAN PERUBAHAN":"SIMPAN PENGUMUMAN";}
+});
+
+/************************************************************
  * LOGOUT ADMIN
  ************************************************************/
 async function logoutAdmin(){
@@ -1431,6 +1549,9 @@ async function logoutAdmin(){
   document.getElementById("syncPeriodSelect").replaceChildren();
   document.getElementById("syncResult").textContent="";
   document.getElementById("syncResult").className="sync-result";
+  document.getElementById("announcementAdminList").replaceChildren();
+  document.getElementById("announcementAdminMessage").textContent="";
+  resetFormPengumuman();
 
   batalEditKaryawan();
   showLogin("admin");
