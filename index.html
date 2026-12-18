@@ -102,15 +102,13 @@ td{color:#445466}
 .profile-field{border-bottom:1px solid #edf0f4;padding:5px 0;min-width:0}
 .profile-field span{display:block;color:#8390a0;font-size:10px;margin-bottom:3px}
 .profile-field strong{font-size:12px;color:#34495e;overflow-wrap:anywhere}
-.phone-form{display:flex;gap:8px;align-items:center;margin-top:10px}
-.phone-form[hidden]{display:none!important}
-.phone-form input{min-width:0;flex:1}
-.phone-form .btn{margin:0;white-space:nowrap;padding:7px 12px;font-size:11px}
-.profile-phone-value{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.profile-phone-value strong{font-size:12px;color:#34495e;overflow-wrap:anywhere}
-.phone-edit-btn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:1px solid #d5e0ec;border-radius:6px;background:#f7faff;color:#245b8d;cursor:pointer;font-size:13px;line-height:1}
-.phone-edit-btn:hover{background:#eaf2fb;border-color:#9db9d5}
-.phone-edit-btn:focus-visible{outline:2px solid #245b8d;outline-offset:2px}
+ .phone-form{display:flex;gap:6px;align-items:center;margin-top:9px;max-width:420px}
+.phone-form input{min-width:0;flex:1;padding:8px 10px;font-size:12px}
+.phone-form .btn{margin:0;white-space:nowrap;padding:7px 10px;font-size:11px}
+.phone-edit-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.phone-edit-button{border:1px solid #d6dee8;background:#edf5ff;color:#174d83;border-radius:5px;padding:3px 7px;font-size:11px;cursor:pointer}
+.phone-edit-button:hover{background:#dcecff}
+.phone-edit-actions{display:flex;gap:5px}
 .chart-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .chart-row{display:grid;grid-template-columns:92px minmax(0,1fr) 105px;gap:8px;align-items:center;font-size:11px;color:#536477}
 .chart-track{height:12px;border-radius:20px;background:#edf2f8;overflow:hidden}
@@ -252,12 +250,14 @@ body{padding:8px}
       <section class="employee-card" style="grid-column:1/-1">
         <h3>PROFIL KARYAWAN</h3>
         <div id="employeeProfile" class="profile-grid"><div class="empty-slip">Memuat profil karyawan...</div></div>
-        <form id="phoneUpdateForm" class="phone-form" hidden>
+        <form id="phoneUpdateForm" class="phone-form hidden">
           <input type="tel" id="employeePhoneInput" maxlength="20" placeholder="Masukkan nomor HP terbaru" aria-label="Nomor HP terbaru" required>
-          <button class="btn btn-green" id="savePhoneButton" type="submit">Simpan</button>
-          <button class="btn btn-secondary" id="cancelPhoneEdit" type="button">Batal</button>
+          <div class="phone-edit-actions">
+            <button class="btn btn-green" id="savePhoneButton" type="submit">SIMPAN</button>
+            <button class="btn btn-secondary" id="cancelPhoneEdit" type="button">BATAL</button>
+          </div>
         </form>
-        <p id="phoneUpdateInfo" class="help-text" hidden></p>
+        <p id="phoneUpdateInfo" class="help-text">Nomor HP dapat diperbarui melalui ikon edit.</p>
       </section>
       <section class="employee-card">
         <h3>PENGHASILAN BERSIH TERAKHIR</h3>
@@ -691,38 +691,37 @@ function tambahFieldProfil(container,label,value){
   field.className="profile-field";
   const caption=document.createElement("span");
   caption.textContent=label;
-  if(label==="Nomor HP"){
-    const valueRow=document.createElement("div");
-    valueRow.className="profile-phone-value";
-    const content=document.createElement("strong");
-    content.id="employeePhoneDisplay";
-    content.textContent=value||"-";
-    const editButton=document.createElement("button");
-    editButton.type="button";
-    editButton.className="phone-edit-btn";
-    editButton.id="editPhoneButton";
-    editButton.title="Edit nomor HP";
-    editButton.setAttribute("aria-label","Edit nomor HP");
-    editButton.textContent="✎";
-    editButton.addEventListener("click",bukaEditNomorHp);
-    valueRow.append(content,editButton);
-    field.append(caption,valueRow);
-  }else{
-    const content=document.createElement("strong");
-    content.textContent=value||"-";
-    field.append(caption,content);
-  }
+  const content=document.createElement("strong");
+  content.textContent=value||"-";
+  field.append(caption,content);
   container.appendChild(field);
 }
 
-function bukaEditNomorHp(){
-  const form=document.getElementById("phoneUpdateForm");
-  form.hidden=false;
-  document.getElementById("employeePhoneInput").focus();
-}
-
-function tutupEditNomorHp(){
-  document.getElementById("phoneUpdateForm").hidden=true;
+function tampilkanNomorHpProfil(nomorHp){
+  const field=document.createElement("div");
+  field.className="profile-field";
+  const caption=document.createElement("span");
+  caption.textContent="Nomor HP";
+  const line=document.createElement("div");
+  line.className="phone-edit-line";
+  const value=document.createElement("strong");
+  value.id="employeePhoneDisplay";
+  value.textContent=nomorHp||"-";
+  const edit=document.createElement("button");
+  edit.type="button";
+  edit.className="phone-edit-button";
+  edit.textContent="✎ Edit";
+  edit.title="Edit nomor HP";
+  edit.setAttribute("aria-label","Edit nomor HP");
+  edit.addEventListener("click",function(){
+    const form=document.getElementById("phoneUpdateForm");
+    document.getElementById("employeePhoneInput").value=value.textContent==="-"?"":value.textContent;
+    form.classList.remove("hidden");
+    document.getElementById("employeePhoneInput").focus();
+  });
+  line.append(value,edit);
+  field.append(caption,line);
+  document.getElementById("employeeProfile").appendChild(field);
 }
 
 async function muatDashboardKaryawan(){
@@ -735,16 +734,14 @@ async function muatDashboardKaryawan(){
     ["Tempat lahir",profil.tempatLahir],
     ["Tanggal lahir",profil.tanggalLahir],
     ["Jenis kelamin",profil.jenisKelamin],
-    ["Nomor HP",profil.nomorHp],
     ["Tanggal mulai kerja",profil.doh],
     ["Status perkawinan",profil.statusPerkawinan],
     ["Tanggungan",profil.tanggungan]
   ].forEach(function(item){tambahFieldProfil(profilBox,item[0],item[1]);});
+  tampilkanNomorHpProfil(profil.nomorHp);
   document.getElementById("employeePhoneInput").value=profil.nomorHp||"";
-  document.getElementById("phoneUpdateForm").hidden=true;
-  const phoneInfo=document.getElementById("phoneUpdateInfo");
-  phoneInfo.textContent=profil.tanggalUpdateHp?"Terakhir diperbarui: "+profil.tanggalUpdateHp:"";
-  phoneInfo.hidden=!profil.tanggalUpdateHp;
+  document.getElementById("phoneUpdateForm").classList.add("hidden");
+  document.getElementById("phoneUpdateInfo").textContent=profil.tanggalUpdateHp?"Terakhir diperbarui: "+profil.tanggalUpdateHp:"Nomor HP dapat diperbarui melalui ikon edit.";
 
   const gaji=result.gajiBersihTerakhir;
   document.getElementById("latestNetPay").textContent=gaji?formatRupiah(gaji.gajiBersih):"Belum tersedia";
@@ -803,19 +800,17 @@ document.getElementById("phoneUpdateForm").addEventListener("submit",async funct
   button.disabled=true;button.textContent="MENYIMPAN...";
   try{
     const result=await apiRequest({action:"ubahNomorHpKaryawan",idToken:employeeIdToken,nomorHp:nomorHp});
-    showMessage(result.message||"Nomor HP berhasil diperbarui.","success");
     document.getElementById("employeePhoneDisplay").textContent=nomorHp;
+    document.getElementById("phoneUpdateForm").classList.add("hidden");
     document.getElementById("phoneUpdateInfo").textContent="Nomor HP berhasil diperbarui.";
-    document.getElementById("phoneUpdateInfo").hidden=false;
-    tutupEditNomorHp();
+    showMessage(result.message||"Nomor HP berhasil diperbarui.","success");
   }catch(error){showMessage(error.message,"error");}
-  finally{button.disabled=false;button.textContent="Simpan";}
+  finally{button.disabled=false;button.textContent="SIMPAN";}
 });
-
 document.getElementById("cancelPhoneEdit").addEventListener("click",function(){
+  document.getElementById("phoneUpdateForm").classList.add("hidden");
   const display=document.getElementById("employeePhoneDisplay");
   document.getElementById("employeePhoneInput").value=display&&display.textContent!=="-"?display.textContent:"";
-  tutupEditNomorHp();
 });
 
 async function muatDaftarSlip(){
