@@ -305,11 +305,19 @@ body{padding:8px}
 
     <div class="admin-section">
       <h3>SINKRONISASI SLIP GAJI</h3>
-      <div class="sync-info">Pilih bulan gaji yang akan disinkronkan. Sistem akan membaca folder Google Drive dan hanya memproses folder yang sesuai dengan bulan pilihan. Data periode lainnya tidak dihapus.</div>
+      <div class="sync-info">Pilih kategori perusahaan dan bulan gaji. Sistem hanya akan memproses folder Google Drive sesuai kedua pilihan tersebut. Data slip periode atau kategori lainnya tidak dihapus.</div>
+      <div class="form-group">
+        <label for="syncJenisSelect">Kategori Perusahaan</label>
+        <select id="syncJenisSelect" required>
+          <option value="">-- PILIH KATEGORI --</option>
+          <option value="TENANT">TENANT</option>
+          <option value="MANAJEMEN">MANAJEMEN RPM</option>
+        </select>
+      </div>
       <div class="form-group">
         <label for="syncPeriodSelect">Bulan Gaji</label>
         <select id="syncPeriodSelect"><option value="">Memuat daftar bulan gaji...</option></select>
-        <p class="help-text" id="syncPeriodInfo">Daftar bulan gaji diambil dari folder Google Drive.</p>
+        <p class="help-text" id="syncPeriodInfo">Daftar bulan gaji diambil dari folder Google Drive. Pastikan kategori perusahaan dipilih sebelum sinkronisasi.</p>
       </div>
       <div class="sync-actions">
         <button class="btn btn-secondary" type="button" id="refreshPeriodButton" onclick="muatDaftarPeriodeSinkronisasi()">MUAT ULANG DAFTAR BULAN</button>
@@ -407,6 +415,13 @@ body{padding:8px}
       <h3>DATA KARYAWAN</h3>
       <div class="admin-toolbar">
         <input type="text" id="searchEmployee" placeholder="Cari nama, Nomor ID, NIK, jabatan, email...">
+        <select id="filterPerusahaanKaryawan" aria-label="Filter perusahaan">
+          <option value="SEMUA">SEMUA PERUSAHAAN</option>
+          <option value="RPM">MANAJEMEN RPM</option>
+          <option value="HUAFEI">HUAFEI</option>
+          <option value="HUAXIANG">HUAXIANG</option>
+          <option value="HUANENG">HUANENG</option>
+        </select>
         <select id="filterStatusAkun" aria-label="Filter status aktivasi">
           <option value="SEMUA">SEMUA AKUN</option>
           <option value="AKTIF">SUDAH AKTIVASI</option>
@@ -992,7 +1007,8 @@ document.getElementById("adminForm").addEventListener("submit",async function(ev
 
     await muatDashboardAdmin();
     await muatDaftarKaryawan();
-    await muatDaftarPeriodeSinkronisasi();
+    document.getElementById("syncPeriodSelect").innerHTML='<option value="">Pilih kategori perusahaan terlebih dahulu</option>';
+    document.getElementById("syncPeriodInfo").textContent="Pilih TENANT atau MANAJEMEN RPM untuk memuat daftar bulan gaji.";
     await muatDaftarPengumumanAdmin();
 
   }catch(error){
@@ -1032,6 +1048,18 @@ async function muatDaftarPeriodeSinkronisasi(){
   const refreshButton=document.getElementById("refreshPeriodButton");
   const syncButton=document.getElementById("syncPeriodButton");
   const resultBox=document.getElementById("syncResult");
+  const jenisFolder=document.getElementById("syncJenisSelect").value;
+
+  if(!jenisFolder){
+    select.replaceChildren();
+    const option=document.createElement("option");
+    option.value="";
+    option.textContent="Pilih kategori perusahaan terlebih dahulu";
+    select.appendChild(option);
+    info.textContent="Pilih TENANT atau MANAJEMEN RPM untuk memuat daftar bulan gaji.";
+    syncButton.disabled=true;
+    return;
+  }
 
   refreshButton.disabled=true;
   syncButton.disabled=true;
@@ -1050,7 +1078,8 @@ async function muatDaftarPeriodeSinkronisasi(){
     const token=await ambilTokenAdmin();
     const result=await apiRequest({
       action:"daftarPeriodeSinkronisasiAdmin",
-      idToken:token
+      idToken:token,
+      jenisFolder:jenisFolder
     });
 
     select.replaceChildren();
@@ -1104,6 +1133,13 @@ async function jalankanSinkronisasiPeriode(){
   const refreshButton=document.getElementById("refreshPeriodButton");
   const resultBox=document.getElementById("syncResult");
   const bulanGaji=select.value;
+  const jenisFolder=document.getElementById("syncJenisSelect").value;
+
+  if(!jenisFolder){
+    resultBox.textContent="Pilih kategori TENANT atau MANAJEMEN RPM terlebih dahulu.";
+    resultBox.className="sync-result error";
+    return;
+  }
 
   if(!bulanGaji){
     resultBox.textContent="Pilih bulan gaji terlebih dahulu.";
@@ -1113,9 +1149,10 @@ async function jalankanSinkronisasiPeriode(){
 
   const konfirmasi=confirm(
     "KONFIRMASI SINKRONISASI\n\n"+
+    "Kategori: "+(jenisFolder==="TENANT"?"TENANT":"MANAJEMEN RPM")+"\n"+
     "Bulan gaji: "+bulanGaji+"\n\n"+
-    "Sistem hanya akan memproses folder Google Drive yang termasuk bulan gaji tersebut.\n\n"+
-    "Data slip periode lain tidak akan dihapus.\n\n"+
+    "Sistem hanya akan memproses folder kategori dan bulan gaji yang dipilih.\n\n"+
+    "Data slip kategori atau periode lain tidak akan dihapus.\n\n"+
     "Apakah Anda yakin ingin melanjutkan?"
   );
 
@@ -1133,11 +1170,13 @@ async function jalankanSinkronisasiPeriode(){
     const result=await apiRequest({
       action:"sinkronisasiPeriodeAdmin",
       idToken:token,
-      bulanGaji:bulanGaji
+      bulanGaji:bulanGaji,
+      jenisFolder:jenisFolder
     });
 
     resultBox.textContent=
       "SINKRONISASI SELESAI\n\n"+
+      "Kategori: "+(jenisFolder==="TENANT"?"TENANT":"MANAJEMEN RPM")+"\n"+
       "Bulan gaji: "+(result.periode||bulanGaji)+"\n"+
       "Folder ditemukan: "+(result.folderDitemukan??0)+"\n"+
       "Slip berhasil diproses: "+(result.berhasil??0)+"\n"+
@@ -1173,6 +1212,7 @@ async function muatDaftarKaryawan(){
     const token=await ambilTokenAdmin();
     const pencarian=document.getElementById("searchEmployee").value.trim();
     const filter=document.getElementById("filterStatusAkun").value;
+    const filterPerusahaan=document.getElementById("filterPerusahaanKaryawan").value;
 
     const result=await apiRequest({
       action:"daftarKaryawanAdmin",
@@ -1181,6 +1221,17 @@ async function muatDaftarKaryawan(){
     });
 
     let daftar=result.karyawan||[];
+
+    if(filterPerusahaan!=="SEMUA"){
+      daftar=daftar.filter(function(k){
+        const nomorId=String(k.nomorId||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+        if(filterPerusahaan==="RPM")return nomorId.startsWith("RPM");
+        if(filterPerusahaan==="HUAFEI")return nomorId.startsWith("HFNCRPM");
+        if(filterPerusahaan==="HUAXIANG")return nomorId.startsWith("HXRIRPM");
+        if(filterPerusahaan==="HUANENG")return nomorId.startsWith("HNNMRPM");
+        return true;
+      });
+    }
 
     if(filter==="AKTIF"){
       daftar=daftar.filter(function(k){
@@ -1344,9 +1395,14 @@ document.getElementById("filterStatusAkun").addEventListener("change",function()
   muatDaftarKaryawan();
 });
 
+document.getElementById("filterPerusahaanKaryawan").addEventListener("change",function(){
+  muatDaftarKaryawan();
+});
+
 function resetPencarian(){
   document.getElementById("searchEmployee").value="";
   document.getElementById("filterStatusAkun").value="SEMUA";
+  document.getElementById("filterPerusahaanKaryawan").value="SEMUA";
   muatDaftarKaryawan();
 }
 
@@ -1570,6 +1626,12 @@ document.getElementById("announcementAdminForm").addEventListener("submit",async
     await muatDaftarPengumumanAdmin();
   }catch(error){showMessage(error.message,"error");}
   finally{button.disabled=false;button.textContent=document.getElementById("announcementRow").value?"SIMPAN PERUBAHAN":"SIMPAN PENGUMUMAN";}
+});
+
+document.getElementById("syncJenisSelect").addEventListener("change",function(){
+  document.getElementById("syncResult").textContent="";
+  document.getElementById("syncResult").className="sync-result";
+  muatDaftarPeriodeSinkronisasi();
 });
 
 /************************************************************
