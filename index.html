@@ -30,6 +30,7 @@ input:focus,select:focus{border-color:#1765a5;box-shadow:0 0 0 2px rgba(23,101,1
 .btn-red{background:#b42318}
 .btn-red:hover{background:#8f1c14}
 .btn-small{padding:8px 10px;font-size:11px;margin:2px}
+.forgot-password-link{display:block;width:100%;margin-top:12px;border:0;background:transparent;color:#1765a5;font-size:12px;font-weight:bold;cursor:pointer;text-decoration:underline}.forgot-password-link:disabled{opacity:.6;cursor:not-allowed}
 .password-wrapper{display:flex;width:100%;position:relative}
 .password-wrapper input{flex:1;min-width:0;padding-right:75px}
 .toggle-password{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:#edf2f8;color:#174d83;border-radius:5px;padding:7px 9px;font-size:11px;font-weight:bold;cursor:pointer}
@@ -161,6 +162,7 @@ body{padding:8px}
       </div>
     </div>
     <button class="btn" id="employeeLoginButton" type="submit" style="width:100%">LOGIN KARYAWAN</button>
+    <button type="button" id="forgotPasswordButton" class="forgot-password-link">LUPA PASSWORD?</button>
   </form>
 
   <form id="activationForm" class="hidden">
@@ -640,6 +642,35 @@ document.getElementById("activationForm").addEventListener("submit",async functi
     showMessage("PENGIRIMAN TAUTAN VERIFIKASI GAGAL:\n"+error.message+" Jika pendaftaran sudah tercatat, Anda dapat mengulangi proses aktivasi dengan data yang sama.","error");
   }finally{
     button.disabled=false;button.textContent="AKTIVASI AKUN SEKARANG";
+  }
+});
+
+/************************************************************
+ * RESET PASSWORD KARYAWAN MELALUI EMAIL FIREBASE
+ ************************************************************/
+document.getElementById("forgotPasswordButton").addEventListener("click",async function(){
+  const email=document.getElementById("employeeEmail").value.trim().toLowerCase();
+  const button=this;
+  clearMessage();
+  if(!email){
+    showMessage("Masukkan email pribadi pada kolom Email Pribadi terlebih dahulu.","error");
+    document.getElementById("employeeEmail").focus();
+    return;
+  }
+  if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){
+    showMessage("Format email pribadi tidak valid.","error");
+    return;
+  }
+  button.disabled=true;
+  button.textContent="MENGIRIM TAUTAN...";
+  try{
+    const result=await apiRequest({action:"resetPasswordKaryawan",email:email});
+    showMessage(result.message||"Jika email terdaftar dan akun sudah aktif, tautan reset password akan dikirim. Silakan periksa kotak masuk atau folder spam.","success");
+  }catch(error){
+    showMessage(error.message||"Permintaan reset password gagal. Silakan hubungi Admin Payroll.","error");
+  }finally{
+    button.disabled=false;
+    button.textContent="LUPA PASSWORD?";
   }
 });
 
