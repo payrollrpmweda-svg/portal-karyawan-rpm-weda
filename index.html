@@ -665,7 +665,7 @@ document.getElementById("forgotPasswordButton").addEventListener("click",async f
   button.textContent="MENGIRIM TAUTAN...";
   try{
     const result=await apiRequest({action:"resetPasswordKaryawan",email:email});
-    showMessage(result.message||"Jika email terdaftar dan akun sudah aktif, tautan reset password akan dikirim. Silakan periksa kotak masuk atau folder spam.","success");
+    showMessage(result.message||"Permintaan reset password berhasil diproses. Tautan untuk mengatur ulang password telah dikirim ke email Anda. Silakan periksa kotak masuk atau folder spam.","success");
   }catch(error){
     showMessage(error.message||"Permintaan reset password gagal. Silakan hubungi Admin Payroll.","error");
   }finally{
