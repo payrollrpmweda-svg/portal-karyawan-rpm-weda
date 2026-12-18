@@ -166,7 +166,7 @@ body{padding:8px}
   <form id="activationForm" class="hidden">
     <div class="activation-info">
       <strong>AKTIVASI AKUN PERTAMA KALI</strong><br>
-      Pilih perusahaan/kelompok, masukkan Nomor ID dan NIK yang terdaftar, lalu masukkan email pribadi yang masih aktif. Anda akan menerima tautan verifikasi melalui email tersebut sebelum dapat login.
+      Pilih perusahaan/kelompok, masukkan Nomor ID dan NIK yang terdaftar, lalu masukkan email pribadi yang masih aktif. Setelah mendaftar, Anda akan menerima tautan verifikasi. Klik tautan tersebut untuk mengaktifkan akun secara otomatis.
     </div>
 
     <div class="form-group">
@@ -214,9 +214,6 @@ body{padding:8px}
     </div>
 
     <button class="btn btn-green" id="activationButton" type="submit" style="width:100%">AKTIVASI AKUN SEKARANG</button>
-    <button class="btn" id="finalizeActivationButton" type="button" style="width:100%;background:#174d83;margin-top:10px">SAYA SUDAH VERIFIKASI - SELESAIKAN AKTIVASI</button>
-    <p class="help-text">Gunakan tombol kedua setelah mengeklik tautan verifikasi di email. Jika halaman tertutup, buka kembali menu Aktivasi dan masukkan data yang sama.</p>
-
     <p class="whatsapp-note">Mengalami kendala saat aktivasi akun?</p>
     <a class="whatsapp-help" href="https://wa.me/6281244253248?text=Halo%20saya%20mengalami%20kendala%20saat%20aktivasi%20akun%20Portal%20Karyawan%20RPM%20WEDA." target="_blank" rel="noopener noreferrer">
       HUBUNGI ADMIN VIA WHATSAPP
@@ -584,6 +581,27 @@ function tampilkanSambutanKaryawan(namaKaryawan,daftarSlip){
 /************************************************************
  * AKTIVASI AKUN - EMAIL PRIBADI
  ************************************************************/
+const PORTAL_LOGIN_URL="https://payrollrpmweda-svg.github.io/portal-karyawan-rpm-weda/";
+
+async function prosesCallbackAktivasiEmail(){
+  const params=new URLSearchParams(window.location.search);
+  const tiket=params.get("activationTicket");
+  if(!tiket)return;
+  showLogin("employee");
+  showMessage("Memeriksa verifikasi email dan mengaktifkan akun Anda. Mohon tunggu...","info");
+  try{
+    const result=await apiRequest({action:"selesaikanAktivasiDenganTicket",tiketAktivasi:tiket});
+    document.getElementById("employeeEmail").value="";
+    history.replaceState(null,"",PORTAL_LOGIN_URL);
+    showLogin("employee");
+    showMessage((result.message||"Email berhasil diverifikasi dan akun sudah aktif.")+" Silakan login menggunakan email dan password Anda.","success");
+  }catch(error){
+    history.replaceState(null,"",PORTAL_LOGIN_URL);
+    showLogin("employee");
+    showMessage("Verifikasi email telah dibuka, tetapi aktivasi otomatis belum berhasil: "+error.message+" Jika masalah berlanjut, hubungi Admin Payroll.","error");
+  }
+}
+
 document.getElementById("activationForm").addEventListener("submit",async function(event){
   event.preventDefault();
   const tenant=document.getElementById("activationTenant").value;
@@ -601,34 +619,28 @@ document.getElementById("activationForm").addEventListener("submit",async functi
   if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){showMessage("Format email pribadi tidak valid.","error");return;}
   if(password.length<6){showMessage("Password minimal 6 karakter.","error");return;}
   if(password!==passwordConfirm){showMessage("Konfirmasi password tidak sama.","error");return;}
-  button.disabled=true;button.textContent="MENGIRIM TAUTAN VERIFIKASI...";
+  button.disabled=true;button.textContent="MENYIAPKAN AKTIVASI...";
+  let signedInForVerification=false;
   try{
     const result=await apiRequest({action:"aktivasiKaryawan",nomorId:nomorId,nik:nik,email:email,password:password});
-    showMessage((result.message||"Tautan verifikasi telah dikirim.")+"\n\nBuka email tersebut dan klik tautan verifikasi Firebase. Setelah itu kembali ke halaman ini dan tekan tombol SAYA SUDAH VERIFIKASI - SELESAIKAN AKTIVASI. Jangan login sebelum aktivasi selesai.","success");
-  }catch(error){showMessage("PENGIRIMAN TAUTAN GAGAL:\n"+error.message,"error");}
-  finally{button.disabled=false;button.textContent="KIRIM / KIRIM ULANG TAUTAN VERIFIKASI";}
-});
-
-document.getElementById("finalizeActivationButton").addEventListener("click",async function(){
-  const tenant=document.getElementById("activationTenant").value;
-  const nomorIdInput=document.getElementById("activationNomorId").value.trim();
-  const nomorId=tenant==="RPM"?"RPM-"+nomorIdInput:tenant+"-RPM-"+nomorIdInput;
-  const nik=document.getElementById("activationNik").value.trim();
-  const email=document.getElementById("activationEmail").value.trim().toLowerCase();
-  const password=document.getElementById("activationPassword").value;
-  const button=document.getElementById("finalizeActivationButton");
-  clearMessage();
-  if(!["HFNC","HXRI","HNNM","RPM"].includes(tenant)||!/^\d{1,10}$/.test(nomorIdInput)||!/^\d{16}$/.test(nik)||!email||!password){showMessage("Lengkapi perusahaan, Nomor ID, NIK, email, dan password yang digunakan saat meminta tautan verifikasi.","error");return;}
-  button.disabled=true;button.textContent="MEMERIKSA VERIFIKASI...";
-  try{
-    const result=await apiRequest({action:"selesaikanAktivasiKaryawan",nomorId:nomorId,nik:nik,email:email,password:password});
-    showMessage((result.message||"Aktivasi berhasil diselesaikan.")+"\n\nSilakan login menggunakan email dan password tersebut.","success");
+    if(!result.tiketAktivasi)throw new Error("Tiket verifikasi tidak diterima dari server. Hubungi Admin Payroll.");
+    const credential=await auth.signInWithEmailAndPassword(email,password);
+    signedInForVerification=true;
+    const continueUrl=PORTAL_LOGIN_URL+"?activationTicket="+encodeURIComponent(result.tiketAktivasi);
+    await credential.user.sendEmailVerification({url:continueUrl,handleCodeInApp:false});
+    await auth.signOut();
+    signedInForVerification=false;
     document.getElementById("employeeEmail").value=email;
     document.getElementById("employeePassword").value="";
     document.getElementById("activationForm").reset();
-    setTimeout(function(){showLogin("employee");document.getElementById("employeeEmail").value=email;showMessage("Aktivasi berhasil. Silakan login menggunakan email dan password Anda.","success");},1800);
-  }catch(error){showMessage("AKTIVASI BELUM SELESAI:\n"+error.message,"error");}
-  finally{button.disabled=false;button.textContent="SAYA SUDAH VERIFIKASI - SELESAIKAN AKTIVASI";}
+    showLogin("employee");
+    showMessage("Tautan verifikasi telah dikirim ke "+email+". Silakan buka email dan klik tautan tersebut. Setelah verifikasi berhasil, akun akan aktif otomatis dan Anda dapat login di halaman ini.","success");
+  }catch(error){
+    if(signedInForVerification){try{await auth.signOut();}catch(ignore){}}
+    showMessage("PENGIRIMAN TAUTAN VERIFIKASI GAGAL:\n"+error.message+" Jika pendaftaran sudah tercatat, Anda dapat mengulangi proses aktivasi dengan data yang sama.","error");
+  }finally{
+    button.disabled=false;button.textContent="AKTIVASI AKUN SEKARANG";
+  }
 });
 
 /************************************************************
@@ -1646,6 +1658,7 @@ async function logoutAdmin(){
   showLogin("admin");
   showMessage("Anda telah keluar dari portal.","success");
 }
+prosesCallbackAktivasiEmail();
 </script>
 </body>
 </html>
