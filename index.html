@@ -90,6 +90,32 @@ td{color:#445466}
 .whatsapp-help{display:block;width:100%;padding:13px 16px;margin-top:12px;background:#187d43;color:white;text-align:center;text-decoration:none;border-radius:8px;font-size:13px;font-weight:bold}
 .whatsapp-help:hover{background:#125f33}
 .whatsapp-note{text-align:center;font-size:11px;color:#778494;line-height:1.5;margin-top:8px}
+
+/* DASHBOARD KARYAWAN */
+.employee-dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 24px}
+.employee-card{border:1px solid #dce4ed;border-radius:11px;padding:17px;background:#fff;min-width:0}
+.employee-card h3{color:#153b65;font-size:14px;margin-bottom:13px}
+.employee-card p{font-size:12px;color:#536477;line-height:1.7;overflow-wrap:anywhere;margin:4px 0}
+.employee-card .big-value{font-size:22px;font-weight:bold;color:#18753b;margin:6px 0 4px;overflow-wrap:anywhere}
+.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 16px}
+.profile-field{border-bottom:1px solid #edf0f4;padding:5px 0;min-width:0}
+.profile-field span{display:block;color:#8390a0;font-size:10px;margin-bottom:3px}
+.profile-field strong{font-size:12px;color:#34495e;overflow-wrap:anywhere}
+.phone-form{display:flex;gap:8px;align-items:center;margin-top:12px}
+.phone-form input{min-width:0;flex:1}
+.phone-form .btn{margin:0;white-space:nowrap}
+.chart-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.chart-row{display:grid;grid-template-columns:92px minmax(0,1fr) 105px;gap:8px;align-items:center;font-size:11px;color:#536477}
+.chart-track{height:12px;border-radius:20px;background:#edf2f8;overflow:hidden}
+.chart-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#1765a5,#36a1ce);min-width:2px}
+.chart-amount{text-align:right;font-weight:bold;color:#174d83;white-space:nowrap}
+.announcement-item{padding:12px 0;border-bottom:1px solid #edf0f4}
+.announcement-item:last-child{border-bottom:0}
+.announcement-item strong{font-size:13px;color:#174d83;display:block;margin-bottom:5px}
+.announcement-item p{white-space:pre-line}
+.dashboard-subtitle{font-size:11px;color:#8390a0;margin-top:-8px;margin-bottom:10px}
+@media(max-width:650px){.employee-dashboard-grid{grid-template-columns:1fr}.profile-grid{grid-template-columns:1fr 1fr}.phone-form{flex-wrap:wrap}.phone-form .btn{width:100%}.chart-row{grid-template-columns:75px minmax(0,1fr) 90px;font-size:10px}}
+
 @media(max-width:650px){
 body{padding:8px}
 .container{padding:20px 15px;margin:5px auto}
@@ -135,7 +161,7 @@ body{padding:8px}
   <form id="activationForm" class="hidden">
     <div class="activation-info">
       <strong>AKTIVASI AKUN PERTAMA KALI</strong><br>
-      Pilih perusahaan, masukkan Nomor ID dan NIK yang terdaftar, lalu masukkan email pribadi yang masih aktif. Anda akan menerima tautan verifikasi melalui email tersebut sebelum dapat login.
+      Pilih perusahaan/kelompok, masukkan Nomor ID dan NIK yang terdaftar, lalu masukkan email pribadi yang masih aktif. Anda akan menerima tautan verifikasi melalui email tersebut sebelum dapat login.
     </div>
 
     <div class="form-group">
@@ -145,13 +171,14 @@ body{padding:8px}
         <option value="HFNC">Huafei</option>
         <option value="HXRI">Huaxiang</option>
         <option value="HNNM">Huaneng</option>
+        <option value="RPM">Manajemen RPM</option>
       </select>
     </div>
 
     <div class="form-group">
       <label for="activationNomorId">Nomor ID</label>
       <input type="text" id="activationNomorId" inputmode="numeric" maxlength="10" placeholder="Contoh: 001" autocomplete="off" required>
-      <p class="help-text">Masukkan Nomor ID sesuai data karyawan. Contoh: 001, 004, 0202.</p>
+      <p class="help-text">Masukkan angka Nomor ID sesuai data karyawan. Untuk Manajemen RPM, format akun menjadi RPM-001, RPM-002, dan seterusnya.</p>
     </div>
 
     <div class="form-group">
@@ -214,7 +241,36 @@ body{padding:8px}
       <h2>Halo!</h2>
       <p>Selamat datang di Portal Karyawan RPM WEDA.</p>
     </div>
-    <h2 class="section-title">DAFTAR SLIP GAJI</h2>
+    <div class="employee-dashboard-grid">
+      <section class="employee-card" style="grid-column:1/-1">
+        <h3>PROFIL KARYAWAN</h3>
+        <div id="employeeProfile" class="profile-grid"><div class="empty-slip">Memuat profil karyawan...</div></div>
+        <form id="phoneUpdateForm" class="phone-form">
+          <input type="tel" id="employeePhoneInput" maxlength="20" placeholder="Masukkan nomor HP terbaru" aria-label="Nomor HP terbaru" required>
+          <button class="btn btn-green" id="savePhoneButton" type="submit">SIMPAN NOMOR HP</button>
+        </form>
+        <p id="phoneUpdateInfo" class="help-text">Nomor HP dapat diperbarui langsung oleh karyawan.</p>
+      </section>
+      <section class="employee-card">
+        <h3>PENGHASILAN BERSIH TERAKHIR</h3>
+        <div id="latestNetPay" class="big-value">Belum tersedia</div>
+        <p id="latestNetPayPeriod">Belum ada nominal gaji bersih.</p>
+      </section>
+      <section class="employee-card">
+        <h3>INFORMASI REKENING</h3>
+        <div id="bankInformation"><p>Memuat informasi rekening...</p></div>
+      </section>
+      <section class="employee-card" style="grid-column:1/-1">
+        <h3>GRAFIK PENGHASILAN BERSIH</h3>
+        <p class="dashboard-subtitle">Berdasarkan nominal gaji bersih yang tercatat pada riwayat slip.</p>
+        <div id="incomeChart" class="chart-list"><p>Memuat grafik...</p></div>
+      </section>
+      <section class="employee-card" style="grid-column:1/-1">
+        <h3>PENGUMUMAN PERUSAHAAN</h3>
+        <div id="employeeAnnouncements"><p>Memuat pengumuman...</p></div>
+      </section>
+    </div>
+    <h2 class="section-title">RIWAYAT SLIP GAJI</h2>
     <div id="slipList"><div class="empty-slip">Memuat data slip gaji...</div></div>
     <button class="btn btn-secondary" type="button" onclick="logoutKaryawan()">KELUAR</button>
   </div>
@@ -462,7 +518,7 @@ document.getElementById("activationForm").addEventListener("submit",async functi
 
   const tenant=document.getElementById("activationTenant").value;
   const nomorIdInput=document.getElementById("activationNomorId").value.trim();
-  const nomorId=tenant+"-RPM-"+nomorIdInput;
+  const nomorId=tenant==="RPM"?"RPM-"+nomorIdInput:tenant+"-RPM-"+nomorIdInput;
   const nik=document.getElementById("activationNik").value.trim();
   const email=document.getElementById("activationEmail").value.trim().toLowerCase();
   const password=document.getElementById("activationPassword").value;
@@ -471,7 +527,7 @@ document.getElementById("activationForm").addEventListener("submit",async functi
 
   clearMessage();
 
-  if(!["HFNC","HXRI","HNNM"].includes(tenant)){
+  if(!["HFNC","HXRI","HNNM","RPM"].includes(tenant)){
     showMessage("Silakan pilih perusahaan.","error");return;
   }
   if(!/^\d{1,10}$/.test(nomorIdInput)){
@@ -555,6 +611,7 @@ document.getElementById("employeeForm").addEventListener("submit",async function
     document.getElementById("employeeId").textContent="Nomor ID: "+(result.karyawan.nomorId||"");
     document.getElementById("employeePosition").textContent="Jabatan: "+(result.karyawan.jabatan||"");
 
+    await muatDashboardKaryawan();
     await muatDaftarSlip();
 
   }catch(error){
@@ -565,6 +622,106 @@ document.getElementById("employeeForm").addEventListener("submit",async function
     button.disabled=false;
     button.textContent="LOGIN KARYAWAN";
   }
+});
+
+/************************************************************
+ * DASHBOARD KARYAWAN: PROFIL, GAJI, REKENING, PENGUMUMAN
+ ************************************************************/
+function formatRupiah(nilai){
+  if(nilai===null||nilai===undefined||nilai===""||!Number.isFinite(Number(nilai)))return "Belum tersedia";
+  return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(nilai));
+}
+
+function tambahFieldProfil(container,label,value){
+  const field=document.createElement("div");
+  field.className="profile-field";
+  const caption=document.createElement("span");
+  caption.textContent=label;
+  const content=document.createElement("strong");
+  content.textContent=value||"-";
+  field.append(caption,content);
+  container.appendChild(field);
+}
+
+async function muatDashboardKaryawan(){
+  if(!employeeIdToken||Date.now()>=employeeTokenExpiresAt)throw new Error("Sesi login telah berakhir. Silakan login kembali.");
+  const result=await apiRequest({action:"dashboardKaryawan",idToken:employeeIdToken});
+  const profil=result.profil||{};
+  const profilBox=document.getElementById("employeeProfile");
+  profilBox.replaceChildren();
+  [
+    ["Tempat lahir",profil.tempatLahir],
+    ["Tanggal lahir",profil.tanggalLahir],
+    ["Jenis kelamin",profil.jenisKelamin],
+    ["Nomor HP",profil.nomorHp],
+    ["Tanggal mulai kerja",profil.doh],
+    ["Status perkawinan",profil.statusPerkawinan],
+    ["Tanggungan",profil.tanggungan]
+  ].forEach(function(item){tambahFieldProfil(profilBox,item[0],item[1]);});
+  document.getElementById("employeePhoneInput").value=profil.nomorHp||"";
+  document.getElementById("phoneUpdateInfo").textContent=profil.tanggalUpdateHp?"Terakhir diperbarui: "+profil.tanggalUpdateHp:"Nomor HP dapat diperbarui langsung oleh karyawan.";
+
+  const gaji=result.gajiBersihTerakhir;
+  document.getElementById("latestNetPay").textContent=gaji?formatRupiah(gaji.gajiBersih):"Belum tersedia";
+  document.getElementById("latestNetPayPeriod").textContent=gaji?"Bulan gaji: "+(gaji.bulanGaji||"-")+" | Periode: "+(gaji.periodeKerja||"-"):"Nominal gaji bersih belum tersedia.";
+
+  const rekening=result.rekening||{};
+  const bankBox=document.getElementById("bankInformation");
+  bankBox.replaceChildren();
+  if(!rekening.namaBank&&!rekening.nomorRekening&&!rekening.namaPemilik){
+    const p=document.createElement("p");p.textContent="Informasi rekening belum tersedia.";bankBox.appendChild(p);
+  }else{
+    [["Nama bank",rekening.namaBank],["Nomor rekening",rekening.nomorRekening],["Nama pemilik",rekening.namaPemilik],["Status verifikasi",rekening.statusVerifikasi],["Tanggal update",rekening.tanggalUpdate]].forEach(function(item){
+      const p=document.createElement("p");
+      const strong=document.createElement("strong");strong.textContent=item[0]+": ";
+      p.append(strong,document.createTextNode(item[1]||"-"));bankBox.appendChild(p);
+    });
+  }
+
+  tampilkanGrafikPenghasilan(Array.isArray(result.riwayatSlip)?result.riwayatSlip:[]);
+  tampilkanPengumuman(Array.isArray(result.pengumuman)?result.pengumuman:[]);
+}
+
+function tampilkanGrafikPenghasilan(riwayat){
+  const box=document.getElementById("incomeChart");box.replaceChildren();
+  const data=riwayat.filter(function(x){return x.gajiBersih!==null&&x.gajiBersih!==undefined&&Number.isFinite(Number(x.gajiBersih));}).slice(0,6).reverse();
+  if(!data.length){const p=document.createElement("p");p.textContent="Belum ada data penghasilan bersih untuk ditampilkan.";box.appendChild(p);return;}
+  const maksimum=Math.max.apply(null,data.map(function(x){return Number(x.gajiBersih);}));
+  data.forEach(function(item){
+    const row=document.createElement("div");row.className="chart-row";
+    const label=document.createElement("span");label.textContent=item.bulanGaji||"-";
+    const track=document.createElement("div");track.className="chart-track";
+    const fill=document.createElement("div");fill.className="chart-fill";fill.style.width=(maksimum>0?Math.max(2,Number(item.gajiBersih)/maksimum*100):2)+"%";track.appendChild(fill);
+    const amount=document.createElement("span");amount.className="chart-amount";amount.textContent=formatRupiah(item.gajiBersih);
+    row.append(label,track,amount);box.appendChild(row);
+  });
+}
+
+function tampilkanPengumuman(daftar){
+  const box=document.getElementById("employeeAnnouncements");box.replaceChildren();
+  if(!daftar.length){const p=document.createElement("p");p.textContent="Belum ada pengumuman perusahaan.";box.appendChild(p);return;}
+  daftar.forEach(function(item){
+    const article=document.createElement("div");article.className="announcement-item";
+    const title=document.createElement("strong");title.textContent=item.judul||"Pengumuman";
+    const date=document.createElement("p");date.textContent="Tanggal: "+(item.tanggal||"-");
+    const body=document.createElement("p");body.textContent=item.isi||"";
+    article.append(title,date,body);box.appendChild(article);
+  });
+}
+
+document.getElementById("phoneUpdateForm").addEventListener("submit",async function(event){
+  event.preventDefault();
+  const input=document.getElementById("employeePhoneInput");
+  const button=document.getElementById("savePhoneButton");
+  const nomorHp=input.value.trim();
+  if(!/^[0-9+()\-\s]{8,20}$/.test(nomorHp)){showMessage("Nomor HP tidak valid. Masukkan 8-20 karakter angka atau tanda +.","error");return;}
+  button.disabled=true;button.textContent="MENYIMPAN...";
+  try{
+    const result=await apiRequest({action:"ubahNomorHpKaryawan",idToken:employeeIdToken,nomorHp:nomorHp});
+    showMessage(result.message||"Nomor HP berhasil diperbarui.","success");
+    document.getElementById("phoneUpdateInfo").textContent="Nomor HP berhasil diperbarui.";
+  }catch(error){showMessage(error.message,"error");}
+  finally{button.disabled=false;button.textContent="SIMPAN NOMOR HP";}
 });
 
 async function muatDaftarSlip(){
@@ -701,6 +858,12 @@ function logoutKaryawan(){
   document.getElementById("employeePassword").value="";
   document.getElementById("slipList").replaceChildren();
   document.getElementById("employeeWelcome").replaceChildren();
+  document.getElementById("employeeProfile").replaceChildren();
+  document.getElementById("bankInformation").replaceChildren();
+  document.getElementById("incomeChart").replaceChildren();
+  document.getElementById("employeeAnnouncements").replaceChildren();
+  document.getElementById("latestNetPay").textContent="Belum tersedia";
+  document.getElementById("latestNetPayPeriod").textContent="Belum ada nominal gaji bersih.";
 
   showLogin("employee");
   showMessage("Anda telah keluar dari portal.","success");
