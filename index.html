@@ -207,6 +207,10 @@ body{padding:8px}
 .employee-logout-row{text-align:right;margin:18px 0 5px}
 @media(max-width:600px){.employee-topbar{padding:11px}.employee-brand img{width:46px;height:40px}.employee-brand-title{font-size:14px}.employee-profile-chip{display:none}.employee-menu-grid{gap:9px}.employee-menu-card{padding:13px 10px;min-height:100px;gap:9px}.employee-menu-icon{width:36px;height:36px;flex-basis:36px;font-size:19px}.employee-menu-card strong{font-size:12px}.employee-menu-card small{font-size:10px}.employee-service-panel{padding:13px}}
 
+.form-subtitle{grid-column:1/-1;margin:10px 0 0;padding:9px 12px;border-left:4px solid #1765a5;background:#f1f6fb;color:#174d83;font-size:12px;letter-spacing:.5px}
+#employeeAdminForm .form-grid{row-gap:10px}
+#employeeAdminForm .form-actions{margin-top:18px}
+@media(max-width:650px){.form-subtitle{margin-top:6px}}
 </style>
 </head>
 <body>
@@ -534,37 +538,34 @@ body{padding:8px}
       <h3 id="formKaryawanTitle">TAMBAH KARYAWAN BARU</h3>
       <div id="formKaryawan" class="form-panel">
         <form id="employeeAdminForm">
+          <div class="help-text" style="margin-bottom:14px">Form mengikuti struktur Database karyawan. Kolom No dibuat otomatis. Email dan status akun dikelola terpisah pada AKUN KARYAWAN.</div>
+          <h4 class="form-subtitle">IDENTITAS KARYAWAN</h4>
           <div class="form-grid">
-            <div class="form-group">
-              <label for="formNomorId">Nomor ID</label>
-              <input type="text" id="formNomorId" placeholder="Contoh: HFNC-RPM-147" required>
-              <p class="help-text">Nomor ID permanen. Tidak boleh sama dengan data lain.</p>
-            </div>
-            <div class="form-group">
-              <label for="formNik">NIK</label>
-              <input type="text" id="formNik" inputmode="numeric" maxlength="16" placeholder="16 digit NIK" required>
-            </div>
-            <div class="form-group">
-              <label for="formNama">Nama Karyawan</label>
-              <input type="text" id="formNama" maxlength="100" placeholder="Nama lengkap" required>
-            </div>
-            <div class="form-group">
-              <label for="formJabatan">Jabatan</label>
-              <input type="text" id="formJabatan" maxlength="100" placeholder="Jabatan karyawan" required>
-            </div>
-            <div class="form-group">
-              <label for="formStatus">Status Karyawan</label>
-              <select id="formStatus" required>
-                <option value="AKTIF">AKTIF</option>
-                <option value="TIDAK AKTIF">TIDAK AKTIF</option>
-              </select>
-            </div>
+            <div class="form-group"><label for="formNik">NIK</label><input type="text" id="formNik" inputmode="numeric" maxlength="16" placeholder="16 digit NIK" required></div>
+            <div class="form-group"><label for="formNomorId">Nomor ID</label><input type="text" id="formNomorId" placeholder="Contoh: HFNCRPM001" required><p class="help-text">Nomor ID unik; dapat dimasukkan tanpa tanda hubung.</p></div>
+            <div class="form-group"><label for="formNama">Nama Karyawan</label><input type="text" id="formNama" maxlength="100" placeholder="Nama lengkap sesuai identitas" required></div>
+            <div class="form-group"><label for="formJabatan">Jabatan</label><input type="text" id="formJabatan" maxlength="100" placeholder="Jabatan karyawan" required></div>
+            <div class="form-group"><label for="formStatus">Status Karyawan</label><select id="formStatus" required><option value="AKTIF">AKTIF</option><option value="TIDAK AKTIF">TIDAK AKTIF</option></select></div>
+            <div class="form-group"><label for="formStatusKontrak">Status Kontrak</label><select id="formStatusKontrak"><option value="PKWT">PKWT</option><option value="PKWTT">PKWTT</option><option value="HARIAN">HARIAN</option><option value="BORONGAN">BORONGAN</option><option value="LAINNYA">LAINNYA</option></select></div>
           </div>
-          <div class="form-actions">
-            <button class="btn btn-green" id="saveEmployeeButton" type="submit">SIMPAN KARYAWAN</button>
-            <button class="btn btn-secondary hidden" id="cancelEditButton" type="button" onclick="batalEditKaryawan()">BATAL EDIT</button>
+          <h4 class="form-subtitle">DATA PRIBADI</h4>
+          <div class="form-grid">
+            <div class="form-group"><label for="formTempatLahir">Tempat Lahir</label><input type="text" id="formTempatLahir" maxlength="100"></div>
+            <div class="form-group"><label for="formTanggalLahir">Tanggal Lahir</label><input type="date" id="formTanggalLahir"></div>
+            <div class="form-group"><label for="formJenisKelamin">Jenis Kelamin</label><select id="formJenisKelamin"><option value="">Pilih jenis kelamin</option><option value="LAKI-LAKI">LAKI-LAKI</option><option value="PEREMPUAN">PEREMPUAN</option></select></div>
+            <div class="form-group"><label for="formNomorHp">Nomor HP</label><input type="tel" id="formNomorHp" maxlength="20" placeholder="08xxxxxxxxxx"></div>
+            <div class="form-group"><label for="formDoh">DOH (Date of Hire)</label><input type="date" id="formDoh"></div>
+            <div class="form-group"><label for="formStatusPerkawinan">Status Perkawinan</label><select id="formStatusPerkawinan"><option value="">Pilih status perkawinan</option><option value="BELUM MENIKAH">BELUM MENIKAH</option><option value="MENIKAH">MENIKAH</option><option value="CERAI HIDUP">CERAI HIDUP</option><option value="CERAI MATI">CERAI MATI</option></select></div>
+            <div class="form-group"><label for="formTanggungan">Jumlah Tanggungan</label><input type="number" id="formTanggungan" min="0" max="20" step="1" placeholder="0"></div>
           </div>
-          <p class="help-text" id="formHelp">Karyawan baru akan memiliki status akun Belum Aktivasi. Akun Firebase dibuat ketika karyawan melakukan aktivasi.</p>
+          <h4 class="form-subtitle">JAMINAN SOSIAL & KONTRAK</h4>
+          <div class="form-grid">
+            <div class="form-group"><label for="formBpjsKesehatan">Nomor BPJS Kesehatan</label><input type="text" id="formBpjsKesehatan" maxlength="30"></div>
+            <div class="form-group"><label for="formBpjsKetenagakerjaan">Nomor BPJS Ketenagakerjaan</label><input type="text" id="formBpjsKetenagakerjaan" maxlength="30"></div>
+            <div class="form-group"><label for="formTanggalBerakhirKontrak">Tanggal Berakhir Kontrak</label><input type="date" id="formTanggalBerakhirKontrak"></div>
+          </div>
+          <div class="form-actions"><button class="btn btn-green" id="saveEmployeeButton" type="submit">SIMPAN KARYAWAN</button><button class="btn btn-secondary hidden" id="cancelEditButton" type="button" onclick="batalEditKaryawan()">BATAL EDIT</button></div>
+          <p class="help-text" id="formHelp">Karyawan baru akan memiliki status akun Belum Aktivasi. Akun dibuat melalui proses aktivasi karyawan.</p>
         </form>
       </div>
     </div>
@@ -2023,12 +2024,17 @@ document.getElementById("employeeAdminForm").addEventListener("submit",async fun
 
   const button=document.getElementById("saveEmployeeButton");
 
+  const ambilNilai=id=>document.getElementById(id).value.trim();
   const karyawan={
-    nomorId:document.getElementById("formNomorId").value.trim(),
-    nik:document.getElementById("formNik").value.trim(),
-    nama:document.getElementById("formNama").value.trim(),
-    jabatan:document.getElementById("formJabatan").value.trim(),
-    status:document.getElementById("formStatus").value
+    nomorId:ambilNilai("formNomorId"), nik:ambilNilai("formNik"),
+    nama:ambilNilai("formNama"), jabatan:ambilNilai("formJabatan"),
+    status:ambilNilai("formStatus"), statusKontrak:ambilNilai("formStatusKontrak"),
+    tempatLahir:ambilNilai("formTempatLahir"), tanggalLahir:ambilNilai("formTanggalLahir"),
+    jenisKelamin:ambilNilai("formJenisKelamin"), nomorHp:ambilNilai("formNomorHp"),
+    doh:ambilNilai("formDoh"), statusPerkawinan:ambilNilai("formStatusPerkawinan"),
+    tanggungan:ambilNilai("formTanggungan"), nomorBpjsKesehatan:ambilNilai("formBpjsKesehatan"),
+    nomorBpjsKetenagakerjaan:ambilNilai("formBpjsKetenagakerjaan"),
+    tanggalBerakhirKontrak:ambilNilai("formTanggalBerakhirKontrak")
   };
 
   if(!/^[0-9]{16}$/.test(karyawan.nik)){
@@ -2072,6 +2078,18 @@ function mulaiEditKaryawan(k){
   document.getElementById("formJabatan").value=k.jabatan||"";
   document.getElementById("formStatus").value=
     String(k.status).toUpperCase()==="TIDAK AKTIF"?"TIDAK AKTIF":"AKTIF";
+  const isi=(id,value)=>{document.getElementById(id).value=value||""};
+  isi("formStatusKontrak",k.statusKontrak||"PKWT");
+  isi("formTempatLahir",k.tempatLahir);
+  isi("formTanggalLahir",k.tanggalLahirISO);
+  isi("formJenisKelamin",k.jenisKelamin);
+  isi("formNomorHp",k.nomorHp);
+  isi("formDoh",k.dohISO);
+  isi("formStatusPerkawinan",k.statusPerkawinan);
+  isi("formTanggungan",k.tanggungan);
+  isi("formBpjsKesehatan",k.nomorBpjsKesehatan);
+  isi("formBpjsKetenagakerjaan",k.nomorBpjsKetenagakerjaan);
+  isi("formTanggalBerakhirKontrak",k.tanggalBerakhirKontrakISO);
 
   document.getElementById("formNomorId").readOnly=true;
   document.getElementById("saveEmployeeButton").textContent="SIMPAN PERUBAHAN";
