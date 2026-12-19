@@ -891,7 +891,9 @@ async function muatDashboardKaryawan(){
     ["Jenis kelamin",profil.jenisKelamin],
     ["Tanggal mulai kerja",profil.doh],
     ["Status perkawinan",profil.statusPerkawinan],
-    ["Tanggungan",profil.tanggungan]
+    ["Tanggungan",profil.tanggungan],
+    ["Nomor BPJS Kesehatan",profil.nomorBpjsKesehatan],
+    ["Nomor BPJS Ketenagakerjaan",profil.nomorBpjsKetenagakerjaan]
   ].forEach(function(item){tambahFieldProfil(profilBox,item[0],item[1]);});
   tampilkanNomorHpProfil(profil.nomorHp);
   document.getElementById("employeePhoneInput").value=profil.nomorHp||"";
