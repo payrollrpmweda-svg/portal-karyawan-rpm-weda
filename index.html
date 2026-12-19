@@ -2277,20 +2277,34 @@ prosesCallbackResetPassword();
 // ============================================================
 // IMPOR MASSAL DATABASE ADMIN
 // ============================================================
-async function unduhTemplateImporAdmin(){
+function unduhTemplateImporAdmin(){
   const jenis=document.getElementById('bulkImportType').value;
   const button=document.getElementById('downloadImportTemplateButton');
   const box=document.getElementById('bulkImportResult');
+  const templates={
+    karyawan:{nama:'Template_Database_Karyawan.xlsx',header:['No','NIK','Nomor ID','Nama Karyawan','Jabatan','Status','Status Kontrak','Tempat Lahir','Tanggal Lahir','Jenis Kelamin','Nomor HP','DOH','Status Perkawinan','Tanggungan','Nomor BPJS Kesehatan','Nomor BPJS Ketenagakerjaan','Tanggal Berakhir Kontrak']},
+    rekening:{nama:'Template_Database_Rekening.xlsx',header:['No','NIK','Nomor ID','Nama Karyawan','Nama Bank','Nomor Rekening','Nama Pemilik Rekening','Status Verifikasi','Tanggal Update']},
+    gaji:{nama:'Template_Input_Gaji_Bersih.xlsx',header:['No','Nomor ID','Periode','Gaji Bersih']}
+  };
+  const config=templates[jenis];
+  if(!config){box.textContent='Jenis template tidak dikenal.';return;}
+  if(typeof XLSX==='undefined'){
+    box.textContent='Library Excel belum termuat. Periksa koneksi internet, lalu muat ulang halaman Admin.';
+    return;
+  }
   button.disabled=true;button.textContent='MENYIAPKAN TEMPLATE...';box.textContent='';
   try{
-    const token=await ambilTokenAdmin();
-    const result=await apiRequest({action:'unduhTemplateImporAdmin',idToken:token,jenis:jenis});
-    const bytes=Uint8Array.from(atob(result.base64),c=>c.charCodeAt(0));
-    const blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=result.namaFile;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-    box.textContent='Template berhasil disiapkan: '+result.namaFile;
-  }catch(e){box.textContent=e.message||'Gagal mengunduh template.';}
-  finally{button.disabled=false;button.textContent='UNDUH TEMPLATE EXCEL';}
+    const workbook=XLSX.utils.book_new();
+    const worksheet=XLSX.utils.aoa_to_sheet([config.header]);
+    worksheet['!cols']=config.header.map(function(h){return {wch:Math.max(16,String(h).length+3)};});
+    XLSX.utils.book_append_sheet(workbook,worksheet,'Template');
+    XLSX.writeFile(workbook,config.nama,{bookType:'xlsx'});
+    box.textContent='Perintah unduh template telah diberikan: '+config.nama+'. Jika belum muncul, izinkan unduhan otomatis untuk situs portal ini.';
+  }catch(e){
+    box.textContent='Gagal membuat template Excel: '+(e.message||String(e));
+  }finally{
+    button.disabled=false;button.textContent='UNDUH TEMPLATE EXCEL';
+  }
 }
 
 async function pratinjauImporMassalAdmin(){
