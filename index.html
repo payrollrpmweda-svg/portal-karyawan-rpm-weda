@@ -1030,23 +1030,22 @@ async function muatDashboardKaryawan(){
   const profilBox=document.getElementById("employeeProfile");
   profilBox.replaceChildren();
   [
-    ["No",profil.no],
-    ["NIK",profil.nik],
-    ["Nomor ID",profil.nomorId],
     ["Nama Karyawan",profil.nama],
+    ["Nomor ID",profil.nomorId],
+    ["NIK",profil.nik],
     ["Jabatan",profil.jabatan],
-    ["Status",profil.status],
+    ["Status Karyawan",profil.status],
     ["Status Kontrak",profil.statusKontrak],
+    ["DOH / Tanggal Masuk",profil.doh],
+    ["Tanggal Berakhir Kontrak",profil.tanggalBerakhirKontrak],
     ["Tempat Lahir",profil.tempatLahir],
     ["Tanggal Lahir",profil.tanggalLahir],
     ["Jenis Kelamin",profil.jenisKelamin]
   ].forEach(function(item){tambahFieldProfil(profilBox,item[0],item[1]);});
   tampilkanNomorHpProfil(profil.nomorHp);
   [
-    ["DOH / Tanggal Masuk",profil.doh],
     ["Status Perkawinan",profil.statusPerkawinan],
-    ["Tanggungan",profil.tanggungan],
-    ["Tanggal Berakhir Kontrak",profil.tanggalBerakhirKontrak]
+    ["Tanggungan",profil.tanggungan]
   ].forEach(function(item){tambahFieldProfil(profilBox,item[0],item[1]);});
   tampilkanInformasiBpjs(profil);
   document.getElementById("employeePhoneInput").value=profil.nomorHp||"";
