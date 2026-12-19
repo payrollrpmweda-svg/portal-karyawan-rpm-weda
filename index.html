@@ -475,13 +475,13 @@ body{padding:8px}
     <div class="admin-section" id="bulkImportAdminSection">
       <h3>UNDUH TEMPLATE & IMPOR DATA MASSAL</h3>
       <div class="sync-info">Unduh template Excel sesuai database, isi datanya, lalu unggah kembali. Sistem menampilkan preview terlebih dahulu. Data tidak akan disimpan sebelum Admin menekan tombol konfirmasi.</div>
-      <div class="form-group"><label for="bulkImportType">Jenis Database</label><select id="bulkImportType"><option value="karyawan">Database karyawan (17 kolom)</option><option value="rekening">Database Rekening (9 kolom)</option><option value="gaji">Input Gaji Bersih (4 kolom)</option></select></div>
+      <div class="form-group"><label for="bulkImportType">Jenis Database</label><select id="bulkImportType"><option value="karyawan">Database karyawan (16 kolom template)</option><option value="rekening">Database Rekening (8 kolom template)</option><option value="gaji">Input Gaji Bersih (3 kolom template)</option></select></div>
       <div class="sync-actions"><button class="btn btn-secondary" type="button" id="downloadImportTemplateButton" onclick="unduhTemplateImporAdmin()">UNDUH TEMPLATE EXCEL</button></div>
       <div class="form-group"><label for="bulkImportFile">Pilih file Excel (.xlsx)</label><input type="file" id="bulkImportFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div>
       <div class="sync-actions"><button class="btn" type="button" id="previewBulkImportButton" onclick="pratinjauImporMassalAdmin()">UNGGAH & LIHAT PREVIEW</button><button class="btn btn-green" type="button" id="confirmBulkImportButton" onclick="konfirmasiImporMassalAdmin()" disabled>KONFIRMASI & PROSES IMPOR</button></div>
       <div id="bulkImportResult" class="sync-result" aria-live="polite"></div>
       <div id="bulkImportPreview"></div>
-      <p class="help-text">Maksimal 500 baris per proses. Kolom No dibuat otomatis oleh sistem. Nomor ID ganda dan baris tidak valid ditandai dan tidak diproses. Data lama tidak pernah dihapus; sel kosong pada file impor mempertahankan nilai lama.</p>
+      <p class="help-text">Maksimal 500 baris per proses. Template Excel: Database karyawan 16 kolom, Database Rekening 8 kolom, dan Input Gaji Bersih 3 kolom (tanpa kolom No). Kolom No pada Google Sheets dibuat otomatis oleh sistem. Nomor ID ganda dan baris tidak valid ditandai dan tidak diproses. Data lama tidak pernah dihapus; sel kosong pada file impor mempertahankan nilai lama.</p>
     </div>
 
     <div class="admin-section" id="announcementAdminSection">
@@ -2352,7 +2352,10 @@ async function pratinjauImporMassalAdmin(){
     const rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false});
     if(rows.length<2)throw new Error('File hanya berisi header atau tidak ada data.');
     const expected={karyawan:16,rekening:8,gaji:3}[jenis];
-    const headers=rows[0].slice(0,expected).map(v=>String(v||'').trim());
+    const headerRow=rows[0].map(v=>String(v||'').trim());
+    const jumlahHeaderTerisi=headerRow.filter(v=>v!=='').length;
+    if(jumlahHeaderTerisi!==expected)throw new Error('Jumlah kolom template tidak sesuai. Template '+document.getElementById('bulkImportType').selectedOptions[0].text+' harus berisi tepat '+expected+' kolom tanpa kolom No. Kolom No dibuat otomatis di Google Sheets.');
+    const headers=headerRow.slice(0,expected);
     const templates={
       karyawan:['NIK','Nomor ID','Nama Karyawan','Jabatan','Status','Status Kontrak','Tempat Lahir','Tanggal Lahir','Jenis Kelamin','Nomor HP','DOH','Status Perkawinan','Tanggungan','Nomor BPJS Kesehatan','Nomor BPJS Ketenagakerjaan','Tanggal Berakhir Kontrak'],
       rekening:['NIK','Nomor ID','Nama Karyawan','Nama Bank','Nomor Rekening','Nama Pemilik Rekening','Status Verifikasi','Tanggal Update'],
