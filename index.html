@@ -481,7 +481,7 @@ body{padding:8px}
       <div class="sync-actions"><button class="btn" type="button" id="previewBulkImportButton" onclick="pratinjauImporMassalAdmin()">UNGGAH & LIHAT PREVIEW</button><button class="btn btn-green" type="button" id="confirmBulkImportButton" onclick="konfirmasiImporMassalAdmin()" disabled>KONFIRMASI & PROSES IMPOR</button></div>
       <div id="bulkImportResult" class="sync-result" aria-live="polite"></div>
       <div id="bulkImportPreview"></div>
-      <p class="help-text">Maksimal 500 baris per proses. Nomor ID ganda dan baris tidak valid ditandai dan tidak diproses. Data lama tidak pernah dihapus; sel kosong pada file impor mempertahankan nilai lama.</p>
+      <p class="help-text">Maksimal 500 baris per proses. Kolom No dibuat otomatis oleh sistem. Nomor ID ganda dan baris tidak valid ditandai dan tidak diproses. Data lama tidak pernah dihapus; sel kosong pada file impor mempertahankan nilai lama.</p>
     </div>
 
     <div class="admin-section" id="announcementAdminSection">
@@ -2283,9 +2283,9 @@ function unduhTemplateImporAdmin(){
   const box=document.getElementById('bulkImportResult');
   box.className='sync-result info';
   const templates={
-    karyawan:{nama:'Template_Database_Karyawan.xlsx',header:['No','NIK','Nomor ID','Nama Karyawan','Jabatan','Status','Status Kontrak','Tempat Lahir','Tanggal Lahir','Jenis Kelamin','Nomor HP','DOH','Status Perkawinan','Tanggungan','Nomor BPJS Kesehatan','Nomor BPJS Ketenagakerjaan','Tanggal Berakhir Kontrak']},
-    rekening:{nama:'Template_Database_Rekening.xlsx',header:['No','NIK','Nomor ID','Nama Karyawan','Nama Bank','Nomor Rekening','Nama Pemilik Rekening','Status Verifikasi','Tanggal Update']},
-    gaji:{nama:'Template_Input_Gaji_Bersih.xlsx',header:['No','Nomor ID','Periode','Gaji Bersih']}
+    karyawan:{nama:'Template_Database_Karyawan.xlsx',header:['NIK','Nomor ID','Nama Karyawan','Jabatan','Status','Status Kontrak','Tempat Lahir','Tanggal Lahir','Jenis Kelamin','Nomor HP','DOH','Status Perkawinan','Tanggungan','Nomor BPJS Kesehatan','Nomor BPJS Ketenagakerjaan','Tanggal Berakhir Kontrak']},
+    rekening:{nama:'Template_Database_Rekening.xlsx',header:['NIK','Nomor ID','Nama Karyawan','Nama Bank','Nomor Rekening','Nama Pemilik Rekening','Status Verifikasi','Tanggal Update']},
+    gaji:{nama:'Template_Input_Gaji_Bersih.xlsx',header:['Nomor ID','Periode','Gaji Bersih']}
   };
   const config=templates[jenis];
   if(!config){box.textContent='Jenis template tidak dikenal.';return;}
@@ -2308,6 +2308,30 @@ function unduhTemplateImporAdmin(){
   }
 }
 
+function normalisasiPeriodeImporFrontend(nilai){
+  const teks=String(nilai===null||nilai===undefined?'':nilai).trim().replace(/\s+/g,' ');
+  if(!teks)return '';
+  const bulan={
+    jan:'Jan',january:'Jan',januari:'Jan',
+    feb:'Feb',february:'Feb',februari:'Feb',
+    mar:'Mar',march:'Mar',maret:'Mar',
+    apr:'Apr',april:'Apr',
+    may:'Mei',mei:'Mei',
+    jun:'Jun',june:'Jun',juni:'Jun',
+    jul:'Jul',july:'Jul',juli:'Jul',
+    aug:'Agu',august:'Agu',agu:'Agu',agustus:'Agu',
+    sep:'Sep',september:'Sep',
+    oct:'Okt',october:'Okt',okt:'Okt',oktober:'Okt',
+    nov:'Nov',november:'Nov',
+    dec:'Des',december:'Des',des:'Des',desember:'Des'
+  };
+  const cocok=teks.match(/^([A-Za-zÀ-ÿ]+)(\s+)(\d{4})$/);
+  if(cocok&&bulan[cocok[1].toLowerCase()])return bulan[cocok[1].toLowerCase()]+' '+cocok[3];
+  const balik=teks.match(/^(\d{4})(\s+)([A-Za-zÀ-ÿ]+)$/);
+  if(balik&&bulan[balik[3].toLowerCase()])return balik[1]+' '+bulan[balik[3].toLowerCase()];
+  return teks;
+}
+
 async function pratinjauImporMassalAdmin(){
   const file=document.getElementById('bulkImportFile').files[0];
   const jenis=document.getElementById('bulkImportType').value;
@@ -2327,15 +2351,22 @@ async function pratinjauImporMassalAdmin(){
     const sheet=workbook.Sheets[workbook.SheetNames[0]];
     const rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false});
     if(rows.length<2)throw new Error('File hanya berisi header atau tidak ada data.');
-    const expected={karyawan:17,rekening:9,gaji:4}[jenis];
+    const expected={karyawan:16,rekening:8,gaji:3}[jenis];
     const headers=rows[0].slice(0,expected).map(v=>String(v||'').trim());
     const templates={
-      karyawan:['No','NIK','Nomor ID','Nama Karyawan','Jabatan','Status','Status Kontrak','Tempat Lahir','Tanggal Lahir','Jenis Kelamin','Nomor HP','DOH','Status Perkawinan','Tanggungan','Nomor BPJS Kesehatan','Nomor BPJS Ketenagakerjaan','Tanggal Berakhir Kontrak'],
-      rekening:['No','NIK','Nomor ID','Nama Karyawan','Nama Bank','Nomor Rekening','Nama Pemilik Rekening','Status Verifikasi','Tanggal Update'],
-      gaji:['No','Nomor ID','Periode','Gaji Bersih']
+      karyawan:['NIK','Nomor ID','Nama Karyawan','Jabatan','Status','Status Kontrak','Tempat Lahir','Tanggal Lahir','Jenis Kelamin','Nomor HP','DOH','Status Perkawinan','Tanggungan','Nomor BPJS Kesehatan','Nomor BPJS Ketenagakerjaan','Tanggal Berakhir Kontrak'],
+      rekening:['NIK','Nomor ID','Nama Karyawan','Nama Bank','Nomor Rekening','Nama Pemilik Rekening','Status Verifikasi','Tanggal Update'],
+      gaji:['Nomor ID','Periode','Gaji Bersih']
     };
     if(headers.join('|')!==templates[jenis].join('|'))throw new Error('Header Excel tidak sesuai template '+document.getElementById('bulkImportType').selectedOptions[0].text+'. Unduh template terbaru dan jangan ubah nama/urutan kolom.');
-    const data=rows.slice(1).filter(r=>r.some(v=>String(v||'').trim()!=='')).map(r=>r.slice(0,expected));
+    const data=rows.slice(1)
+      .filter(r=>r.some(v=>String(v||'').trim()!==''))
+      .map(function(r){
+        const row=r.slice(0,expected);
+        // Normalisasi langsung sebelum preview; API juga mengulang normalisasi di server.
+        if(jenis==='gaji'&&row.length>1)row[1]=normalisasiPeriodeImporFrontend(row[1]);
+        return row;
+      });
     if(!data.length)throw new Error('Tidak ada baris data untuk diimpor.');
     if(data.length>500)throw new Error('Maksimal 500 baris per proses.');
     const token=await ambilTokenAdmin();
