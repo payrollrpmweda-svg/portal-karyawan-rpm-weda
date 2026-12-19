@@ -296,6 +296,34 @@ body{padding:8px}
     </a>
   </form>
 
+  <section id="passwordResetPanel" class="hidden">
+    <div class="activation-info">
+      <strong>GANTI PASSWORD</strong><br>
+      Masukkan password baru untuk akun Anda. Password minimal 6 karakter.
+    </div>
+    <form id="passwordResetForm">
+      <div class="form-group">
+        <label for="newPassword">Password Baru</label>
+        <div class="password-wrapper">
+          <input type="password" id="newPassword" minlength="6" autocomplete="new-password" placeholder="Masukkan password baru" required>
+          <button type="button" class="toggle-password" onclick="togglePasswordVisibility('newPassword',this)">LIHAT</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="confirmNewPassword">Konfirmasi Password Baru</label>
+        <div class="password-wrapper">
+          <input type="password" id="confirmNewPassword" minlength="6" autocomplete="new-password" placeholder="Ulangi password baru" required>
+          <button type="button" class="toggle-password" onclick="togglePasswordVisibility('confirmNewPassword',this)">LIHAT</button>
+        </div>
+      </div>
+      <button class="btn btn-green" id="saveNewPasswordButton" type="submit" style="width:100%">SIMPAN PASSWORD BARU</button>
+    </form>
+    <div id="passwordResetSuccess" class="hidden">
+      <p class="help-text" style="margin:12px 0">Password Anda berhasil diubah. Silakan kembali ke halaman login untuk masuk menggunakan password baru.</p>
+      <button type="button" id="returnToLoginButton" class="btn" style="width:100%">KEMBALI KE HALAMAN LOGIN</button>
+    </div>
+  </section>
+
   <form id="adminForm" class="hidden">
     <div class="form-group">
       <label for="adminEmail">Email Admin</label>
@@ -714,6 +742,85 @@ async function prosesCallbackAktivasiEmail(){
     showMessage("Verifikasi email telah dibuka, tetapi aktivasi otomatis belum berhasil: "+error.message+" Jika masalah berlanjut, hubungi Admin Payroll.","error");
   }
 }
+
+let passwordResetOobCode=null;
+
+async function prosesCallbackResetPassword(){
+  const params=new URLSearchParams(window.location.search);
+  const mode=params.get("mode");
+  const oobCode=params.get("oobCode");
+  if(mode!=="resetPassword")return;
+
+  document.getElementById("loginTabs").classList.add("hidden");
+  document.getElementById("employeeForm").classList.add("hidden");
+  document.getElementById("activationForm").classList.add("hidden");
+  document.getElementById("adminForm").classList.add("hidden");
+  document.getElementById("passwordResetPanel").classList.remove("hidden");
+  document.getElementById("passwordResetForm").classList.remove("hidden");
+  document.getElementById("passwordResetSuccess").classList.add("hidden");
+
+  if(!oobCode){showMessage("Tautan reset password tidak lengkap. Silakan minta tautan reset password yang baru.","error");return;}
+  showMessage("Memeriksa tautan reset password. Mohon tunggu...","info");
+  try{
+    await auth.verifyPasswordResetCode(oobCode);
+    passwordResetOobCode=oobCode;
+    clearMessage();
+  }catch(error){
+    passwordResetOobCode=null;
+    showMessage("Tautan reset password tidak valid atau sudah kedaluwarsa. Silakan kembali ke halaman login dan minta tautan reset password yang baru.","error");
+    document.getElementById("passwordResetForm").classList.add("hidden");
+    const kembali=document.createElement("button");
+    kembali.type="button";
+    kembali.className="btn";
+    kembali.style.width="100%";
+    kembali.textContent="KEMBALI KE HALAMAN LOGIN";
+    kembali.addEventListener("click",kembaliKeHalamanLogin,{once:true});
+    document.getElementById("passwordResetPanel").appendChild(kembali);
+  }
+}
+
+function kembaliKeHalamanLogin(){
+  passwordResetOobCode=null;
+  history.replaceState(null,"",PORTAL_LOGIN_URL);
+  document.getElementById("passwordResetPanel").classList.add("hidden");
+  document.getElementById("passwordResetForm").reset();
+  document.getElementById("passwordResetSuccess").classList.add("hidden");
+  const tombolTambahan=document.getElementById("passwordResetPanel").querySelector("button:not(#saveNewPasswordButton):not(#returnToLoginButton)");
+  if(tombolTambahan)tombolTambahan.remove();
+  document.getElementById("loginTabs").classList.remove("hidden");
+  showLogin("employee");
+  showMessage("Silakan login menggunakan password baru Anda.","success");
+}
+
+document.getElementById("passwordResetForm").addEventListener("submit",async function(event){
+  event.preventDefault();
+  const password=document.getElementById("newPassword").value;
+  const konfirmasi=document.getElementById("confirmNewPassword").value;
+  const button=document.getElementById("saveNewPasswordButton");
+  clearMessage();
+  if(!passwordResetOobCode){showMessage("Tautan reset password tidak tersedia. Silakan minta tautan baru.","error");return;}
+  if(password.length<6){showMessage("Password minimal 6 karakter.","error");return;}
+  if(password!==konfirmasi){showMessage("Konfirmasi password tidak sama.","error");return;}
+  button.disabled=true;
+  button.textContent="MENYIMPAN PASSWORD...";
+  try{
+    await auth.confirmPasswordReset(passwordResetOobCode,password);
+    passwordResetOobCode=null;
+    document.getElementById("passwordResetForm").classList.add("hidden");
+    document.getElementById("passwordResetSuccess").classList.remove("hidden");
+    showMessage("Password berhasil diubah.","success");
+  }catch(error){
+    let pesan="Password belum berhasil diubah. Silakan coba kembali.";
+    if(error.code==="auth/expired-action-code"||error.code==="auth/invalid-action-code")pesan="Tautan reset password sudah tidak berlaku. Silakan minta tautan reset password yang baru.";
+    else if(error.code==="auth/weak-password")pesan="Password terlalu lemah. Gunakan minimal 6 karakter.";
+    showMessage(pesan,"error");
+  }finally{
+    button.disabled=false;
+    button.textContent="SIMPAN PASSWORD BARU";
+  }
+});
+
+document.getElementById("returnToLoginButton").addEventListener("click",kembaliKeHalamanLogin);
 
 document.getElementById("activationForm").addEventListener("submit",async function(event){
   event.preventDefault();
@@ -2151,6 +2258,7 @@ async function logoutAdmin(){
   showMessage("Anda telah keluar dari portal.","success");
 }
 prosesCallbackAktivasiEmail();
+prosesCallbackResetPassword();
 </script>
 </body>
 </html>
