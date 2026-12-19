@@ -472,6 +472,18 @@ body{padding:8px}
       <p class="help-text">Sistem hanya mengirim kepada karyawan berstatus AKTIF, akun berstatus AKTIF, memiliki email, dan memiliki slip pada periode yang dipilih. Penerima yang sudah berhasil diberi tahu untuk periode yang sama tidak akan dikirimi ulang.</p>
     </div>
 
+    <div class="admin-section" id="bulkImportAdminSection">
+      <h3>UNDUH TEMPLATE & IMPOR DATA MASSAL</h3>
+      <div class="sync-info">Unduh template Excel sesuai database, isi datanya, lalu unggah kembali. Sistem menampilkan preview terlebih dahulu. Data tidak akan disimpan sebelum Admin menekan tombol konfirmasi.</div>
+      <div class="form-group"><label for="bulkImportType">Jenis Database</label><select id="bulkImportType"><option value="karyawan">Database karyawan (17 kolom)</option><option value="rekening">Database Rekening (9 kolom)</option><option value="gaji">Input Gaji Bersih (4 kolom)</option></select></div>
+      <div class="sync-actions"><button class="btn btn-secondary" type="button" id="downloadImportTemplateButton" onclick="unduhTemplateImporAdmin()">UNDUH TEMPLATE EXCEL</button></div>
+      <div class="form-group"><label for="bulkImportFile">Pilih file Excel (.xlsx)</label><input type="file" id="bulkImportFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div>
+      <div class="sync-actions"><button class="btn" type="button" id="previewBulkImportButton" onclick="pratinjauImporMassalAdmin()">UNGGAH & LIHAT PREVIEW</button><button class="btn btn-green" type="button" id="confirmBulkImportButton" onclick="konfirmasiImporMassalAdmin()" disabled>KONFIRMASI & PROSES IMPOR</button></div>
+      <div id="bulkImportResult" class="sync-result" aria-live="polite"></div>
+      <div id="bulkImportPreview"></div>
+      <p class="help-text">Maksimal 500 baris per proses. Nomor ID ganda dan baris tidak valid ditandai dan tidak diproses. Data lama tidak pernah dihapus; sel kosong pada file impor mempertahankan nilai lama.</p>
+    </div>
+
     <div class="admin-section" id="announcementAdminSection">
       <h3>KELOLA PENGUMUMAN</h3>
       <form id="announcementAdminForm" class="form-panel">
@@ -592,7 +604,9 @@ body{padding:8px}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
+let bulkImportPreviewToken=null;
 const API_URL="https://script.google.com/macros/s/AKfycbwF7jBgpm2NUMR9gx9MDRR7uB2RQYY3oGBra5MXpa2LeEZlzPereJBLwqlj_uZLKm9atQ/exec";
 
 const firebaseConfig={
@@ -2259,6 +2273,87 @@ async function logoutAdmin(){
 }
 prosesCallbackAktivasiEmail();
 prosesCallbackResetPassword();
+
+// ============================================================
+// IMPOR MASSAL DATABASE ADMIN
+// ============================================================
+async function unduhTemplateImporAdmin(){
+  const jenis=document.getElementById('bulkImportType').value;
+  const button=document.getElementById('downloadImportTemplateButton');
+  const box=document.getElementById('bulkImportResult');
+  button.disabled=true;button.textContent='MENYIAPKAN TEMPLATE...';box.textContent='';
+  try{
+    const token=await ambilTokenAdmin();
+    const result=await apiRequest({action:'unduhTemplateImporAdmin',idToken:token,jenis:jenis});
+    const bytes=Uint8Array.from(atob(result.base64),c=>c.charCodeAt(0));
+    const blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=result.namaFile;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    box.textContent='Template berhasil disiapkan: '+result.namaFile;
+  }catch(e){box.textContent=e.message||'Gagal mengunduh template.';}
+  finally{button.disabled=false;button.textContent='UNDUH TEMPLATE EXCEL';}
+}
+
+async function pratinjauImporMassalAdmin(){
+  const file=document.getElementById('bulkImportFile').files[0];
+  const jenis=document.getElementById('bulkImportType').value;
+  const button=document.getElementById('previewBulkImportButton');
+  const confirm=document.getElementById('confirmBulkImportButton');
+  const box=document.getElementById('bulkImportResult');
+  const preview=document.getElementById('bulkImportPreview');
+  confirm.disabled=true;bulkImportPreviewToken=null;preview.innerHTML='';
+  if(!file){box.textContent='Pilih file Excel terlebih dahulu.';return;}
+  if(!/\.xlsx$/i.test(file.name)){box.textContent='Format file harus .xlsx.';return;}
+  button.disabled=true;button.textContent='MEMBACA FILE...';box.textContent='';
+  try{
+    if(typeof XLSX==='undefined')throw new Error('Library pembaca Excel belum termuat. Muat ulang halaman Admin.');
+    const buffer=await file.arrayBuffer();
+    const workbook=XLSX.read(buffer,{type:'array',cellDates:false});
+    const sheet=workbook.Sheets[workbook.SheetNames[0]];
+    const rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false});
+    if(rows.length<2)throw new Error('File hanya berisi header atau tidak ada data.');
+    const expected={karyawan:17,rekening:9,gaji:4}[jenis];
+    const headers=rows[0].slice(0,expected).map(v=>String(v||'').trim());
+    const templates={
+      karyawan:['No','NIK','Nomor ID','Nama Karyawan','Jabatan','Status','Status Kontrak','Tempat Lahir','Tanggal Lahir','Jenis Kelamin','Nomor HP','DOH','Status Perkawinan','Tanggungan','Nomor BPJS Kesehatan','Nomor BPJS Ketenagakerjaan','Tanggal Berakhir Kontrak'],
+      rekening:['No','NIK','Nomor ID','Nama Karyawan','Nama Bank','Nomor Rekening','Nama Pemilik Rekening','Status Verifikasi','Tanggal Update'],
+      gaji:['No','Nomor ID','Periode','Gaji Bersih']
+    };
+    if(headers.join('|')!==templates[jenis].join('|'))throw new Error('Header Excel tidak sesuai template '+document.getElementById('bulkImportType').selectedOptions[0].text+'. Unduh template terbaru dan jangan ubah nama/urutan kolom.');
+    const data=rows.slice(1).filter(r=>r.some(v=>String(v||'').trim()!=='')).map(r=>r.slice(0,expected));
+    if(!data.length)throw new Error('Tidak ada baris data untuk diimpor.');
+    if(data.length>500)throw new Error('Maksimal 500 baris per proses.');
+    const token=await ambilTokenAdmin();
+    const result=await apiRequest({action:'pratinjauImporMassalAdmin',idToken:token,jenis:jenis,baris:data});
+    bulkImportPreviewToken=result.tokenImpor;
+    box.textContent='Preview selesai. Total: '+result.jumlahBaris+' | Baru: '+result.baru+' | Diperbarui: '+result.diperbarui+' | Tidak valid: '+result.invalid+' | Duplikat: '+result.duplikat;
+    const rowsHtml=result.detail.map(d=>'<tr><td>'+d.baris+'</td><td>'+d.status+'</td><td>'+escapeHtmlImpor(d.alasan||'-')+'</td></tr>').join('');
+    preview.innerHTML='<div style="overflow-x:auto;margin-top:12px"><table class="admin-table" style="width:100%"><thead><tr><th>Baris Excel</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div>';
+    confirm.disabled=!result.siapKonfirmasi;
+    if(result.invalid||result.duplikat)box.textContent+=' . Baris bermasalah tidak akan diproses.';
+  }catch(e){box.textContent=e.message||'Gagal membuat preview.';}
+  finally{button.disabled=false;button.textContent='UNGGAH & LIHAT PREVIEW';}
+}
+
+async function konfirmasiImporMassalAdmin(){
+  if(!bulkImportPreviewToken){document.getElementById('bulkImportResult').textContent='Preview tidak tersedia. Unggah file kembali.';return;}
+  const ok=confirm('Apakah Anda yakin memproses seluruh baris yang valid pada preview? Data yang sudah ada akan diperbarui sesuai aturan impor.');
+  if(!ok)return;
+  const button=document.getElementById('confirmBulkImportButton');button.disabled=true;button.textContent='MEMPROSES...';
+  const box=document.getElementById('bulkImportResult');
+  try{
+    const token=await ambilTokenAdmin();
+    const result=await apiRequest({action:'konfirmasiImporMassalAdmin',idToken:token,tokenImpor:bulkImportPreviewToken});
+    box.textContent=result.message+' Ditambahkan: '+result.ditambahkan+' | Diperbarui: '+result.diperbarui+' | Total: '+result.total+'.';
+    bulkImportPreviewToken=null;document.getElementById('bulkImportPreview').innerHTML='';document.getElementById('bulkImportFile').value='';
+    await muatDashboardAdmin();await muatDaftarKaryawan();
+  }catch(e){box.textContent=e.message||'Impor gagal diproses.';button.disabled=false;}
+  finally{button.textContent='KONFIRMASI & PROSES IMPOR';}
+}
+function escapeHtmlImpor(value){return String(value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+document.getElementById('bulkImportType').addEventListener('change',function(){bulkImportPreviewToken=null;document.getElementById('confirmBulkImportButton').disabled=true;document.getElementById('bulkImportPreview').innerHTML='';document.getElementById('bulkImportResult').textContent='';});
+document.getElementById('bulkImportFile').addEventListener('change',function(){bulkImportPreviewToken=null;document.getElementById('confirmBulkImportButton').disabled=true;document.getElementById('bulkImportPreview').innerHTML='';});
+
 </script>
 </body>
 </html>
