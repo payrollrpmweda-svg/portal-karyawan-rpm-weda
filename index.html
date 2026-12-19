@@ -2281,6 +2281,7 @@ function unduhTemplateImporAdmin(){
   const jenis=document.getElementById('bulkImportType').value;
   const button=document.getElementById('downloadImportTemplateButton');
   const box=document.getElementById('bulkImportResult');
+  box.className='sync-result info';
   const templates={
     karyawan:{nama:'Template_Database_Karyawan.xlsx',header:['No','NIK','Nomor ID','Nama Karyawan','Jabatan','Status','Status Kontrak','Tempat Lahir','Tanggal Lahir','Jenis Kelamin','Nomor HP','DOH','Status Perkawinan','Tanggungan','Nomor BPJS Kesehatan','Nomor BPJS Ketenagakerjaan','Tanggal Berakhir Kontrak']},
     rekening:{nama:'Template_Database_Rekening.xlsx',header:['No','NIK','Nomor ID','Nama Karyawan','Nama Bank','Nomor Rekening','Nama Pemilik Rekening','Status Verifikasi','Tanggal Update']},
@@ -2315,9 +2316,10 @@ async function pratinjauImporMassalAdmin(){
   const box=document.getElementById('bulkImportResult');
   const preview=document.getElementById('bulkImportPreview');
   confirm.disabled=true;bulkImportPreviewToken=null;preview.innerHTML='';
+  box.className='sync-result info';
   if(!file){box.textContent='Pilih file Excel terlebih dahulu.';return;}
-  if(!/\.xlsx$/i.test(file.name)){box.textContent='Format file harus .xlsx.';return;}
-  button.disabled=true;button.textContent='MEMBACA FILE...';box.textContent='';
+  if(!/\.xlsx$/i.test(file.name)){box.className='sync-result error';box.textContent='Format file harus .xlsx.';return;}
+  button.disabled=true;button.textContent='MEMBACA FILE...';box.textContent='Membaca file Excel dan menyiapkan preview...';
   try{
     if(typeof XLSX==='undefined')throw new Error('Library pembaca Excel belum termuat. Muat ulang halaman Admin.');
     const buffer=await file.arrayBuffer();
@@ -2339,12 +2341,13 @@ async function pratinjauImporMassalAdmin(){
     const token=await ambilTokenAdmin();
     const result=await apiRequest({action:'pratinjauImporMassalAdmin',idToken:token,jenis:jenis,baris:data});
     bulkImportPreviewToken=result.tokenImpor;
+    box.className='sync-result '+(result.invalid||result.duplikat?'info':'success');
     box.textContent='Preview selesai. Total: '+result.jumlahBaris+' | Baru: '+result.baru+' | Diperbarui: '+result.diperbarui+' | Tidak valid: '+result.invalid+' | Duplikat: '+result.duplikat;
     const rowsHtml=result.detail.map(d=>'<tr><td>'+d.baris+'</td><td>'+d.status+'</td><td>'+escapeHtmlImpor(d.alasan||'-')+'</td></tr>').join('');
     preview.innerHTML='<div style="overflow-x:auto;margin-top:12px"><table class="admin-table" style="width:100%"><thead><tr><th>Baris Excel</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div>';
     confirm.disabled=!result.siapKonfirmasi;
     if(result.invalid||result.duplikat)box.textContent+=' . Baris bermasalah tidak akan diproses.';
-  }catch(e){box.textContent=e.message||'Gagal membuat preview.';}
+  }catch(e){box.className='sync-result error';box.textContent='Gagal membuat preview: '+(e.message||String(e));}
   finally{button.disabled=false;button.textContent='UNGGAH & LIHAT PREVIEW';}
 }
 
@@ -2354,18 +2357,21 @@ async function konfirmasiImporMassalAdmin(){
   if(!ok)return;
   const button=document.getElementById('confirmBulkImportButton');button.disabled=true;button.textContent='MEMPROSES...';
   const box=document.getElementById('bulkImportResult');
+  box.className='sync-result info';
+  box.textContent='Impor sedang diproses...';
   try{
     const token=await ambilTokenAdmin();
     const result=await apiRequest({action:'konfirmasiImporMassalAdmin',idToken:token,tokenImpor:bulkImportPreviewToken});
+    box.className='sync-result success';
     box.textContent=result.message+' Ditambahkan: '+result.ditambahkan+' | Diperbarui: '+result.diperbarui+' | Total: '+result.total+'.';
     bulkImportPreviewToken=null;document.getElementById('bulkImportPreview').innerHTML='';document.getElementById('bulkImportFile').value='';
     await muatDashboardAdmin();await muatDaftarKaryawan();
-  }catch(e){box.textContent=e.message||'Impor gagal diproses.';button.disabled=false;}
+  }catch(e){box.className='sync-result error';box.textContent='Impor gagal diproses: '+(e.message||String(e));button.disabled=false;}
   finally{button.textContent='KONFIRMASI & PROSES IMPOR';}
 }
 function escapeHtmlImpor(value){return String(value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
-document.getElementById('bulkImportType').addEventListener('change',function(){bulkImportPreviewToken=null;document.getElementById('confirmBulkImportButton').disabled=true;document.getElementById('bulkImportPreview').innerHTML='';document.getElementById('bulkImportResult').textContent='';});
+document.getElementById('bulkImportType').addEventListener('change',function(){bulkImportPreviewToken=null;document.getElementById('confirmBulkImportButton').disabled=true;document.getElementById('bulkImportPreview').innerHTML='';document.getElementById('bulkImportResult').textContent='';document.getElementById('bulkImportResult').className='sync-result';});
 document.getElementById('bulkImportFile').addEventListener('change',function(){bulkImportPreviewToken=null;document.getElementById('confirmBulkImportButton').disabled=true;document.getElementById('bulkImportPreview').innerHTML='';});
 
 </script>
