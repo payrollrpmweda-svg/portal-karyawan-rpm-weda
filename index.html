@@ -166,6 +166,47 @@ body{padding:8px}
 .sync-actions .btn{width:100%}
 .admin-toolbar input,.admin-toolbar select{flex:1 1 100%;min-width:100%}
 }
+
+/* DASHBOARD BARU RPM WEDA - MENU 7 LAYANAN */
+#employeeDashboard{max-width:100%;color:#172b4d}
+.employee-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid #e4eaf2;border-radius:14px;background:#fff;margin-bottom:20px}
+.employee-brand{display:flex;align-items:center;gap:13px;min-width:0}
+.employee-brand img{width:58px;height:48px;object-fit:contain}
+.employee-brand-title{font-weight:800;color:#174d83;font-size:17px;line-height:1.35}
+.employee-brand-title small{display:block;color:#758399;font-size:12px;font-weight:500}
+.employee-top-actions{display:flex;align-items:center;gap:10px}
+.employee-top-actions .notification-area{margin:0}
+.employee-top-actions .notification-bell{font-size:20px;padding:9px 12px;border:0;background:#f3f7fc}
+.employee-profile-chip{display:flex;align-items:center;gap:7px;color:#174d83;font-size:12px;font-weight:bold;background:#f3f7fc;padding:9px 12px;border-radius:24px}
+.employee-info{background:#f1f6ff;border:1px solid #dce8f8;padding:12px 16px;margin-bottom:15px}
+.employee-info p{font-size:12px}
+.welcome-box{margin-bottom:20px;background:linear-gradient(110deg,#f2f7ff,#fff);border:1px solid #dce7f5;border-left:4px solid #2466c5;padding:17px 19px}
+.welcome-box h2{font-size:20px;margin-bottom:4px}.welcome-box p{margin:0;font-size:13px}
+.employee-menu-heading{font-size:15px;color:#183b64;font-weight:800;letter-spacing:.4px;margin:0 0 12px}
+.employee-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.employee-menu-card{display:flex;align-items:flex-start;gap:13px;text-align:left;padding:17px 15px;border:1px solid #e0e6ee;border-radius:13px;background:#fff;min-height:105px;cursor:pointer;transition:.18s;box-shadow:0 2px 8px rgba(23,55,90,.035)}
+.employee-menu-card:hover,.employee-menu-card:focus{border-color:#8db4eb;box-shadow:0 5px 16px rgba(23,77,131,.10);transform:translateY(-1px);outline:none}
+.employee-menu-icon{width:42px;height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:22px;font-weight:bold}
+.employee-menu-card strong{display:block;color:#193b63;font-size:14px;margin:2px 0 6px}
+.employee-menu-card small{display:block;color:#718096;font-size:11px;line-height:1.45}
+.menu-blue .employee-menu-icon{background:#eaf2ff;color:#2466c5}.menu-teal .employee-menu-icon{background:#e6f8f4;color:#159b8b}.menu-purple .employee-menu-icon{background:#f1ebff;color:#8054c7}.menu-orange .employee-menu-icon{background:#fff2e5;color:#d97706}.menu-red .employee-menu-icon{background:#fff0f0;color:#dc4444}.menu-cyan .employee-menu-icon{background:#e8f7fa;color:#16869a}.menu-violet .employee-menu-icon{background:#f1eeff;color:#7252c7}
+.employee-service-panel{border:1px solid #e1e8f0;border-radius:13px;padding:18px;margin:0 0 16px;background:#fff}
+.employee-service-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.employee-service-head h3{color:#174d83;font-size:17px}
+.employee-back{border:1px solid #d7e1ed;background:#f7f9fc;color:#174d83;border-radius:8px;padding:8px 11px;font-size:12px;font-weight:bold;cursor:pointer}
+.employee-service-panel .employee-card{margin:0 0 13px}
+.employee-service-panel .employee-card:last-child{margin-bottom:0}
+.employee-service-panel .section-title{margin-top:16px}
+.employee-guide-empty{border:1px dashed #cbd8e8;border-radius:11px;padding:25px 16px;text-align:center;background:#f8fbff;color:#61738a;line-height:1.7;font-size:13px}
+.employee-guide-empty strong{display:block;color:#174d83;font-size:15px;margin-bottom:5px}
+.employee-contact-card{background:#f3f8ff;border:1px solid #dce9f8;border-radius:12px;padding:20px;text-align:center}
+.employee-contact-card .contact-symbol{font-size:36px;margin-bottom:8px}
+.employee-contact-card h4{color:#174d83;font-size:16px;margin-bottom:7px}
+.employee-contact-card p{color:#66768a;font-size:13px;line-height:1.6}
+.employee-contact-link{display:inline-block;margin-top:14px;background:#168447;color:#fff;text-decoration:none;padding:12px 20px;border-radius:9px;font-size:13px;font-weight:bold}
+.employee-logout-row{text-align:right;margin:18px 0 5px}
+@media(max-width:600px){.employee-topbar{padding:11px}.employee-brand img{width:46px;height:40px}.employee-brand-title{font-size:14px}.employee-profile-chip{display:none}.employee-menu-grid{gap:9px}.employee-menu-card{padding:13px 10px;min-height:100px;gap:9px}.employee-menu-icon{width:36px;height:36px;flex-basis:36px;font-size:19px}.employee-menu-card strong{font-size:12px}.employee-menu-card small{font-size:10px}.employee-service-panel{padding:13px}}
+
 </style>
 </head>
 <body>
@@ -271,75 +312,77 @@ body{padding:8px}
   </form>
 
   <div id="employeeDashboard" class="dashboard hidden">
-    <div class="employee-info">
-      <strong id="employeeName">Nama Karyawan</strong>
-      <p id="employeeId"></p>
-      <p id="employeePosition"></p>
-    </div>
-    <div class="notification-area">
-      <button type="button" id="notificationBell" class="notification-bell" aria-expanded="false" aria-controls="notificationPanel">
-        <span aria-hidden="true">🔔</span>
-        <span>Pemberitahuan</span>
-        <span id="notificationCount" class="notification-count hidden">0</span>
-      </button>
-      <div id="notificationPanel" class="notification-panel hidden">
-        <div class="notification-panel-head">
-          <h3>NOTIFIKASI ANDA</h3>
-          <button type="button" id="refreshNotifications" class="notification-refresh">MUAT ULANG</button>
+    <div class="employee-topbar">
+      <div class="employee-brand">
+        <img src="logo%20rpm.png" alt="Logo RPM">
+        <div class="employee-brand-title">PORTAL KARYAWAN<small>RPM WEDA</small></div>
+      </div>
+      <div class="employee-top-actions">
+        <div class="notification-area">
+          <button type="button" id="notificationBell" class="notification-bell" aria-expanded="false" aria-controls="notificationPanel" title="Notifikasi">
+            <span aria-hidden="true">🔔</span><span id="notificationCount" class="notification-count hidden">0</span>
+          </button>
+          <div id="notificationPanel" class="notification-panel hidden">
+            <div class="notification-panel-head"><h3>NOTIFIKASI ANDA</h3><button type="button" id="refreshNotifications" class="notification-refresh">MUAT ULANG</button></div>
+            <div id="notificationList"><div class="notification-empty">Memuat notifikasi...</div></div>
+          </div>
         </div>
-        <div id="notificationList"><div class="notification-empty">Memuat notifikasi...</div></div>
+        <div class="employee-profile-chip"><span>👤</span><span id="employeeName">Nama Karyawan</span></div>
       </div>
     </div>
-    <div id="employeeWelcome" class="welcome-box">
-      <h2>Halo!</h2>
-      <p>Selamat datang di Portal Karyawan RPM WEDA.</p>
+    <div class="employee-info"><strong id="employeeNameLegacy" class="hidden">Nama Karyawan</strong><p id="employeeId"></p><p id="employeePosition"></p></div>
+    <div id="employeeWelcome" class="welcome-box"><h2>Selamat datang, Karyawan</h2><p>Akses informasi pribadi dan layanan perusahaan Anda.</p></div>
+
+    <h3 class="employee-menu-heading">MENU UTAMA</h3>
+    <div id="employeeMainMenu" class="employee-menu-grid">
+      <button class="employee-menu-card menu-blue" type="button" data-employee-view="profile"><span class="employee-menu-icon">♙</span><span><strong>Profil Karyawan</strong><small>Data pribadi dan pekerjaan</small></span></button>
+      <button class="employee-menu-card menu-teal" type="button" data-employee-view="bank"><span class="employee-menu-icon">▣</span><span><strong>Informasi Rekening</strong><small>Data rekening gaji</small></span></button>
+      <button class="employee-menu-card menu-purple" type="button" data-employee-view="bpjs"><span class="employee-menu-icon">✓</span><span><strong>Informasi BPJS</strong><small>BPJS Kesehatan dan Ketenagakerjaan</small></span></button>
+      <button class="employee-menu-card menu-orange" type="button" data-employee-view="salary"><span class="employee-menu-icon">▤</span><span><strong>Slip Gaji</strong><small>Riwayat dan unduhan slip</small></span></button>
+      <button class="employee-menu-card menu-red" type="button" data-employee-view="announcements"><span class="employee-menu-icon">♢</span><span><strong>Pengumuman</strong><small>Informasi terbaru perusahaan</small></span></button>
+      <button class="employee-menu-card menu-cyan" type="button" data-employee-view="guide"><span class="employee-menu-icon">▣</span><span><strong>Panduan Karyawan</strong><small>Dokumen dan pedoman kerja</small></span></button>
+      <button class="employee-menu-card menu-violet" type="button" data-employee-view="contact"><span class="employee-menu-icon">☏</span><span><strong>Hubungi Payroll</strong><small>Bantuan dan pertanyaan payroll</small></span></button>
     </div>
-    <div class="employee-dashboard-grid">
-      <section class="employee-card" style="grid-column:1/-1">
-        <h3>PROFIL KARYAWAN</h3>
-        <div id="employeeProfile" class="profile-grid"><div class="empty-slip">Memuat profil karyawan...</div></div>
-        <form id="phoneUpdateForm" class="phone-form hidden">
-          <input type="tel" id="employeePhoneInput" maxlength="20" placeholder="Masukkan nomor HP terbaru" aria-label="Nomor HP terbaru" required>
-          <div class="phone-edit-actions">
-            <button class="btn btn-green" id="savePhoneButton" type="submit">SIMPAN</button>
-            <button class="btn btn-secondary" id="cancelPhoneEdit" type="button">BATAL</button>
-          </div>
-        </form>
-        <p id="phoneUpdateInfo" class="help-text">Nomor HP dapat diperbarui melalui ikon edit.</p>
-      </section>
-      <section class="employee-card">
-        <h3>PENGHASILAN BERSIH TERAKHIR</h3>
-        <div id="latestNetPay" class="big-value">Belum tersedia</div>
-        <p id="latestNetPayPeriod">Belum ada nominal gaji bersih.</p>
-      </section>
-      <section class="employee-card">
-        <h3>INFORMASI REKENING</h3>
-        <div id="bankInformation"><p>Memuat informasi rekening...</p></div>
-      </section>
-      <section class="employee-card">
-        <h3>INFORMASI BPJS</h3>
-        <div id="bpjsInformation"><p>Memuat informasi BPJS...</p></div>
-      </section>
-      <section class="employee-card" style="grid-column:1/-1">
-        <h3>GRAFIK PENGHASILAN BERSIH</h3>
-        <p class="dashboard-subtitle">Berdasarkan nominal gaji bersih yang tercatat pada riwayat slip.</p>
-        <div id="incomeChart" class="chart-list"><p>Memuat grafik...</p></div>
-      </section>
-      <section class="employee-card" style="grid-column:1/-1">
-        <h3>PENGUMUMAN PERUSAHAAN</h3>
-        <div id="employeeAnnouncements"><p>Memuat pengumuman...</p></div>
-      </section>
-    </div>
-    <section class="employee-card" id="employeeGuideSection" style="grid-column:1/-1">
-      <h3>PANDUAN KARYAWAN</h3>
-      <p class="dashboard-subtitle">Dokumen resmi perusahaan. Akses hanya tersedia setelah login.</p>
-      <div class="form-group"><input type="search" id="guideSearch" placeholder="Cari judul, kategori, atau deskripsi panduan..."></div>
-      <div id="employeeGuideList"><p>Tekan tombol muat panduan untuk melihat dokumen.</p></div>
-      <button class="btn btn-secondary" type="button" onclick="muatPanduanKaryawan()">MUAT PANDUAN</button>
+
+    <section id="employeeView-profile" class="employee-service-panel hidden">
+      <div class="employee-service-head"><h3>PROFIL KARYAWAN</h3><button class="employee-back" type="button" data-back-menu>← Menu Utama</button></div>
+      <div id="employeeProfile" class="profile-grid"><div class="empty-slip">Memuat profil karyawan...</div></div>
+      <form id="phoneUpdateForm" class="phone-form hidden"><input type="tel" id="employeePhoneInput" maxlength="20" placeholder="Masukkan nomor HP terbaru" aria-label="Nomor HP terbaru" required><div class="phone-edit-actions"><button class="btn btn-green" id="savePhoneButton" type="submit">SIMPAN</button><button class="btn btn-secondary" id="cancelPhoneEdit" type="button">BATAL</button></div></form>
+      <p id="phoneUpdateInfo" class="help-text">Nomor HP dapat diperbarui melalui ikon edit.</p>
     </section>
-    <h2 class="section-title">RIWAYAT SLIP GAJI</h2>
-    <div id="slipList"><div class="empty-slip">Memuat data slip gaji...</div></div>
-    <button class="btn btn-secondary" type="button" onclick="logoutKaryawan()">KELUAR</button>
+
+    <section id="employeeView-bank" class="employee-service-panel hidden">
+      <div class="employee-service-head"><h3>INFORMASI REKENING</h3><button class="employee-back" type="button" data-back-menu>← Menu Utama</button></div>
+      <div id="bankInformation"><p>Memuat informasi rekening...</p></div>
+    </section>
+
+    <section id="employeeView-bpjs" class="employee-service-panel hidden">
+      <div class="employee-service-head"><h3>INFORMASI BPJS</h3><button class="employee-back" type="button" data-back-menu>← Menu Utama</button></div>
+      <div id="bpjsInformation"><p>Memuat informasi BPJS...</p></div>
+    </section>
+
+    <section id="employeeView-salary" class="employee-service-panel hidden">
+      <div class="employee-service-head"><h3>SLIP GAJI</h3><button class="employee-back" type="button" data-back-menu>← Menu Utama</button></div>
+      <div class="employee-card"><h3>PENGHASILAN BERSIH TERAKHIR</h3><div id="latestNetPay" class="big-value">Belum tersedia</div><p id="latestNetPayPeriod">Belum ada nominal gaji bersih.</p></div>
+      <div class="employee-card"><h3>GRAFIK PENGHASILAN BERSIH</h3><p class="dashboard-subtitle">Berdasarkan nominal gaji bersih yang tercatat pada riwayat slip.</p><div id="incomeChart" class="chart-list"><p>Memuat grafik...</p></div></div>
+      <h2 class="section-title">RIWAYAT SLIP GAJI</h2><div id="slipList"><div class="empty-slip">Memuat data slip gaji...</div></div>
+    </section>
+
+    <section id="employeeView-announcements" class="employee-service-panel hidden">
+      <div class="employee-service-head"><h3>PENGUMUMAN PERUSAHAAN</h3><button class="employee-back" type="button" data-back-menu>← Menu Utama</button></div>
+      <div id="employeeAnnouncements"><p>Memuat pengumuman...</p></div>
+    </section>
+
+    <section id="employeeView-guide" class="employee-service-panel hidden">
+      <div class="employee-service-head"><h3>PANDUAN KARYAWAN</h3><button class="employee-back" type="button" data-back-menu>← Menu Utama</button></div>
+      <div class="employee-guide-empty"><strong>Dokumen Panduan Karyawan</strong>Daftar panduan akan ditampilkan di halaman ini setelah fitur pengelolaan dokumen terhubung dan diuji pada backend. Saat ini belum ada dokumen yang dapat ditampilkan.</div>
+    </section>
+
+    <section id="employeeView-contact" class="employee-service-panel hidden">
+      <div class="employee-service-head"><h3>HUBUNGI PAYROLL</h3><button class="employee-back" type="button" data-back-menu>← Menu Utama</button></div>
+      <div class="employee-contact-card"><div class="contact-symbol">🎧</div><h4>Butuh bantuan terkait payroll?</h4><p>Hubungi Admin Payroll RPM WEDA untuk pertanyaan mengenai data karyawan, rekening, BPJS, atau slip gaji.</p><a class="employee-contact-link" href="https://wa.me/6281244253248" target="_blank" rel="noopener">Chat Payroll melalui WhatsApp</a></div>
+    </section>
+    <div class="employee-logout-row"><button class="btn btn-secondary" type="button" onclick="logoutKaryawan()">KELUAR</button></div>
   </div>
 
   <div id="adminDashboard" class="dashboard hidden">
@@ -447,22 +490,6 @@ body{padding:8px}
       <div id="announcementAdminList"></div>
     </div>
 
-    <div class="admin-section" id="guideAdminSection">
-      <h3>KELOLA PANDUAN KARYAWAN</h3>
-      <p class="help-text">Unggah PDF maksimal 5 MB. File disimpan di Google Drive privat dan tidak dibuat menjadi tautan publik.</p>
-      <form id="guideUploadForm" class="form-panel">
-        <div class="form-grid">
-          <div class="form-group"><label for="guideTitle">Judul Dokumen</label><input id="guideTitle" maxlength="150" required></div>
-          <div class="form-group"><label for="guideCategory">Kategori</label><select id="guideCategory" required><option value="">Pilih kategori</option><option>Kepegawaian</option><option>Penggajian</option><option>Keselamatan Kerja</option><option>Peraturan Perusahaan</option><option>Administrasi</option><option>Lainnya</option></select></div>
-        </div>
-        <div class="form-group"><label for="guideDescription">Deskripsi</label><textarea id="guideDescription" rows="3" maxlength="1000" placeholder="Keterangan singkat dokumen"></textarea></div>
-        <div class="form-group"><label for="guidePdfFile">Pilih File PDF (maksimal 5 MB)</label><input type="file" id="guidePdfFile" accept="application/pdf,.pdf" required></div>
-        <div class="form-actions"><button class="btn btn-green" id="guideUploadButton" type="submit">UNGGAH PANDUAN</button><button class="btn btn-secondary" type="button" onclick="muatPanduanAdmin()">MUAT ULANG DAFTAR</button></div>
-      </form>
-      <div id="guideAdminMessage" class="help-text"></div>
-      <div id="guideAdminList"></div>
-    </div>
-
     <div class="admin-section">
       <h3 id="formKaryawanTitle">TAMBAH KARYAWAN BARU</h3>
       <div id="formKaryawan" class="form-panel">
@@ -535,102 +562,7 @@ body{padding:8px}
   <div class="footer">PT RPM WEDA<br>Sistem Informasi Slip Gaji Karyawan</div>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
-
-/************************************************************
- * PANDUAN KARYAWAN - FRONTEND TERAUTENTIKASI
- ************************************************************/
-async function ambilTokenKaryawan(){
-  if(!auth.currentUser)throw new Error('Silakan login kembali untuk mengakses panduan.');
-  return await auth.currentUser.getIdToken();
-}
-
-function buatKartuPanduan(item, adminMode){
-  const card=document.createElement('div');card.className='announcement-admin-item';
-  const title=document.createElement('strong');title.textContent=item.judul||'Tanpa judul';
-  const meta=document.createElement('p');meta.className='help-text';meta.textContent=(item.kategori||'Umum')+' • '+(item.namaFile||'PDF')+' • '+(item.status||'AKTIF');
-  const desc=document.createElement('p');desc.textContent=item.deskripsi||'Tidak ada deskripsi.';
-  const actions=document.createElement('div');actions.className='announcement-admin-actions';
-  if(!adminMode){
-    const open=document.createElement('button');open.type='button';open.className='btn btn-small';open.textContent='BUKA PDF';open.addEventListener('click',()=>bukaPanduan(item.id));actions.append(open);
-  }else{
-    const toggle=document.createElement('button');toggle.type='button';toggle.className='btn btn-small '+(item.status==='AKTIF'?'btn-red':'btn-green');toggle.textContent=item.status==='AKTIF'?'NONAKTIFKAN':'AKTIFKAN';
-    toggle.addEventListener('click',()=>ubahStatusPanduan(item));actions.append(toggle);
-  }
-  card.append(title,meta,desc,actions);return card;
-}
-
-async function muatPanduanAdmin(){
-  const box=document.getElementById('guideAdminList'),info=document.getElementById('guideAdminMessage');
-  if(!box||!info||!adminIdToken)return;
-  info.textContent='Memuat daftar panduan...';box.replaceChildren();
-  try{
-    const token=await ambilTokenAdmin();
-    const result=await apiRequest({action:'daftarPanduanAdmin',idToken:token});
-    const daftar=Array.isArray(result.panduan)?result.panduan:[];
-    info.textContent='Total dokumen: '+daftar.length;
-    if(!daftar.length){info.textContent='Belum ada panduan yang diunggah.';return;}
-    daftar.forEach(item=>box.appendChild(buatKartuPanduan(item,true)));
-  }catch(e){info.textContent='Gagal memuat panduan: '+e.message;}
-}
-
-async function muatPanduanKaryawan(){
-  const box=document.getElementById('employeeGuideList');if(!box)return;
-  box.textContent='Memuat panduan...';
-  try{
-    const token=await ambilTokenKaryawan();
-    const result=await apiRequest({action:'daftarPanduanKaryawan',idToken:token});
-    const daftar=Array.isArray(result.panduan)?result.panduan:[];
-    box.replaceChildren();
-    const q=(document.getElementById('guideSearch')?.value||'').toLowerCase().trim();
-    const filtered=daftar.filter(x=>[x.judul,x.kategori,x.deskripsi].join(' ').toLowerCase().includes(q));
-    if(!filtered.length){box.textContent='Belum ada dokumen panduan yang sesuai.';return;}
-    filtered.forEach(item=>box.appendChild(buatKartuPanduan(item,false)));
-  }catch(e){box.textContent='Tidak dapat memuat panduan: '+e.message;}
-}
-
-async function bukaPanduan(id){
-  try{
-    const token=await ambilTokenKaryawan();
-    const result=await apiRequest({action:'bacaPanduanKaryawan',idToken:token,panduanId:id});
-    const binary=atob(result.base64);const chunks=[];
-    for(let i=0;i<binary.length;i+=8192){const part=binary.slice(i,i+8192);const arr=new Uint8Array(part.length);for(let j=0;j<part.length;j++)arr[j]=part.charCodeAt(j);chunks.push(arr);}
-    const blob=new Blob(chunks,{type:'application/pdf'});const url=URL.createObjectURL(blob);
-    const win=window.open(url,'_blank','noopener');
-    if(!win){const a=document.createElement('a');a.href=url;a.download=result.namaFile||'panduan.pdf';a.click();}
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
-  }catch(e){showMessage('Dokumen tidak dapat dibuka: '+e.message,'error');}
-}
-
-async function ubahStatusPanduan(item){
-  const next=item.status==='AKTIF'?'NONAKTIF':'AKTIF';
-  if(!confirm((next==='NONAKTIF'?'Nonaktifkan':'Aktifkan')+' dokumen “'+item.judul+'”?'))return;
-  try{
-    const token=await ambilTokenAdmin();
-    const result=await apiRequest({action:'ubahPanduanAdmin',idToken:token,panduan:{id:item.id,judul:item.judul,kategori:item.kategori,deskripsi:item.deskripsi,status:next}});
-    showMessage(result.message||'Status panduan diperbarui.','success');await muatPanduanAdmin();
-  }catch(e){showMessage(e.message,'error');}
-}
-
-document.getElementById('guideUploadForm')?.addEventListener('submit',async function(event){
-  event.preventDefault();
-  const input=document.getElementById('guidePdfFile'),file=input.files&&input.files[0];
-  if(!file){showMessage('Pilih file PDF terlebih dahulu.','error');return;}
-  if(file.type!=='application/pdf'||!file.name.toLowerCase().endsWith('.pdf')){showMessage('Hanya file PDF yang diperbolehkan.','error');return;}
-  if(file.size>5*1024*1024){showMessage('Ukuran PDF maksimal 5 MB.','error');return;}
-  const button=document.getElementById('guideUploadButton');button.disabled=true;button.textContent='MENGUNGGAH...';
-  try{
-    const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(new Error('File tidak dapat dibaca.'));reader.readAsDataURL(file);});
-    const token=await ambilTokenAdmin();
-    const result=await apiRequest({action:'unggahPanduanAdmin',idToken:token,file:{judul:document.getElementById('guideTitle').value.trim(),kategori:document.getElementById('guideCategory').value,deskripsi:document.getElementById('guideDescription').value.trim(),namaFile:file.name,mimeType:file.type,base64:base64}});
-    showMessage(result.message||'Panduan berhasil diunggah.','success');this.reset();await muatPanduanAdmin();
-  }catch(e){showMessage('Unggah gagal: '+e.message,'error');}
-  finally{button.disabled=false;button.textContent='UNGGAH PANDUAN';}
-});
-
-document.getElementById('guideSearch')?.addEventListener('input',muatPanduanKaryawan);
-
-</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 const API_URL="https://script.google.com/macros/s/AKfycbwF7jBgpm2NUMR9gx9MDRR7uB2RQYY3oGBra5MXpa2LeEZlzPereJBLwqlj_uZLKm9atQ/exec";
@@ -716,6 +648,24 @@ function clearMessage(){
 }
 function hanyaAngka(input){input.value=input.value.replace(/\D/g,"")}
 
+
+function tampilkanMenuUtamaKaryawan(){
+  document.getElementById("employeeMainMenu").classList.remove("hidden");
+  document.querySelectorAll(".employee-service-panel").forEach(function(panel){panel.classList.add("hidden");});
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function bukaLayananKaryawan(nama){
+  document.getElementById("employeeMainMenu").classList.add("hidden");
+  document.querySelectorAll(".employee-service-panel").forEach(function(panel){panel.classList.add("hidden");});
+  const panel=document.getElementById("employeeView-"+nama);
+  if(panel)panel.classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("[data-employee-view]").forEach(function(button){
+  button.addEventListener("click",function(){bukaLayananKaryawan(button.getAttribute("data-employee-view"));});
+});
+document.querySelectorAll("[data-back-menu]").forEach(function(button){button.addEventListener("click",tampilkanMenuUtamaKaryawan);});
+
 document.getElementById("activationNomorId").addEventListener("input",function(){hanyaAngka(this)});
 document.getElementById("activationNik").addEventListener("input",function(){hanyaAngka(this)});
 document.getElementById("formNik").addEventListener("input",function(){hanyaAngka(this)});
@@ -735,9 +685,9 @@ function tampilkanSambutanKaryawan(namaKaryawan,daftarSlip){
   const welcome=document.getElementById("employeeWelcome");
   welcome.replaceChildren();
   const nama=document.createElement("h2");
-  nama.textContent="Halo, "+(namaKaryawan||"Karyawan")+"! 👋";
+  nama.textContent="Selamat datang, "+(namaKaryawan||"Karyawan");
   const pesan=document.createElement("p");
-  pesan.textContent="Selamat datang di Portal Karyawan RPM WEDA. Informasi terbaru untuk Anda dapat dilihat melalui menu Pemberitahuan.";
+  pesan.textContent="Akses informasi pribadi dan layanan perusahaan Anda.";
   welcome.append(nama,pesan);
 }
 
@@ -937,8 +887,10 @@ document.getElementById("employeeForm").addEventListener("submit",async function
     document.getElementById("activationForm").classList.add("hidden");
     document.getElementById("adminForm").classList.add("hidden");
     document.getElementById("employeeDashboard").classList.remove("hidden");
+    tampilkanMenuUtamaKaryawan();
 
     document.getElementById("employeeName").textContent=result.karyawan.nama||"";
+    document.getElementById("employeeNameLegacy").textContent=result.karyawan.nama||"";
     document.getElementById("employeeId").textContent="Nomor ID: "+(result.karyawan.nomorId||"");
     document.getElementById("employeePosition").textContent="Jabatan: "+(result.karyawan.jabatan||"");
 
@@ -1351,7 +1303,6 @@ document.getElementById("adminForm").addEventListener("submit",async function(ev
     document.getElementById("syncPeriodSelect").innerHTML='<option value="">Pilih kategori perusahaan terlebih dahulu</option>';
     document.getElementById("syncPeriodInfo").textContent="Pilih TENANT atau MANAJEMEN RPM untuk memuat daftar bulan gaji.";
     await muatDaftarPengumumanAdmin();
-    await muatPanduanAdmin();
     await muatDaftarPeriodeEmailSlipAdmin();
 
   }catch(error){
