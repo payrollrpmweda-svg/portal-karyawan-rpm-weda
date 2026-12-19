@@ -327,6 +327,22 @@ body{padding:8px}
       <div id="syncResult" class="sync-result"></div>
     </div>
 
+    <div class="admin-section" id="emailSlipNoticeSection">
+      <h3>KIRIM PEMBERITAHUAN SLIP GAJI VIA EMAIL</h3>
+      <div class="sync-info">Pengiriman dilakukan secara manual oleh Admin. Email hanya berisi pemberitahuan dan tautan menuju portal; file PDF slip gaji tidak dilampirkan.</div>
+      <div class="form-group">
+        <label for="emailSlipPeriodSelect">Periode Gaji</label>
+        <select id="emailSlipPeriodSelect"><option value="">Memuat periode...</option></select>
+      </div>
+      <div class="sync-actions">
+        <button class="btn btn-secondary" type="button" id="refreshEmailSlipPeriodButton" onclick="muatDaftarPeriodeEmailSlipAdmin()">MUAT ULANG PERIODE</button>
+        <button class="btn" type="button" id="previewEmailSlipButton" onclick="pratinjauEmailSlipMassal()">PERIKSA PENERIMA</button>
+        <button class="btn btn-green" type="button" id="sendEmailSlipButton" onclick="kirimEmailSlipMassal()" disabled>KIRIM EMAIL PEMBERITAHUAN</button>
+      </div>
+      <div id="emailSlipNoticeResult" class="sync-result"></div>
+      <p class="help-text">Sistem hanya mengirim kepada karyawan berstatus AKTIF, akun berstatus AKTIF, memiliki email, dan memiliki slip pada periode yang dipilih. Penerima yang sudah berhasil diberi tahu untuk periode yang sama tidak akan dikirimi ulang.</p>
+    </div>
+
     <div class="admin-section" id="announcementAdminSection">
       <h3>KELOLA PENGUMUMAN</h3>
       <form id="announcementAdminForm" class="form-panel">
@@ -1038,6 +1054,7 @@ document.getElementById("adminForm").addEventListener("submit",async function(ev
     document.getElementById("syncPeriodSelect").innerHTML='<option value="">Pilih kategori perusahaan terlebih dahulu</option>';
     document.getElementById("syncPeriodInfo").textContent="Pilih TENANT atau MANAJEMEN RPM untuk memuat daftar bulan gaji.";
     await muatDaftarPengumumanAdmin();
+    await muatDaftarPeriodeEmailSlipAdmin();
 
   }catch(error){
     adminIdToken=null;
@@ -1225,6 +1242,156 @@ async function jalankanSinkronisasiPeriode(){
     syncButton.textContent="SINKRONKAN BULAN TERPILIH";
   }
 }
+
+/************************************************************
+ * PEMBERITAHUAN SLIP GAJI VIA EMAIL (MANUAL)
+ ************************************************************/
+let emailSlipPreviewReady=false;
+let emailSlipPreviewPeriod='';
+
+function resetPratinjauEmailSlip(){
+  emailSlipPreviewReady=false;
+  emailSlipPreviewPeriod='';
+  document.getElementById('sendEmailSlipButton').disabled=true;
+  const box=document.getElementById('emailSlipNoticeResult');
+  box.className='sync-result';
+  box.textContent='';
+}
+
+async function muatDaftarPeriodeEmailSlipAdmin(){
+  const select=document.getElementById('emailSlipPeriodSelect');
+  const refresh=document.getElementById('refreshEmailSlipPeriodButton');
+  const preview=document.getElementById('previewEmailSlipButton');
+  resetPratinjauEmailSlip();
+  refresh.disabled=true;
+  preview.disabled=true;
+  select.replaceChildren();
+  const loading=document.createElement('option');
+  loading.value='';
+  loading.textContent='Memuat periode dari Database Slip...';
+  select.appendChild(loading);
+  try{
+    const token=await ambilTokenAdmin();
+    const result=await apiRequest({action:'daftarPeriodeEmailSlipAdmin',idToken:token});
+    select.replaceChildren();
+    const periods=Array.isArray(result.periode)?result.periode:[];
+    const first=document.createElement('option');
+    first.value='';
+    first.textContent=periods.length?'-- PILIH PERIODE GAJI --':'Belum ada slip di Database Slip';
+    select.appendChild(first);
+    periods.forEach(function(period){
+      const option=document.createElement('option');
+      option.value=period;
+      option.textContent=period;
+      select.appendChild(option);
+    });
+  }catch(error){
+    select.replaceChildren();
+    const option=document.createElement('option');
+    option.value='';
+    option.textContent='Gagal memuat periode';
+    select.appendChild(option);
+    const box=document.getElementById('emailSlipNoticeResult');
+    box.textContent='Gagal memuat daftar periode: '+error.message;
+    box.className='sync-result error';
+  }finally{
+    refresh.disabled=false;
+    preview.disabled=false;
+  }
+}
+
+async function pratinjauEmailSlipMassal(){
+  const period=document.getElementById('emailSlipPeriodSelect').value;
+  const button=document.getElementById('previewEmailSlipButton');
+  const send=document.getElementById('sendEmailSlipButton');
+  const box=document.getElementById('emailSlipNoticeResult');
+  resetPratinjauEmailSlip();
+  if(!period){
+    box.textContent='Pilih periode gaji terlebih dahulu.';
+    box.className='sync-result error';
+    return;
+  }
+  button.disabled=true;
+  button.textContent='MEMERIKSA...';
+  box.textContent='Memeriksa data slip, status akun, email, dan riwayat pengiriman...';
+  box.className='sync-result info';
+  try{
+    const token=await ambilTokenAdmin();
+    const result=await apiRequest({action:'pratinjauEmailSlipAdmin',idToken:token,bulanGaji:period});
+    emailSlipPreviewPeriod=period;
+    emailSlipPreviewReady=true;
+    box.textContent=
+      'PRATINJAU PENERIMA EMAIL\\n\\n'+
+      'Periode gaji: '+result.bulanGaji+'\\n'+
+      'Jumlah baris slip periode ini: '+(result.jumlahSlipPeriode||0)+'\\n'+
+      'Karyawan memenuhi syarat: '+(result.jumlahPenerimaMemenuhiSyarat||0)+'\\n'+
+      'Sudah pernah dikirimi: '+(result.jumlahSudahTerkirim||0)+'\\n'+
+      'Belum dikirimi: '+(result.jumlahBelumTerkirim||0)+'\\n'+
+      'Tidak memenuhi syarat: '+(result.jumlahTidakMemenuhiSyarat||0)+'\\n\\n'+
+      (result.jumlahBelumTerkirim>0?'Periksa jumlah penerima di atas sebelum menekan tombol kirim.':'Tidak ada penerima baru untuk periode ini.');
+    box.className='sync-result success';
+    send.disabled=!(result.jumlahBelumTerkirim>0);
+  }catch(error){
+    box.textContent='Gagal memeriksa penerima: '+error.message;
+    box.className='sync-result error';
+    send.disabled=true;
+  }finally{
+    button.disabled=false;
+    button.textContent='PERIKSA PENERIMA';
+  }
+}
+
+async function kirimEmailSlipMassal(){
+  const period=document.getElementById('emailSlipPeriodSelect').value;
+  const button=document.getElementById('sendEmailSlipButton');
+  const preview=document.getElementById('previewEmailSlipButton');
+  const box=document.getElementById('emailSlipNoticeResult');
+  if(!emailSlipPreviewReady||!period||period!==emailSlipPreviewPeriod){
+    resetPratinjauEmailSlip();
+    box.textContent='Silakan periksa penerima kembali sebelum mengirim email.';
+    box.className='sync-result error';
+    return;
+  }
+  const konfirmasi=confirm(
+    'KONFIRMASI KIRIM EMAIL MASSAL\\n\\n'+
+    'Periode gaji: '+period+'\\n\\n'+
+    'Email akan dikirim satu per satu kepada karyawan yang memiliki slip dan memenuhi syarat. PDF tidak dilampirkan. Penerima yang sudah berhasil dikirimi untuk periode ini akan dilewati.\\n\\n'+
+    'Apakah Anda yakin ingin mengirim pemberitahuan sekarang?'
+  );
+  if(!konfirmasi)return;
+  button.disabled=true;
+  preview.disabled=true;
+  button.textContent='SEDANG MENGIRIM...';
+  box.textContent='Pengiriman sedang berlangsung. Mohon jangan menutup halaman.';
+  box.className='sync-result info';
+  try{
+    const token=await ambilTokenAdmin();
+    const result=await apiRequest({action:'kirimEmailSlipMassalAdmin',idToken:token,bulanGaji:period});
+    box.textContent=
+      'PROSES PENGIRIMAN SELESAI\\n\\n'+
+      'Periode gaji: '+(result.periode||period)+'\\n'+
+      'Berhasil dikirim: '+(result.berhasil||0)+'\\n'+
+      'Gagal dikirim: '+(result.gagal||0)+'\\n'+
+      'Sebelumnya sudah terkirim: '+(result.sudahTerkirim||0)+'\\n\\n'+
+      'Hasil pengiriman dicatat pada sheet Log Email Slip.';
+    box.className=result.gagal>0?'sync-result error':'sync-result success';
+    emailSlipPreviewReady=false;
+    emailSlipPreviewPeriod='';
+    button.disabled=true;
+  }catch(error){
+    box.textContent='PENGIRIMAN TIDAK DILAKUKAN / GAGAL\\n\\n'+error.message;
+    box.className='sync-result error';
+    emailSlipPreviewReady=false;
+    emailSlipPreviewPeriod='';
+    button.disabled=true;
+  }finally{
+    button.disabled=true;
+    preview.disabled=false;
+    button.textContent='KIRIM EMAIL PEMBERITAHUAN';
+  }
+}
+
+document.getElementById('emailSlipPeriodSelect').addEventListener('change',resetPratinjauEmailSlip);
 
 /************************************************************
  * DATA KARYAWAN + FILTER STATUS AKUN
@@ -1658,6 +1825,7 @@ document.getElementById("announcementAdminForm").addEventListener("submit",async
 
 document.getElementById("syncJenisSelect").addEventListener("change",function(){
   document.getElementById("syncResult").textContent="";
+  if(document.getElementById("emailSlipNoticeResult"))resetPratinjauEmailSlip();
   document.getElementById("syncResult").className="sync-result";
   muatDaftarPeriodeSinkronisasi();
 });
