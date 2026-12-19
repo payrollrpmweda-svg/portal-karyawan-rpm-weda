@@ -973,7 +973,7 @@ async function muatDashboardKaryawan(){
   tampilkanNomorHpProfil(profil.nomorHp);
   document.getElementById("employeePhoneInput").value=profil.nomorHp||"";
   document.getElementById("phoneUpdateForm").classList.add("hidden");
-  document.getElementById("phoneUpdateInfo").textContent=profil.tanggalUpdateHp?"Terakhir diperbarui: "+profil.tanggalUpdateHp:"Nomor HP dapat diperbarui melalui ikon edit.";
+  document.getElementById("phoneUpdateInfo").textContent="Nomor HP dapat diperbarui melalui ikon edit.";
 
   const gaji=result.gajiBersihTerakhir;
   document.getElementById("latestNetPay").textContent=gaji?formatRupiah(gaji.gajiBersih):"Belum tersedia";
