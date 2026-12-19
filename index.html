@@ -2019,52 +2019,89 @@ function resetPencarian(){
 /************************************************************
  * TAMBAH DAN EDIT KARYAWAN
  ************************************************************/
-document.getElementById("employeeAdminForm").addEventListener("submit",async function(event){
+document.getElementById("employeeAdminForm").addEventListener("submit", async function(event) {
   event.preventDefault();
 
-  const button=document.getElementById("saveEmployeeButton");
-
-  const ambilNilai=id=>document.getElementById(id).value.trim();
-  const karyawan={
-    nomorId:ambilNilai("formNomorId"), nik:ambilNilai("formNik"),
-    nama:ambilNilai("formNama"), jabatan:ambilNilai("formJabatan"),
-    status:ambilNilai("formStatus"), statusKontrak:ambilNilai("formStatusKontrak"),
-    tempatLahir:ambilNilai("formTempatLahir"), tanggalLahir:ambilNilai("formTanggalLahir"),
-    jenisKelamin:ambilNilai("formJenisKelamin"), nomorHp:ambilNilai("formNomorHp"),
-    doh:ambilNilai("formDoh"), statusPerkawinan:ambilNilai("formStatusPerkawinan"),
-    tanggungan:ambilNilai("formTanggungan"), nomorBpjsKesehatan:ambilNilai("formBpjsKesehatan"),
-    nomorBpjsKetenagakerjaan:ambilNilai("formBpjsKetenagakerjaan"),
-    tanggalBerakhirKontrak:ambilNilai("formTanggalBerakhirKontrak")
+  const button = document.getElementById("saveEmployeeButton");
+  const sedangEdit = modeEditKaryawan;
+  const ambilNilai = id => {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : "";
   };
 
-  if(!/^[0-9]{16}$/.test(karyawan.nik)){
-    showMessage("NIK harus terdiri dari 16 digit angka.","error");
+  const karyawan = {
+    nomorId: ambilNilai("formNomorId"),
+    nik: ambilNilai("formNik"),
+    nama: ambilNilai("formNama"),
+    jabatan: ambilNilai("formJabatan"),
+    status: ambilNilai("formStatus"),
+    statusKontrak: ambilNilai("formStatusKontrak"),
+    tempatLahir: ambilNilai("formTempatLahir"),
+    tanggalLahir: ambilNilai("formTanggalLahir"),
+    jenisKelamin: ambilNilai("formJenisKelamin"),
+    nomorHp: ambilNilai("formNomorHp"),
+    doh: ambilNilai("formDoh"),
+    statusPerkawinan: ambilNilai("formStatusPerkawinan"),
+    tanggungan: ambilNilai("formTanggungan"),
+    nomorBpjsKesehatan: ambilNilai("formBpjsKesehatan"),
+    nomorBpjsKetenagakerjaan: ambilNilai("formBpjsKetenagakerjaan"),
+    tanggalBerakhirKontrak: ambilNilai("formTanggalBerakhirKontrak")
+  };
+
+  if (!/^[0-9]{16}$/.test(karyawan.nik)) {
+    showMessage("NIK harus terdiri dari 16 digit angka.", "error");
     return;
   }
 
-  button.disabled=true;
-  button.textContent="MENYIMPAN...";
+  if (!karyawan.nomorId || !karyawan.nama || !karyawan.jabatan) {
+    showMessage("Nomor ID, nama, dan jabatan wajib diisi.", "error");
+    return;
+  }
 
-  try{
-    const token=await ambilTokenAdmin();
-    const action=modeEditKaryawan?"editKaryawanAdmin":"tambahKaryawanAdmin";
+  button.disabled = true;
+  button.textContent = "MENYIMPAN...";
 
-    const result=await apiRequest({
-      action:action,
-      idToken:token,
-      karyawan:karyawan
+  try {
+    const token = await ambilTokenAdmin();
+    if (!token) {
+      throw new Error("Sesi Admin tidak ditemukan. Silakan login kembali.");
+    }
+
+    const action = sedangEdit ? "editKaryawanAdmin" : "tambahKaryawanAdmin";
+    const result = await apiRequest({
+      action: action,
+      idToken: token,
+      karyawan: karyawan
     });
 
-    showMessage(result.message,"success");
-    batalEditKaryawan();
+    if (!result || result.success !== true) {
+      throw new Error(result && result.message
+        ? result.message
+        : "Server tidak mengonfirmasi penyimpanan data.");
+    }
+
+    showMessage(result.message || "Data berhasil disimpan.", "success");
+
+    if (sedangEdit) {
+      batalEditKaryawan();
+    } else {
+      document.getElementById("employeeAdminForm").reset();
+    }
+
     await muatDashboardAdmin();
     await muatDaftarKaryawan();
-
-  }catch(error){
-    showMessage(error.message,"error");
-  }finally{
-    button.disabled=false;
-    button.textContent=modeEditKaryawan?"SIMPAN PERUBAHAN":"SIMPAN KARYAWAN";
+  } catch (error) {
+    console.error("KESALAHAN SIMPAN KARYAWAN:", error);
+    const pesan = error && error.message
+      ? error.message
+      : "Terjadi kesalahan saat menyimpan data.";
+    showMessage(pesan, "error");
+    alert("PENYIMPANAN GAGAL\\n\\n" + pesan);
+  } finally {
+    button.disabled = false;
+    button.textContent = modeEditKaryawan
+      ? "SIMPAN PERUBAHAN"
+      : "SIMPAN KARYAWAN";
   }
 });
 
