@@ -135,6 +135,7 @@ td{color:#445466}
 .profile-field{border-bottom:1px solid #edf0f4;padding:5px 0;min-width:0}
 .profile-field span{display:block;color:#8390a0;font-size:10px;margin-bottom:3px}
 .profile-field strong{font-size:12px;color:#34495e;overflow-wrap:anywhere}
+.bpjs-field{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #edf0f4;padding:10px 0;min-width:0}.bpjs-field:last-child{border-bottom:0}.bpjs-field-content{min-width:0;flex:1}.bpjs-field-label{display:block;color:#8390a0;font-size:11px;margin-bottom:5px}.bpjs-field-value{display:block;color:#34495e;font-size:13px;font-weight:bold;overflow-wrap:anywhere}.bpjs-copy-button{flex:0 0 auto;border:0;background:transparent;color:#64748b;padding:6px 8px;border-radius:6px;font-size:19px;line-height:1;cursor:pointer}.bpjs-copy-button:hover{background:#f1f5f9;color:#174d83}.bpjs-copy-button:focus-visible{outline:2px solid #1765a5;outline-offset:2px}.bpjs-copy-button.copied{color:#18753b}
  .phone-form{display:flex;gap:6px;align-items:center;margin-top:9px;max-width:420px}
 .phone-form input{min-width:0;flex:1;padding:8px 10px;font-size:12px}
 .phone-form .btn{margin:0;white-space:nowrap;padding:7px 10px;font-size:11px}
@@ -314,6 +315,10 @@ body{padding:8px}
       <section class="employee-card">
         <h3>INFORMASI REKENING</h3>
         <div id="bankInformation"><p>Memuat informasi rekening...</p></div>
+      </section>
+      <section class="employee-card">
+        <h3>INFORMASI BPJS</h3>
+        <div id="bpjsInformation"><p>Memuat informasi BPJS...</p></div>
       </section>
       <section class="employee-card" style="grid-column:1/-1">
         <h3>GRAFIK PENGHASILAN BERSIH</h3>
@@ -852,6 +857,77 @@ function tambahFieldProfil(container,label,value){
   container.appendChild(field);
 }
 
+function tampilkanInformasiBpjs(profil){
+  const box=document.getElementById("bpjsInformation");
+  box.replaceChildren();
+  const daftar=[
+    ["BPJS Kesehatan",profil.nomorBpjsKesehatan],
+    ["BPJS Ketenagakerjaan",profil.nomorBpjsKetenagakerjaan]
+  ];
+  daftar.forEach(function(item){
+    const field=document.createElement("div");
+    field.className="bpjs-field";
+    const content=document.createElement("div");
+    content.className="bpjs-field-content";
+    const label=document.createElement("span");
+    label.className="bpjs-field-label";
+    label.textContent=item[0];
+    const value=document.createElement("strong");
+    value.className="bpjs-field-value";
+    value.textContent=item[1]||"-";
+    content.append(label,value);
+    field.appendChild(content);
+    if(item[1]){
+      const copy=document.createElement("button");
+      copy.type="button";
+      copy.className="bpjs-copy-button";
+      copy.textContent="⧉";
+      copy.title="Salin "+item[0];
+      copy.setAttribute("aria-label","Salin "+item[0]);
+      copy.addEventListener("click",function(){salinNomorBpjs(item[1],copy);});
+      field.appendChild(copy);
+    }
+    box.appendChild(field);
+  });
+}
+
+async function salinNomorBpjs(nomor,tombol){
+  const teks=String(nomor||"").trim();
+  if(!teks)return;
+  const ikonAwal="⧉";
+  try{
+    if(navigator.clipboard&&window.isSecureContext){
+      await navigator.clipboard.writeText(teks);
+    }else{
+      const area=document.createElement("textarea");
+      area.value=teks;
+      area.setAttribute("readonly","");
+      area.style.position="fixed";
+      area.style.opacity="0";
+      document.body.appendChild(area);
+      area.select();
+      const berhasil=document.execCommand("copy");
+      area.remove();
+      if(!berhasil)throw new Error("Penyalinan tidak berhasil.");
+    }
+    tombol.textContent="✓";
+    tombol.classList.add("copied");
+    tombol.title="Berhasil disalin";
+    tombol.setAttribute("aria-label","Berhasil disalin");
+    setTimeout(function(){
+      tombol.textContent=ikonAwal;
+      tombol.classList.remove("copied");
+      tombol.title="Salin nomor BPJS";
+      tombol.setAttribute("aria-label","Salin nomor BPJS");
+    },1500);
+  }catch(error){
+    tombol.textContent="!";
+    tombol.title="Tidak dapat menyalin. Silakan salin nomor secara manual.";
+    tombol.setAttribute("aria-label","Gagal menyalin nomor BPJS");
+    setTimeout(function(){tombol.textContent=ikonAwal;},1800);
+  }
+}
+
 function tampilkanNomorHpProfil(nomorHp){
   const field=document.createElement("div");
   field.className="profile-field";
@@ -891,10 +967,9 @@ async function muatDashboardKaryawan(){
     ["Jenis kelamin",profil.jenisKelamin],
     ["Tanggal mulai kerja",profil.doh],
     ["Status perkawinan",profil.statusPerkawinan],
-    ["Tanggungan",profil.tanggungan],
-    ["Nomor BPJS Kesehatan",profil.nomorBpjsKesehatan],
-    ["Nomor BPJS Ketenagakerjaan",profil.nomorBpjsKetenagakerjaan]
+    ["Tanggungan",profil.tanggungan]
   ].forEach(function(item){tambahFieldProfil(profilBox,item[0],item[1]);});
+  tampilkanInformasiBpjs(profil);
   tampilkanNomorHpProfil(profil.nomorHp);
   document.getElementById("employeePhoneInput").value=profil.nomorHp||"";
   document.getElementById("phoneUpdateForm").classList.add("hidden");
@@ -1106,6 +1181,7 @@ function logoutKaryawan(){
   document.getElementById("employeeWelcome").replaceChildren();
   document.getElementById("employeeProfile").replaceChildren();
   document.getElementById("bankInformation").replaceChildren();
+  document.getElementById("bpjsInformation").replaceChildren();
   document.getElementById("incomeChart").replaceChildren();
   document.getElementById("employeeAnnouncements").replaceChildren();
   document.getElementById("notificationPanel").classList.add("hidden");
