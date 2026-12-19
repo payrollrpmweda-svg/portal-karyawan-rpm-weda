@@ -107,6 +107,24 @@ td{color:#445466}
 .whatsapp-help:hover{background:#125f33}
 .whatsapp-note{text-align:center;font-size:11px;color:#778494;line-height:1.5;margin-top:8px}
 
+/* NOTIFIKASI KARYAWAN */
+.notification-area{position:relative;margin:0 0 15px}
+.notification-bell{display:inline-flex;align-items:center;gap:9px;border:1px solid #cbdced;background:#f5f9ff;color:#174d83;border-radius:9px;padding:10px 14px;font-size:12px;font-weight:bold;cursor:pointer}
+.notification-bell:hover{background:#eaf3ff}
+.notification-count{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:#b42318;color:#fff;font-size:11px}
+.notification-panel{margin-top:9px;border:1px solid #dce4ed;border-radius:10px;padding:14px;background:#fff;box-shadow:0 5px 18px rgba(23,77,131,.08)}
+.notification-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.notification-panel-head h3{font-size:14px;color:#153b65}
+.notification-refresh{border:1px solid #d6dee8;background:#f5f7fa;color:#174d83;border-radius:6px;padding:7px 10px;font-size:11px;font-weight:bold;cursor:pointer}
+.notification-item{border:1px solid #e1e8f0;border-left:4px solid #9aa9b8;border-radius:8px;padding:11px 12px;margin:8px 0;background:#fff}
+.notification-item.unread{border-left-color:#18753b;background:#f5fbf7}
+.notification-item strong{display:block;color:#174d83;font-size:12px;margin-bottom:5px}
+.notification-item p{font-size:12px;color:#536477;line-height:1.55;margin:4px 0}
+.notification-meta{font-size:10px!important;color:#8491a0!important}
+.notification-read{border:0;background:transparent;color:#1765a5;font-size:11px;font-weight:bold;padding:5px 0;cursor:pointer}
+.notification-read:disabled{opacity:.5;cursor:wait}
+.notification-empty{padding:14px;text-align:center;color:#7b8794;background:#f6f8fa;border-radius:7px;font-size:12px}
+
 /* DASHBOARD KARYAWAN */
 .employee-dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 24px}
 .employee-card{border:1px solid #dce4ed;border-radius:11px;padding:17px;background:#fff;min-width:0}
@@ -256,6 +274,20 @@ body{padding:8px}
       <strong id="employeeName">Nama Karyawan</strong>
       <p id="employeeId"></p>
       <p id="employeePosition"></p>
+    </div>
+    <div class="notification-area">
+      <button type="button" id="notificationBell" class="notification-bell" aria-expanded="false" aria-controls="notificationPanel">
+        <span aria-hidden="true">🔔</span>
+        <span>Pemberitahuan</span>
+        <span id="notificationCount" class="notification-count hidden">0</span>
+      </button>
+      <div id="notificationPanel" class="notification-panel hidden">
+        <div class="notification-panel-head">
+          <h3>NOTIFIKASI ANDA</h3>
+          <button type="button" id="refreshNotifications" class="notification-refresh">MUAT ULANG</button>
+        </div>
+        <div id="notificationList"><div class="notification-empty">Memuat notifikasi...</div></div>
+      </div>
     </div>
     <div id="employeeWelcome" class="welcome-box">
       <h2>Halo!</h2>
@@ -581,33 +613,9 @@ function tampilkanSambutanKaryawan(namaKaryawan,daftarSlip){
   welcome.replaceChildren();
   const nama=document.createElement("h2");
   nama.textContent="Halo, "+(namaKaryawan||"Karyawan")+"! 👋";
-  welcome.appendChild(nama);
-  const slip=Array.isArray(daftarSlip)?daftarSlip:[];
-  if(slip.length===0){
-    const pesan=document.createElement("p");
-    pesan.textContent="Selamat datang di Portal Karyawan RPM WEDA. Saat ini belum ada slip gaji yang tersedia untuk akun Anda.";
-    welcome.appendChild(pesan);
-  }else{
-    let slipTerbaru=null,nilaiTerbaru=-1;
-    slip.forEach(function(item){
-      const nilai=ambilNilaiUrutanPeriode(item.bulanGaji);
-      if(nilai!==null&&nilai>nilaiTerbaru){nilaiTerbaru=nilai;slipTerbaru=item}
-    });
-    const pesan=document.createElement("p");
-    if(slipTerbaru){
-      pesan.textContent="Kabar baik! Slip gaji Anda untuk periode "+slipTerbaru.bulanGaji+" kini sudah tersedia dan siap diunduh.";
-    }else{
-      pesan.textContent="Slip gaji Anda sudah tersedia. Silakan periksa daftar di bawah ini untuk melihat periode dan mengunduh slip gaji.";
-    }
-    welcome.appendChild(pesan);
-  }
-  const petunjuk=document.createElement("p");
-  petunjuk.textContent="Silakan buka daftar slip gaji di bawah ini untuk melihat dan mengunduh slip Anda.";
-  welcome.appendChild(petunjuk);
-  const penutup=document.createElement("p");
-  penutup.className="welcome-closing";
-  penutup.textContent="Terima kasih telah menjadi bagian dari keluarga besar RPM WEDA. Salam hangat, Tim Payroll RPM WEDA.";
-  welcome.appendChild(penutup);
+  const pesan=document.createElement("p");
+  pesan.textContent="Selamat datang di Portal Karyawan RPM WEDA. Informasi terbaru untuk Anda dapat dilihat melalui menu Pemberitahuan.";
+  welcome.append(nama,pesan);
 }
 
 /************************************************************
@@ -705,6 +713,79 @@ document.getElementById("forgotPasswordButton").addEventListener("click",async f
 });
 
 /************************************************************
+ * NOTIFIKASI KARYAWAN - FIRESTORE MELALUI BACKEND
+ ************************************************************/
+function formatTanggalNotifikasi(nilai){
+  if(!nilai)return "";
+  const tanggal=new Date(nilai);
+  if(Number.isNaN(tanggal.getTime()))return "";
+  return tanggal.toLocaleString("id-ID",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+
+async function muatNotifikasiKaryawan(){
+  const list=document.getElementById("notificationList");
+  const count=document.getElementById("notificationCount");
+  if(!list||!count)return;
+  if(!employeeIdToken||Date.now()>=employeeTokenExpiresAt){
+    list.replaceChildren();
+    const empty=document.createElement("div");empty.className="notification-empty";empty.textContent="Sesi login tidak tersedia.";list.appendChild(empty);
+    count.classList.add("hidden");
+    return;
+  }
+  list.replaceChildren();
+  const loading=document.createElement("div");loading.className="notification-empty";loading.textContent="Memuat notifikasi...";list.appendChild(loading);
+  try{
+    const result=await apiRequest({action:"daftarNotifikasiKaryawan",idToken:employeeIdToken});
+    const daftar=Array.isArray(result.notifikasi)?result.notifikasi:[];
+    const unread=Number(result.jumlahBelumDibaca)||0;
+    count.textContent=unread>99?"99+":String(unread);
+    count.classList.toggle("hidden",unread===0);
+    list.replaceChildren();
+    if(!daftar.length){
+      const empty=document.createElement("div");empty.className="notification-empty";empty.textContent="Belum ada pemberitahuan untuk Anda.";list.appendChild(empty);return;
+    }
+    daftar.forEach(function(item){
+      const article=document.createElement("article");
+      article.className="notification-item"+(item.isRead?"":" unread");
+      const title=document.createElement("strong");title.textContent=item.title||"Pemberitahuan";
+      const message=document.createElement("p");message.textContent=item.message||"";
+      const date=document.createElement("p");date.className="notification-meta";date.textContent=formatTanggalNotifikasi(item.createdAt);
+      article.append(title,message,date);
+      if(!item.isRead){
+        const readButton=document.createElement("button");
+        readButton.type="button";readButton.className="notification-read";readButton.textContent="TANDAI SUDAH DIBACA";
+        readButton.addEventListener("click",async function(){
+          readButton.disabled=true;readButton.textContent="MENYIMPAN...";
+          try{
+            await apiRequest({action:"tandaiNotifikasiDibaca",idToken:employeeIdToken,notifikasiId:item.notifikasiId});
+            await muatNotifikasiKaryawan();
+          }catch(error){
+            readButton.disabled=false;readButton.textContent="COBA LAGI";
+            showMessage("Status notifikasi belum dapat diperbarui: "+error.message,"error");
+          }
+        });
+        article.appendChild(readButton);
+      }else{
+        const readLabel=document.createElement("p");readLabel.className="notification-meta";readLabel.textContent="Sudah dibaca";article.appendChild(readLabel);
+      }
+      list.appendChild(article);
+    });
+  }catch(error){
+    list.replaceChildren();
+    const failed=document.createElement("div");failed.className="notification-empty";failed.textContent="Notifikasi belum dapat dimuat. "+error.message;list.appendChild(failed);
+    count.classList.add("hidden");
+  }
+}
+
+document.getElementById("notificationBell").addEventListener("click",function(){
+  const panel=document.getElementById("notificationPanel");
+  const akanBuka=panel.classList.contains("hidden");
+  panel.classList.toggle("hidden",!akanBuka);
+  this.setAttribute("aria-expanded",akanBuka?"true":"false");
+});
+document.getElementById("refreshNotifications").addEventListener("click",muatNotifikasiKaryawan);
+
+/************************************************************
  * LOGIN KARYAWAN - EMAIL PRIBADI
  ************************************************************/
 document.getElementById("employeeForm").addEventListener("submit",async function(event){
@@ -740,6 +821,7 @@ document.getElementById("employeeForm").addEventListener("submit",async function
 
     await muatDashboardKaryawan();
     await muatDaftarSlip();
+    await muatNotifikasiKaryawan();
 
   }catch(error){
     employeeIdToken=null;
@@ -1024,6 +1106,11 @@ function logoutKaryawan(){
   document.getElementById("bankInformation").replaceChildren();
   document.getElementById("incomeChart").replaceChildren();
   document.getElementById("employeeAnnouncements").replaceChildren();
+  document.getElementById("notificationPanel").classList.add("hidden");
+  document.getElementById("notificationBell").setAttribute("aria-expanded","false");
+  document.getElementById("notificationList").replaceChildren();
+  document.getElementById("notificationCount").textContent="0";
+  document.getElementById("notificationCount").classList.add("hidden");
   document.getElementById("latestNetPay").textContent="Belum tersedia";
   document.getElementById("latestNetPayPeriod").textContent="Belum ada nominal gaji bersih.";
 
@@ -1240,7 +1327,9 @@ async function jalankanSinkronisasiPeriode(){
       "Folder ditemukan: "+(result.folderDitemukan??0)+"\n"+
       "Slip berhasil diproses: "+(result.berhasil??0)+"\n"+
       "Gagal / tidak cocok: "+(result.gagal??0)+"\n"+
-      "Data ambigu: "+(result.ambigu??0)+"\n\n"+
+      "Data ambigu: "+(result.ambigu??0)+"\n"+
+      "Notifikasi baru dibuat: "+(result.notifikasiDibuat??0)+"\n"+
+      "Notifikasi gagal dibuat: "+(result.notifikasiGagal??0)+"\n\n"+
       "Periksa kembali Database Slip untuk memastikan hasilnya.";
 
     resultBox.className="sync-result success";
