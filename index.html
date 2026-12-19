@@ -2068,28 +2068,63 @@ document.getElementById("employeeAdminForm").addEventListener("submit",async fun
   }
 });
 
+function tanggalUntukInputEdit(value){
+  if(value===null||value===undefined||value==="")return "";
+  const s=String(value).trim();
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+  let m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+  if(m)return m[3]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0");
+  // Format ISO dengan waktu, umumnya hasil ekspor atau penyimpanan tanggal.
+  m=s.match(/^(\d{4}-\d{2}-\d{2})[T ]/);
+  if(m)return m[1];
+  const d=new Date(s);
+  if(!Number.isNaN(d.getTime())){
+    const year=d.getFullYear();
+    const month=String(d.getMonth()+1).padStart(2,"0");
+    const day=String(d.getDate()).padStart(2,"0");
+    return year+"-"+month+"-"+day;
+  }
+  return "";
+}
+
+function isiNilaiEdit(id,value){
+  const el=document.getElementById(id);
+  if(!el)return;
+  const v=value===null||value===undefined?"":String(value).trim();
+  if(el.tagName==="SELECT" && v){
+    const cocok=Array.from(el.options).find(o=>o.value.toUpperCase()===v.toUpperCase());
+    if(cocok){el.value=cocok.value;return;}
+    // Nilai lama yang tidak ada di pilihan tetap ditampilkan agar tidak hilang saat edit.
+    const option=document.createElement("option");
+    option.value=v;
+    option.textContent=v;
+    el.appendChild(option);
+    el.value=v;
+    return;
+  }
+  el.value=v;
+}
+
 function mulaiEditKaryawan(k){
   modeEditKaryawan=true;
 
   document.getElementById("formKaryawanTitle").textContent="EDIT DATA KARYAWAN";
-  document.getElementById("formNomorId").value=k.nomorId||"";
-  document.getElementById("formNik").value=k.nik||"";
-  document.getElementById("formNama").value=k.nama||"";
-  document.getElementById("formJabatan").value=k.jabatan||"";
-  document.getElementById("formStatus").value=
-    String(k.status).toUpperCase()==="TIDAK AKTIF"?"TIDAK AKTIF":"AKTIF";
-  const isi=(id,value)=>{document.getElementById(id).value=value||""};
-  isi("formStatusKontrak",k.statusKontrak||"PKWT");
-  isi("formTempatLahir",k.tempatLahir);
-  isi("formTanggalLahir",k.tanggalLahirISO);
-  isi("formJenisKelamin",k.jenisKelamin);
-  isi("formNomorHp",k.nomorHp);
-  isi("formDoh",k.dohISO);
-  isi("formStatusPerkawinan",k.statusPerkawinan);
-  isi("formTanggungan",k.tanggungan);
-  isi("formBpjsKesehatan",k.nomorBpjsKesehatan);
-  isi("formBpjsKetenagakerjaan",k.nomorBpjsKetenagakerjaan);
-  isi("formTanggalBerakhirKontrak",k.tanggalBerakhirKontrakISO);
+  isiNilaiEdit("formNomorId",k.nomorId);
+  isiNilaiEdit("formNik",k.nik);
+  isiNilaiEdit("formNama",k.nama);
+  isiNilaiEdit("formJabatan",k.jabatan);
+  isiNilaiEdit("formStatus",String(k.status||"").toUpperCase()==="TIDAK AKTIF"?"TIDAK AKTIF":"AKTIF");
+  isiNilaiEdit("formStatusKontrak",k.statusKontrak);
+  isiNilaiEdit("formTempatLahir",k.tempatLahir);
+  isiNilaiEdit("formTanggalLahir",tanggalUntukInputEdit(k.tanggalLahirISO||k.tanggalLahir));
+  isiNilaiEdit("formJenisKelamin",k.jenisKelamin);
+  isiNilaiEdit("formNomorHp",k.nomorHp);
+  isiNilaiEdit("formDoh",tanggalUntukInputEdit(k.dohISO||k.doh));
+  isiNilaiEdit("formStatusPerkawinan",k.statusPerkawinan);
+  isiNilaiEdit("formTanggungan",k.tanggungan);
+  isiNilaiEdit("formBpjsKesehatan",k.nomorBpjsKesehatan);
+  isiNilaiEdit("formBpjsKetenagakerjaan",k.nomorBpjsKetenagakerjaan);
+  isiNilaiEdit("formTanggalBerakhirKontrak",tanggalUntukInputEdit(k.tanggalBerakhirKontrakISO||k.tanggalBerakhirKontrak));
 
   document.getElementById("formNomorId").readOnly=true;
   document.getElementById("saveEmployeeButton").textContent="SIMPAN PERUBAHAN";
