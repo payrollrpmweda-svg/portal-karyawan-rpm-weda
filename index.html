@@ -88,6 +88,20 @@ td{color:#445466}
 .sync-result.success{display:block;background:#eaf8ef;color:#18753b}
 .sync-result.error{display:block;background:#fff0f0;color:#b42318}
 .sync-result.info{display:block;background:#edf5ff;color:#174d83}
+/* Ringkasan pratinjau email slip */
+.email-preview-card{background:#fff;border:1px solid #dce4ed;border-radius:11px;padding:16px;color:#263648;white-space:normal;line-height:1.5}
+.email-preview-heading{font-size:14px;font-weight:800;letter-spacing:.35px;color:#153b65;margin:0 0 5px}
+.email-preview-period{font-size:12px;color:#64748b;margin:0 0 14px}
+.email-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.email-preview-item{border:1px solid #e5eaf0;border-radius:9px;padding:11px 12px;background:#f8fafc;min-width:0}
+.email-preview-item.primary{background:#edf5ff;border-color:#cfe0f3}
+.email-preview-item.warning{background:#fff8e8;border-color:#f3e1b6}
+.email-preview-label{display:block;font-size:11px;color:#64748b;margin-bottom:4px}
+.email-preview-value{display:block;font-size:21px;font-weight:800;color:#20364f;font-variant-numeric:tabular-nums}
+.email-preview-item.primary .email-preview-value{color:#174d83}
+.email-preview-item.warning .email-preview-value{color:#946200}
+.email-preview-note{margin:13px 0 0;padding:10px 12px;border-radius:8px;background:#f0f7f2;color:#25633b;font-size:12px;line-height:1.55}
+@media(max-width:520px){.email-preview-grid{grid-template-columns:1fr 1fr}.email-preview-card{padding:12px}.email-preview-value{font-size:19px}}
 .announcement-targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:8px 0 14px}.announcement-targets label{display:flex;align-items:center;gap:8px;font-weight:normal;margin:0}.announcement-targets input{width:auto}.announcement-admin-item{border:1px solid #d8e7f5;border-left:4px solid #3b82b8;border-radius:9px;padding:14px;margin:11px 0;background:linear-gradient(110deg,#f0f7ff 0%,#ffffff 85%);box-shadow:0 2px 7px rgba(23,77,131,.06)}.announcement-admin-item strong{color:#174d83;font-size:14px}.announcement-admin-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .whatsapp-help{display:block;width:100%;padding:13px 16px;margin-top:12px;background:#187d43;color:white;text-align:center;text-decoration:none;border-radius:8px;font-size:13px;font-weight:bold}
 .whatsapp-help:hover{background:#125f33}
@@ -1320,16 +1334,51 @@ async function pratinjauEmailSlipMassal(){
     const result=await apiRequest({action:'pratinjauEmailSlipAdmin',idToken:token,bulanGaji:period});
     emailSlipPreviewPeriod=period;
     emailSlipPreviewReady=true;
-    box.textContent=
-      'PRATINJAU PENERIMA EMAIL\\n\\n'+
-      'Periode gaji: '+result.bulanGaji+'\\n'+
-      'Jumlah baris slip periode ini: '+(result.jumlahSlipPeriode||0)+'\\n'+
-      'Karyawan memenuhi syarat: '+(result.jumlahPenerimaMemenuhiSyarat||0)+'\\n'+
-      'Sudah pernah dikirimi: '+(result.jumlahSudahTerkirim||0)+'\\n'+
-      'Belum dikirimi: '+(result.jumlahBelumTerkirim||0)+'\\n'+
-      'Tidak memenuhi syarat: '+(result.jumlahTidakMemenuhiSyarat||0)+'\\n\\n'+
-      (result.jumlahBelumTerkirim>0?'Periksa jumlah penerima di atas sebelum menekan tombol kirim.':'Tidak ada penerima baru untuk periode ini.');
+    box.replaceChildren();
     box.className='sync-result success';
+
+    const card=document.createElement('div');
+    card.className='email-preview-card';
+    const heading=document.createElement('div');
+    heading.className='email-preview-heading';
+    heading.textContent='RINGKASAN PENERIMA EMAIL';
+    card.appendChild(heading);
+
+    const periodLabel=document.createElement('div');
+    periodLabel.className='email-preview-period';
+    periodLabel.textContent='Periode gaji: '+(result.bulanGaji||period);
+    card.appendChild(periodLabel);
+
+    const grid=document.createElement('div');
+    grid.className='email-preview-grid';
+    const items=[
+      {label:'Jumlah baris slip',value:result.jumlahSlipPeriode||0},
+      {label:'Memenuhi syarat',value:result.jumlahPenerimaMemenuhiSyarat||0,kind:'primary'},
+      {label:'Sudah pernah dikirimi',value:result.jumlahSudahTerkirim||0},
+      {label:'Belum dikirimi',value:result.jumlahBelumTerkirim||0,kind:'primary'},
+      {label:'Tidak memenuhi syarat',value:result.jumlahTidakMemenuhiSyarat||0,kind:'warning'}
+    ];
+    items.forEach(function(item){
+      const tile=document.createElement('div');
+      tile.className='email-preview-item'+(item.kind?' '+item.kind:'');
+      const label=document.createElement('span');
+      label.className='email-preview-label';
+      label.textContent=item.label;
+      const value=document.createElement('strong');
+      value.className='email-preview-value';
+      value.textContent=String(item.value);
+      tile.append(label,value);
+      grid.appendChild(tile);
+    });
+    card.appendChild(grid);
+
+    const note=document.createElement('div');
+    note.className='email-preview-note';
+    note.textContent=result.jumlahBelumTerkirim>0
+      ?'Periksa kembali jumlah penerima. Email akan dikirim kepada '+(result.jumlahBelumTerkirim||0)+' karyawan yang belum pernah menerima pemberitahuan untuk periode ini.'
+      :'Tidak ada penerima baru untuk periode ini. Tidak ada email yang perlu dikirim.';
+    card.appendChild(note);
+    box.appendChild(card);
     send.disabled=!(result.jumlahBelumTerkirim>0);
   }catch(error){
     box.textContent='Gagal memeriksa penerima: '+error.message;
