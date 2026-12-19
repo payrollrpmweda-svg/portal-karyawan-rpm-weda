@@ -330,7 +330,7 @@ body{padding:8px}
         <div class="employee-profile-chip"><span>👤</span><span id="employeeName">Nama Karyawan</span></div>
       </div>
     </div>
-    <div class="employee-info"><strong id="employeeNameLegacy" class="hidden">Nama Karyawan</strong><p id="employeeId"></p><p id="employeePosition"></p></div>
+    <strong id="employeeNameLegacy" class="hidden">Nama Karyawan</strong>
     <div id="employeeWelcome" class="welcome-box"><h2>Selamat datang, Karyawan</h2><p>Akses informasi pribadi dan layanan perusahaan Anda.</p></div>
 
     <h3 class="employee-menu-heading">MENU UTAMA</h3>
@@ -891,8 +891,6 @@ document.getElementById("employeeForm").addEventListener("submit",async function
 
     document.getElementById("employeeName").textContent=result.karyawan.nama||"";
     document.getElementById("employeeNameLegacy").textContent=result.karyawan.nama||"";
-    document.getElementById("employeeId").textContent="Nomor ID: "+(result.karyawan.nomorId||"");
-    document.getElementById("employeePosition").textContent="Jabatan: "+(result.karyawan.jabatan||"");
 
     await muatDashboardKaryawan();
     await muatDaftarSlip();
@@ -1032,15 +1030,25 @@ async function muatDashboardKaryawan(){
   const profilBox=document.getElementById("employeeProfile");
   profilBox.replaceChildren();
   [
-    ["Tempat lahir",profil.tempatLahir],
-    ["Tanggal lahir",profil.tanggalLahir],
-    ["Jenis kelamin",profil.jenisKelamin],
-    ["Tanggal mulai kerja",profil.doh],
-    ["Status perkawinan",profil.statusPerkawinan],
-    ["Tanggungan",profil.tanggungan]
+    ["No",profil.no],
+    ["NIK",profil.nik],
+    ["Nomor ID",profil.nomorId],
+    ["Nama Karyawan",profil.nama],
+    ["Jabatan",profil.jabatan],
+    ["Status",profil.status],
+    ["Status Kontrak",profil.statusKontrak],
+    ["Tempat Lahir",profil.tempatLahir],
+    ["Tanggal Lahir",profil.tanggalLahir],
+    ["Jenis Kelamin",profil.jenisKelamin]
+  ].forEach(function(item){tambahFieldProfil(profilBox,item[0],item[1]);});
+  tampilkanNomorHpProfil(profil.nomorHp);
+  [
+    ["DOH / Tanggal Masuk",profil.doh],
+    ["Status Perkawinan",profil.statusPerkawinan],
+    ["Tanggungan",profil.tanggungan],
+    ["Tanggal Berakhir Kontrak",profil.tanggalBerakhirKontrak]
   ].forEach(function(item){tambahFieldProfil(profilBox,item[0],item[1]);});
   tampilkanInformasiBpjs(profil);
-  tampilkanNomorHpProfil(profil.nomorHp);
   document.getElementById("employeePhoneInput").value=profil.nomorHp||"";
   document.getElementById("phoneUpdateForm").classList.add("hidden");
   document.getElementById("phoneUpdateInfo").textContent="Nomor HP dapat diperbarui melalui ikon edit.";
