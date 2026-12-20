@@ -211,6 +211,26 @@ body{padding:8px}
 #employeeAdminForm .form-grid{row-gap:10px}
 #employeeAdminForm .form-actions{margin-top:18px}
 @media(max-width:650px){.form-subtitle{margin-top:6px}}
+
+/* ADMIN MULTI-HALAMAN RPM */
+#adminDashboard{margin:0;max-width:none}
+.admin-layout{display:flex;min-height:calc(100vh - 40px);margin:-30px;border-radius:16px;overflow:hidden;background:#f4f7fb}
+.admin-sidebar{width:245px;flex:0 0 245px;background:linear-gradient(180deg,#102e57,#173f70);color:#fff;padding:22px 14px;display:flex;flex-direction:column}
+.admin-brand{display:flex;align-items:center;gap:11px;padding:5px 8px 20px;border-bottom:1px solid rgba(255,255,255,.25);margin-bottom:18px}
+.admin-brand img{width:62px;height:62px;object-fit:contain;background:#fff;border-radius:12px;padding:4px}
+.admin-brand strong{display:block;font-size:15px;line-height:1.3}.admin-brand small{display:block;font-size:10px;color:#c8d9ef;margin-top:4px}
+.admin-nav{display:grid;gap:6px}.admin-nav button{width:100%;border:0;border-radius:9px;padding:12px 11px;background:transparent;color:#eaf2ff;text-align:left;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:11px}
+.admin-nav button:hover{background:rgba(255,255,255,.12)}.admin-nav button.active{background:#2875d0;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.14)}
+.admin-nav-icon{width:22px;text-align:center;font-size:17px}.admin-sidebar-foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.25);padding:15px 8px 0;font-size:11px;color:#d7e5f5;line-height:1.5;overflow-wrap:anywhere}
+.admin-main{flex:1;min-width:0;padding:24px 26px 18px}.admin-main-head{display:flex;align-items:center;justify-content:space-between;gap:15px;background:linear-gradient(110deg,#dcecff,#eef5ff);border:1px solid #d3e3f7;border-radius:13px;padding:17px 20px;margin-bottom:20px}
+.admin-main-head h2{font-size:20px;color:#153b65;margin-bottom:4px}.admin-main-head p{font-size:12px;color:#526b87}.admin-main-head .admin-head-logo{display:none}
+.admin-identity{margin-bottom:14px}.admin-top{display:none}.admin-top h2{display:none}
+.admin-page{display:none}.admin-page.active{display:block}.admin-page.admin-cards.active{display:grid}
+.admin-section{background:#fff;margin-bottom:0;min-height:220px}
+.admin-main .footer{margin-top:20px}
+@media(max-width:850px){.admin-layout{margin:-30px;min-height:calc(100vh - 40px)}.admin-sidebar{width:205px;flex-basis:205px}.admin-main{padding:18px}}
+@media(max-width:650px){.admin-layout{display:block;margin:-18px;min-height:calc(100vh - 40px);border-radius:12px}.admin-sidebar{width:100%;padding:10px 12px}.admin-brand{padding:2px 4px 10px;margin-bottom:9px}.admin-brand img{width:42px;height:42px}.admin-nav{display:flex;overflow-x:auto;gap:6px;padding-bottom:3px}.admin-nav button{width:auto;flex:0 0 auto;white-space:nowrap;padding:10px;font-size:11px}.admin-nav-icon{width:auto}.admin-sidebar-foot{display:none}.admin-main{padding:13px}.admin-main-head{padding:13px}.admin-main-head h2{font-size:17px}.admin-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-section{padding:13px}.admin-top{margin-bottom:10px}}
+
 </style>
 </head>
 <body>
@@ -418,6 +438,25 @@ body{padding:8px}
   </div>
 
   <div id="adminDashboard" class="dashboard hidden">
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <div class="admin-brand">
+          <img src="logo%20rpm.png" alt="Logo PT Resontolufu Perkasa Mandiri">
+          <span><strong>PORTAL RPM WEDA</strong><small>ADMIN PAYROLL</small></span>
+        </div>
+        <nav class="admin-nav" aria-label="Menu Admin">
+          <button type="button" class="active" data-admin-page="dashboard" onclick="bukaHalamanAdmin('dashboard',this)"><span class="admin-nav-icon">▦</span>Dashboard</button>
+          <button type="button" data-admin-page="sync" onclick="bukaHalamanAdmin('sync',this)"><span class="admin-nav-icon">↻</span>Sinkronisasi Slip Gaji</button>
+          <button type="button" data-admin-page="email" onclick="bukaHalamanAdmin('email',this)"><span class="admin-nav-icon">✉</span>Pemberitahuan Email</button>
+          <button type="button" data-admin-page="import" onclick="bukaHalamanAdmin('import',this)"><span class="admin-nav-icon">⇩</span>Impor Data Massal</button>
+          <button type="button" data-admin-page="announcements" onclick="bukaHalamanAdmin('announcements',this)"><span class="admin-nav-icon">⚑</span>Kelola Pengumuman</button>
+          <button type="button" data-admin-page="addEmployee" onclick="bukaHalamanAdmin('addEmployee',this)"><span class="admin-nav-icon">♙</span>Tambah Karyawan</button>
+          <button type="button" data-admin-page="employees" onclick="bukaHalamanAdmin('employees',this)"><span class="admin-nav-icon">♟</span>Data Karyawan</button>
+        </nav>
+        <div class="admin-sidebar-foot">PT Resontolufu Perkasa Mandiri<br>Sistem Informasi Karyawan RPM WEDA</div>
+      </aside>
+      <main class="admin-main">
+        <div class="admin-main-head"><div><h2 id="adminPageTitle">DASHBOARD ADMIN</h2><p id="adminPageSubtitle">Ringkasan data karyawan dan slip gaji perusahaan.</p></div><button class="btn btn-secondary" type="button" onclick="logoutAdmin()">KELUAR</button></div>
     <div class="admin-identity">
       <strong>ADMIN</strong>
       <p id="adminIdentity"></p>
@@ -428,7 +467,7 @@ body{padding:8px}
       <button class="btn btn-secondary" type="button" onclick="logoutAdmin()">KELUAR</button>
     </div>
 
-    <div class="admin-cards">
+    <div class="admin-cards admin-page active" data-admin-content="dashboard">
       <div class="stat-card"><p>Total Karyawan</p><strong id="statTotal">0</strong></div>
       <div class="stat-card"><p>Karyawan Aktif</p><strong id="statAktif">0</strong></div>
       <div class="stat-card"><p>Karyawan Tidak Aktif</p><strong id="statTidakAktif">0</strong></div>
@@ -437,7 +476,7 @@ body{padding:8px}
       <div class="stat-card"><p>Total Slip Gaji</p><strong id="statSlip">0</strong></div>
     </div>
 
-    <div class="admin-section">
+    <div class="admin-section admin-page" data-admin-content="sync">
       <h3>SINKRONISASI SLIP GAJI</h3>
       <div class="sync-info">Pilih kategori perusahaan dan bulan gaji. Sistem hanya akan memproses folder Google Drive sesuai kedua pilihan tersebut. Data slip periode atau kategori lainnya tidak dihapus.</div>
       <div class="form-group">
@@ -460,7 +499,7 @@ body{padding:8px}
       <div id="syncResult" class="sync-result"></div>
     </div>
 
-    <div class="admin-section" id="emailSlipNoticeSection">
+    <div class="admin-section admin-page" data-admin-content="email" id="emailSlipNoticeSection">
       <h3>KIRIM PEMBERITAHUAN SLIP GAJI VIA EMAIL</h3>
       <div class="sync-info">Pengiriman dilakukan secara manual oleh Admin. Email hanya berisi pemberitahuan dan tautan menuju portal; file PDF slip gaji tidak dilampirkan.</div>
       <div class="form-group">
@@ -476,7 +515,7 @@ body{padding:8px}
       <p class="help-text">Sistem hanya mengirim kepada karyawan berstatus AKTIF, akun berstatus AKTIF, memiliki email, dan memiliki slip pada periode yang dipilih. Penerima yang sudah berhasil diberi tahu untuk periode yang sama tidak akan dikirimi ulang.</p>
     </div>
 
-    <div class="admin-section" id="bulkImportAdminSection">
+    <div class="admin-section admin-page" data-admin-content="import" id="bulkImportAdminSection">
       <h3>UNDUH TEMPLATE & IMPOR DATA MASSAL</h3>
       <div class="sync-info">Unduh template Excel sesuai database, isi datanya, lalu unggah kembali. Sistem menampilkan preview terlebih dahulu. Data tidak akan disimpan sebelum Admin menekan tombol konfirmasi.</div>
       <div class="form-group"><label for="bulkImportType">Jenis Database</label><select id="bulkImportType"><option value="karyawan">Database karyawan (16 kolom template)</option><option value="rekening">Database Rekening (8 kolom template)</option><option value="gaji">Input Gaji Bersih (3 kolom template)</option></select></div>
@@ -488,7 +527,7 @@ body{padding:8px}
       <p class="help-text">Maksimal 500 baris per proses. Template Excel: Database karyawan 16 kolom, Database Rekening 8 kolom, dan Input Gaji Bersih 3 kolom (tanpa kolom No). Kolom No pada Google Sheets dibuat otomatis oleh sistem. Nomor ID ganda dan baris tidak valid ditandai dan tidak diproses. Data lama tidak pernah dihapus; sel kosong pada file impor mempertahankan nilai lama.</p>
     </div>
 
-    <div class="admin-section" id="announcementAdminSection">
+    <div class="admin-section admin-page" data-admin-content="announcements" id="announcementAdminSection">
       <h3>KELOLA PENGUMUMAN</h3>
       <form id="announcementAdminForm" class="form-panel">
         <input type="hidden" id="announcementRow">
@@ -534,7 +573,7 @@ body{padding:8px}
       <div id="announcementAdminList"></div>
     </div>
 
-    <div class="admin-section">
+    <div class="admin-section admin-page" data-admin-content="addEmployee">
       <h3 id="formKaryawanTitle">TAMBAH KARYAWAN BARU</h3>
       <div id="formKaryawan" class="form-panel">
         <form id="employeeAdminForm">
@@ -570,7 +609,7 @@ body{padding:8px}
       </div>
     </div>
 
-    <div class="admin-section">
+    <div class="admin-section admin-page" data-admin-content="employees">
       <h3>DATA KARYAWAN</h3>
       <div class="admin-toolbar">
         <input type="text" id="searchEmployee" placeholder="Cari nama, Nomor ID, NIK, jabatan, email...">
@@ -596,6 +635,8 @@ body{padding:8px}
           <tbody id="employeeTableBody"></tbody>
         </table>
       </div>
+    </div>
+      </main>
     </div>
   </div>
 
@@ -667,6 +708,20 @@ async function ambilTokenAdmin(){
   }
   adminIdToken=await auth.currentUser.getIdToken();
   return adminIdToken;
+}
+
+function bukaHalamanAdmin(nama,tombol){
+  document.querySelectorAll("[data-admin-content]").forEach(function(halaman){
+    halaman.classList.toggle("active",halaman.getAttribute("data-admin-content")===nama);
+  });
+  document.querySelectorAll(".admin-nav button[data-admin-page]").forEach(function(item){
+    item.classList.toggle("active",item.getAttribute("data-admin-page")===nama);
+  });
+  const judul={dashboard:"DASHBOARD ADMIN",sync:"SINKRONISASI SLIP GAJI",email:"PEMBERITAHUAN EMAIL",import:"IMPOR DATA MASSAL",announcements:"KELOLA PENGUMUMAN",addEmployee:"TAMBAH KARYAWAN",employees:"DATA KARYAWAN"};
+  const subjudul={dashboard:"Ringkasan data karyawan dan slip gaji perusahaan.",sync:"Pilih kategori perusahaan dan periode untuk sinkronisasi slip.",email:"Kirim pemberitahuan slip gaji kepada karyawan.",import:"Unggah data menggunakan template Excel.",announcements:"Buat dan kelola pengumuman perusahaan.",addEmployee:"Masukkan informasi karyawan baru.",employees:"Cari, lihat, dan kelola data karyawan."};
+  document.getElementById("adminPageTitle").textContent=judul[nama]||"ADMIN RPM WEDA";
+  document.getElementById("adminPageSubtitle").textContent=subjudul[nama]||"";
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function showLogin(type){
@@ -1423,6 +1478,7 @@ document.getElementById("adminForm").addEventListener("submit",async function(ev
     document.getElementById("activationForm").classList.add("hidden");
     document.getElementById("adminForm").classList.add("hidden");
     document.getElementById("adminDashboard").classList.remove("hidden");
+    bukaHalamanAdmin("dashboard");
     document.getElementById("adminIdentity").textContent=result.email||email;
 
     clearMessage();
@@ -2169,6 +2225,7 @@ function mulaiEditKaryawan(k){
   document.getElementById("formHelp").textContent=
     "Nomor ID tidak dapat diubah. Email pribadi dan status akun tidak diubah.";
 
+  bukaHalamanAdmin("addEmployee");
   document.getElementById("formKaryawanTitle").scrollIntoView({
     behavior:"smooth",
     block:"center"
