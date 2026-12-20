@@ -710,27 +710,42 @@ async function ambilTokenAdmin(){
   return adminIdToken;
 }
 
-// Simpan posisi gulir masing-masing halaman agar saat berpindah menu
-// atau kembali, pengguna melanjutkan dari posisi terakhirnya.
-const posisiScrollAdmin={dashboard:0,sync:0,email:0,import:0,announcements:0,addEmployee:0,employees:0};
+// Posisi scroll disimpan per halaman agar perpindahan menu tidak menghilangkan posisi baca.
+const posisiScrollAdmin=Object.create(null);
+const posisiScrollKaryawan=Object.create(null);
 let halamanAdminAktif="dashboard";
-const posisiScrollKaryawan={menu:0,profile:0,bank:0,bpjs:0,salary:0,announcements:0,guide:0,contact:0};
 let halamanKaryawanAktif="menu";
+
+function resetPosisiScrollAdmin(){
+  Object.keys(posisiScrollAdmin).forEach(function(kunci){delete posisiScrollAdmin[kunci];});
+  halamanAdminAktif="dashboard";
+}
+
+function resetPosisiScrollKaryawan(){
+  Object.keys(posisiScrollKaryawan).forEach(function(kunci){delete posisiScrollKaryawan[kunci];});
+  halamanKaryawanAktif="menu";
+}
+
+function bacaPosisiScroll(){
+  return Math.max(0,window.scrollY||window.pageYOffset||document.documentElement.scrollTop||0);
+}
 
 function pulihkanPosisiScroll(posisi){
   const target=Math.max(0,Number(posisi)||0);
   requestAnimationFrame(function(){
-    window.scrollTo({top:target,left:0,behavior:"auto"});
     requestAnimationFrame(function(){
-      if(Math.abs(window.scrollY-target)>2)window.scrollTo({top:target,left:0,behavior:"auto"});
+      window.scrollTo({top:target,behavior:"auto"});
     });
   });
 }
 
 function bukaHalamanAdmin(nama,tombol){
-  if(!Object.prototype.hasOwnProperty.call(posisiScrollAdmin,nama))return;
-  posisiScrollAdmin[halamanAdminAktif]=window.scrollY||window.pageYOffset||0;
-  halamanAdminAktif=nama;
+  const posisiSekarang=bacaPosisiScroll();
+  if(halamanAdminAktif)posisiScrollAdmin[halamanAdminAktif]=posisiSekarang;
+  const posisiTujuan=Object.prototype.hasOwnProperty.call(posisiScrollAdmin,nama)
+    ?posisiScrollAdmin[nama]
+    :posisiSekarang;
+
   document.querySelectorAll("[data-admin-content]").forEach(function(halaman){
     halaman.classList.toggle("active",halaman.getAttribute("data-admin-content")===nama);
   });
@@ -741,7 +756,8 @@ function bukaHalamanAdmin(nama,tombol){
   const subjudul={dashboard:"Ringkasan data karyawan dan slip gaji perusahaan.",sync:"Pilih kategori perusahaan dan periode untuk sinkronisasi slip.",email:"Kirim pemberitahuan slip gaji kepada karyawan.",import:"Unggah data menggunakan template Excel.",announcements:"Buat dan kelola pengumuman perusahaan.",addEmployee:"Masukkan informasi karyawan baru.",employees:"Cari, lihat, dan kelola data karyawan."};
   document.getElementById("adminPageTitle").textContent=judul[nama]||"ADMIN RPM WEDA";
   document.getElementById("adminPageSubtitle").textContent=subjudul[nama]||"";
-  pulihkanPosisiScroll(posisiScrollAdmin[nama]);
+  halamanAdminAktif=nama;
+  pulihkanPosisiScroll(posisiTujuan);
 }
 
 function showLogin(type){
@@ -768,21 +784,30 @@ function hanyaAngka(input){input.value=input.value.replace(/\D/g,"")}
 
 
 function tampilkanMenuUtamaKaryawan(){
-  posisiScrollKaryawan[halamanKaryawanAktif]=window.scrollY||window.pageYOffset||0;
-  halamanKaryawanAktif="menu";
+  const posisiSekarang=bacaPosisiScroll();
+  if(halamanKaryawanAktif)posisiScrollKaryawan[halamanKaryawanAktif]=posisiSekarang;
+  const posisiTujuan=Object.prototype.hasOwnProperty.call(posisiScrollKaryawan,"menu")
+    ?posisiScrollKaryawan.menu
+    :posisiSekarang;
+
   document.getElementById("employeeMainMenu").classList.remove("hidden");
   document.querySelectorAll(".employee-service-panel").forEach(function(panel){panel.classList.add("hidden");});
-  pulihkanPosisiScroll(posisiScrollKaryawan.menu);
+  halamanKaryawanAktif="menu";
+  pulihkanPosisiScroll(posisiTujuan);
 }
 function bukaLayananKaryawan(nama){
-  const panel=document.getElementById("employeeView-"+nama);
-  if(!panel||!Object.prototype.hasOwnProperty.call(posisiScrollKaryawan,nama))return;
-  posisiScrollKaryawan[halamanKaryawanAktif]=window.scrollY||window.pageYOffset||0;
-  halamanKaryawanAktif=nama;
+  const posisiSekarang=bacaPosisiScroll();
+  if(halamanKaryawanAktif)posisiScrollKaryawan[halamanKaryawanAktif]=posisiSekarang;
+  const posisiTujuan=Object.prototype.hasOwnProperty.call(posisiScrollKaryawan,nama)
+    ?posisiScrollKaryawan[nama]
+    :posisiSekarang;
+
   document.getElementById("employeeMainMenu").classList.add("hidden");
-  document.querySelectorAll(".employee-service-panel").forEach(function(item){item.classList.add("hidden");});
-  panel.classList.remove("hidden");
-  pulihkanPosisiScroll(posisiScrollKaryawan[nama]);
+  document.querySelectorAll(".employee-service-panel").forEach(function(panel){panel.classList.add("hidden");});
+  const panel=document.getElementById("employeeView-"+nama);
+  if(panel)panel.classList.remove("hidden");
+  halamanKaryawanAktif=nama;
+  pulihkanPosisiScroll(posisiTujuan);
 }
 document.querySelectorAll("[data-employee-view]").forEach(function(button){
   button.addEventListener("click",function(){bukaLayananKaryawan(button.getAttribute("data-employee-view"));});
@@ -1088,6 +1113,7 @@ document.getElementById("employeeForm").addEventListener("submit",async function
     document.getElementById("employeeForm").classList.add("hidden");
     document.getElementById("activationForm").classList.add("hidden");
     document.getElementById("adminForm").classList.add("hidden");
+    resetPosisiScrollKaryawan();
     document.getElementById("employeeDashboard").classList.remove("hidden");
     tampilkanMenuUtamaKaryawan();
 
@@ -1448,6 +1474,7 @@ async function unduhSlip(slip,button){
 }
 
 function logoutKaryawan(){
+  resetPosisiScrollKaryawan();
   employeeIdToken=null;
   employeeTokenExpiresAt=0;
 
@@ -1502,6 +1529,7 @@ document.getElementById("adminForm").addEventListener("submit",async function(ev
     document.getElementById("employeeForm").classList.add("hidden");
     document.getElementById("activationForm").classList.add("hidden");
     document.getElementById("adminForm").classList.add("hidden");
+    resetPosisiScrollAdmin();
     document.getElementById("adminDashboard").classList.remove("hidden");
     bukaHalamanAdmin("dashboard");
     document.getElementById("adminIdentity").textContent=result.email||email;
@@ -2420,6 +2448,7 @@ document.getElementById("syncJenisSelect").addEventListener("change",function(){
  * LOGOUT ADMIN
  ************************************************************/
 async function logoutAdmin(){
+  resetPosisiScrollAdmin();
   try{
     await auth.signOut();
   }catch(error){}
