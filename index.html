@@ -710,7 +710,27 @@ async function ambilTokenAdmin(){
   return adminIdToken;
 }
 
+// Simpan posisi gulir masing-masing halaman agar saat berpindah menu
+// atau kembali, pengguna melanjutkan dari posisi terakhirnya.
+const posisiScrollAdmin={dashboard:0,sync:0,email:0,import:0,announcements:0,addEmployee:0,employees:0};
+let halamanAdminAktif="dashboard";
+const posisiScrollKaryawan={menu:0,profile:0,bank:0,bpjs:0,salary:0,announcements:0,guide:0,contact:0};
+let halamanKaryawanAktif="menu";
+
+function pulihkanPosisiScroll(posisi){
+  const target=Math.max(0,Number(posisi)||0);
+  requestAnimationFrame(function(){
+    window.scrollTo({top:target,left:0,behavior:"auto"});
+    requestAnimationFrame(function(){
+      if(Math.abs(window.scrollY-target)>2)window.scrollTo({top:target,left:0,behavior:"auto"});
+    });
+  });
+}
+
 function bukaHalamanAdmin(nama,tombol){
+  if(!Object.prototype.hasOwnProperty.call(posisiScrollAdmin,nama))return;
+  posisiScrollAdmin[halamanAdminAktif]=window.scrollY||window.pageYOffset||0;
+  halamanAdminAktif=nama;
   document.querySelectorAll("[data-admin-content]").forEach(function(halaman){
     halaman.classList.toggle("active",halaman.getAttribute("data-admin-content")===nama);
   });
@@ -721,7 +741,7 @@ function bukaHalamanAdmin(nama,tombol){
   const subjudul={dashboard:"Ringkasan data karyawan dan slip gaji perusahaan.",sync:"Pilih kategori perusahaan dan periode untuk sinkronisasi slip.",email:"Kirim pemberitahuan slip gaji kepada karyawan.",import:"Unggah data menggunakan template Excel.",announcements:"Buat dan kelola pengumuman perusahaan.",addEmployee:"Masukkan informasi karyawan baru.",employees:"Cari, lihat, dan kelola data karyawan."};
   document.getElementById("adminPageTitle").textContent=judul[nama]||"ADMIN RPM WEDA";
   document.getElementById("adminPageSubtitle").textContent=subjudul[nama]||"";
-  window.scrollTo({top:0,behavior:"smooth"});
+  pulihkanPosisiScroll(posisiScrollAdmin[nama]);
 }
 
 function showLogin(type){
@@ -748,16 +768,21 @@ function hanyaAngka(input){input.value=input.value.replace(/\D/g,"")}
 
 
 function tampilkanMenuUtamaKaryawan(){
+  posisiScrollKaryawan[halamanKaryawanAktif]=window.scrollY||window.pageYOffset||0;
+  halamanKaryawanAktif="menu";
   document.getElementById("employeeMainMenu").classList.remove("hidden");
   document.querySelectorAll(".employee-service-panel").forEach(function(panel){panel.classList.add("hidden");});
-  window.scrollTo({top:0,behavior:"smooth"});
+  pulihkanPosisiScroll(posisiScrollKaryawan.menu);
 }
 function bukaLayananKaryawan(nama){
-  document.getElementById("employeeMainMenu").classList.add("hidden");
-  document.querySelectorAll(".employee-service-panel").forEach(function(panel){panel.classList.add("hidden");});
   const panel=document.getElementById("employeeView-"+nama);
-  if(panel)panel.classList.remove("hidden");
-  window.scrollTo({top:0,behavior:"smooth"});
+  if(!panel||!Object.prototype.hasOwnProperty.call(posisiScrollKaryawan,nama))return;
+  posisiScrollKaryawan[halamanKaryawanAktif]=window.scrollY||window.pageYOffset||0;
+  halamanKaryawanAktif=nama;
+  document.getElementById("employeeMainMenu").classList.add("hidden");
+  document.querySelectorAll(".employee-service-panel").forEach(function(item){item.classList.add("hidden");});
+  panel.classList.remove("hidden");
+  pulihkanPosisiScroll(posisiScrollKaryawan[nama]);
 }
 document.querySelectorAll("[data-employee-view]").forEach(function(button){
   button.addEventListener("click",function(){bukaLayananKaryawan(button.getAttribute("data-employee-view"));});
