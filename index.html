@@ -66,7 +66,12 @@ input:focus,select:focus{border-color:#1765a5;box-shadow:0 0 0 2px rgba(23,101,1
 .admin-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
 .admin-toolbar input{flex:1;min-width:180px}
 .admin-toolbar select{flex:0 1 190px;min-width:170px}
-.table-wrapper{width:100%;overflow-x:auto}
+/* Data karyawan: bilah geser horizontal di atas dan header tabel tetap terlihat */
+.employee-horizontal-scroll{width:100%;overflow-x:auto;overflow-y:hidden;height:18px;margin:2px 0 5px;border:1px solid #dce4ed;border-radius:6px;background:#f7f9fc}
+.employee-horizontal-scroll-inner{height:1px}
+.table-wrapper{width:100%;max-height:calc(100vh - 330px);min-height:260px;overflow:auto;border:1px solid #e1e7ef;border-radius:7px;overscroll-behavior:contain}
+.table-wrapper table{width:100%;min-width:1050px}
+.table-wrapper thead th{position:sticky;top:0;z-index:5;background:#edf2f8;box-shadow:0 1px 0 #d8e0e9}
 table{border-collapse:collapse;width:100%;min-width:850px;font-size:12px}
 th,td{padding:11px 9px;border-bottom:1px solid #e7ebf0;text-align:left;vertical-align:middle}
 th{background:#edf2f8;color:#174d83;white-space:nowrap}
@@ -629,8 +634,11 @@ body{padding:8px}
         <button class="btn btn-secondary" type="button" onclick="resetPencarian()">RESET</button>
       </div>
       <div id="employeeTableMessage" class="help-text">Memuat data karyawan...</div>
-      <div class="table-wrapper">
-        <table>
+      <div class="employee-horizontal-scroll" id="employeeHorizontalScroll" aria-label="Geser tabel data karyawan ke kiri atau kanan">
+        <div class="employee-horizontal-scroll-inner" id="employeeHorizontalScrollInner"></div>
+      </div>
+      <div class="table-wrapper" id="employeeTableWrapper">
+        <table id="employeeDataTable">
           <thead><tr><th>No.</th><th>Nomor ID</th><th>NIK</th><th>Nama</th><th>Jabatan</th><th>Status</th><th>Email Pribadi</th><th>Status Akun</th><th>Aksi</th></tr></thead>
           <tbody id="employeeTableBody"></tbody>
         </table>
@@ -1920,6 +1928,21 @@ document.getElementById('emailSlipPeriodSelect').addEventListener('change',reset
 /************************************************************
  * DATA KARYAWAN + FILTER STATUS AKUN
  ************************************************************/
+function sinkronkanScrollTabelKaryawan(){
+  const bar=document.getElementById("employeeHorizontalScroll");
+  const isi=document.getElementById("employeeHorizontalScrollInner");
+  const wrapper=document.getElementById("employeeTableWrapper");
+  const table=document.getElementById("employeeDataTable");
+  if(!bar||!isi||!wrapper||!table)return;
+  isi.style.width=table.scrollWidth+"px";
+  bar.scrollLeft=wrapper.scrollLeft;
+  if(!bar.dataset.syncReady){
+    bar.addEventListener("scroll",function(){wrapper.scrollLeft=bar.scrollLeft;});
+    wrapper.addEventListener("scroll",function(){bar.scrollLeft=wrapper.scrollLeft;});
+    bar.dataset.syncReady="1";
+  }
+}
+
 async function muatDaftarKaryawan(){
   const tbody=document.getElementById("employeeTableBody");
   const info=document.getElementById("employeeTableMessage");
@@ -1972,6 +1995,7 @@ async function muatDaftarKaryawan(){
       cell.style.textAlign="center";
       row.appendChild(cell);
       tbody.appendChild(row);
+      sinkronkanScrollTabelKaryawan();
       return;
     }
 
@@ -2044,6 +2068,7 @@ async function muatDaftarKaryawan(){
       row.appendChild(actionCell);
       tbody.appendChild(row);
     });
+    sinkronkanScrollTabelKaryawan();
 
   }catch(error){
     info.textContent="Gagal mengambil data: "+error.message;
