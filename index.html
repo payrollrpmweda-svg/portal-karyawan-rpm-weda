@@ -2595,7 +2595,8 @@ async function pratinjauImporMassalAdmin(){
     if(rows.length<2)throw new Error('File hanya berisi header atau tidak ada data.');
     // Field identitas/nomor harus dibaca sebagai teks. Jika Excel menyimpan
     // sebagai angka tanpa format nol di depan, nilai aslinya sudah hilang.
-    const kolomIdentitas={karyawan:[0,1,9,13,14],rekening:[0,1,4],gaji:[0]}[jenis]||[];
+    // BPJS Ketenagakerjaan (indeks 14) tidak diwajibkan berupa teks saat dibaca: nomor yang ada saat ini memang tidak memakai nol di depan. Nilai numeriknya tetap diubah menjadi string oleh sheet_to_json sebelum dikirim ke API.
+    const kolomIdentitas={karyawan:[0,1,9,13],rekening:[0,1,4],gaji:[0]}[jenis]||[];
     for(let i=1;i<rows.length;i++){
       kolomIdentitas.forEach(function(c){
         const cell=sheet[XLSX.utils.encode_cell({r:i,c:c})];
@@ -2610,7 +2611,7 @@ async function pratinjauImporMassalAdmin(){
             return;
           }
           const namaKolom=(jenis==='karyawan'?['NIK','Nomor ID','','','','','','','','Nomor HP','','','','Nomor BPJS Kesehatan','Nomor BPJS Ketenagakerjaan']:jenis==='rekening'?['NIK','Nomor ID','','','Nomor Rekening']:['Nomor ID'])[c]||'Kolom '+(c+1);
-          throw new Error(namaKolom+' pada baris Excel '+(i+1)+' masih tersimpan sebagai ANGKA. Ubah kolom tersebut menjadi format Teks, lalu ketik ulang nilainya dengan angka 0 di depan. Setelah itu unggah kembali.');
+          throw new Error(namaKolom+' pada baris Excel '+(i+1)+' masih tersimpan sebagai ANGKA. Untuk menjaga digit awal, ubah kolom tersebut menjadi format Teks, lalu ketik ulang nilainya persis seperti nomor aslinya. Setelah itu unggah kembali.');
         }
         if(cell.t==='s' || cell.t==='str') rows[i][c]=String(cell.v).trim();
       });
