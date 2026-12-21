@@ -2636,7 +2636,7 @@ async function pratinjauImporMassalAdmin(){
         return row;
       });
     if(!data.length)throw new Error('Tidak ada baris data untuk diimpor.');
-    if(data.length>500)throw new Error('Maksimal 1.000 baris per proses.');
+    if(data.length>1000)throw new Error('Maksimal 1.000 baris per proses.');
     const token=await ambilTokenAdmin();
     const result=await apiRequest({action:'pratinjauImporMassalAdmin',idToken:token,jenis:jenis,baris:data});
     bulkImportPreviewToken=result.tokenImpor;
