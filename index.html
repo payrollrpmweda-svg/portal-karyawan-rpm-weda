@@ -202,7 +202,6 @@ body{padding:8px}
 .employee-service-panel .employee-card{margin:0 0 13px}
 .employee-service-panel .employee-card:last-child{margin-bottom:0}
 .employee-service-panel .section-title{margin-top:16px}
-.document-upload-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px;border:1px solid #dce5ef;border-radius:12px;background:#f8fbff;margin:14px 0 18px}.document-list{display:grid;gap:10px;margin:12px 0 18px}.document-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 15px;border:1px solid #dce5ef;border-radius:10px;background:#fff}.document-item strong{display:block;color:#183b60;font-size:14px}.document-item small{display:block;color:#718096;margin-top:4px}.document-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.document-actions a{color:#1762a3;font-weight:700;text-decoration:none}.document-empty{padding:18px;border:1px dashed #cbd8e8;border-radius:10px;color:#61738a;background:#f8fbff}.document-delete{background:#b42318;color:#fff;border:0;border-radius:7px;padding:8px 11px;cursor:pointer;font-weight:700}@media(max-width:700px){.document-upload-form{grid-template-columns:1fr}.document-item{align-items:flex-start;flex-direction:column}}
 .employee-guide-empty{border:1px dashed #cbd8e8;border-radius:11px;padding:25px 16px;text-align:center;background:#f8fbff;color:#61738a;line-height:1.7;font-size:13px}
 .employee-guide-empty strong{display:block;color:#174d83;font-size:15px;margin-bottom:5px}
 .employee-contact-card{background:#f3f8ff;border:1px solid #dce9f8;border-radius:12px;padding:20px;text-align:center}
@@ -399,7 +398,7 @@ body{padding:8px}
       <button class="employee-menu-card menu-orange" type="button" data-employee-view="salary"><span class="employee-menu-icon">▤</span><span><strong>Slip Gaji</strong><small>Riwayat dan unduhan slip</small></span></button>
       <button class="employee-menu-card menu-red" type="button" data-employee-view="announcements"><span class="employee-menu-icon">♢</span><span><strong>Pengumuman</strong><small>Informasi terbaru perusahaan</small></span></button>
       <button class="employee-menu-card menu-cyan" type="button" data-employee-view="guide"><span class="employee-menu-icon">▣</span><span><strong>Panduan Karyawan</strong><small>Dokumen dan pedoman kerja</small></span></button>
-      <button class="employee-menu-card menu-violet" type="button" data-employee-view="contact"><span class="employee-menu-icon">☏</span><span><strong>Hubungi Payroll</strong><small>Bantuan dan pertanyaan payroll</small></span></button>
+      <button class="employee-menu-card menu-violet" type="button" data-employee-view="contact"><span class="employee-menu-icon">☏</span><span><strong>Hubungi Admin</strong><small>Bantuan dan pertanyaan kepada Admin</small></span></button>
     </div>
 
     <section id="employeeView-profile" class="employee-service-panel hidden">
@@ -433,12 +432,12 @@ body{padding:8px}
 
     <section id="employeeView-guide" class="employee-service-panel hidden">
       <div class="employee-service-head"><h3>PANDUAN KARYAWAN</h3><button class="employee-back" type="button" data-back-menu>← Menu Utama</button></div>
-      <p class="help-text">Dokumen dan pedoman resmi perusahaan yang dapat dibuka oleh karyawan.</p><div id="daftarDokumenKaryawan" class="document-list"><p>Memuat dokumen panduan...</p></div>
+      <div class="employee-guide-empty"><strong>Dokumen Panduan Karyawan</strong>Daftar panduan akan ditampilkan di halaman ini setelah fitur pengelolaan dokumen terhubung dan diuji pada backend. Saat ini belum ada dokumen yang dapat ditampilkan.</div>
     </section>
 
     <section id="employeeView-contact" class="employee-service-panel hidden">
-      <div class="employee-service-head"><h3>HUBUNGI PAYROLL</h3><button class="employee-back" type="button" data-back-menu>← Menu Utama</button></div>
-      <div class="employee-contact-card"><div class="contact-symbol">🎧</div><h4>Butuh bantuan terkait payroll?</h4><p>Hubungi Admin Payroll RPM WEDA untuk pertanyaan mengenai data karyawan, rekening, BPJS, atau slip gaji.</p><a class="employee-contact-link" href="https://wa.me/6281244253248" target="_blank" rel="noopener">Hubungi Admin</a></div>
+      <div class="employee-service-head"><h3>HUBUNGI ADMIN</h3><button class="employee-back" type="button" data-back-menu>← Menu Utama</button></div>
+      <div class="employee-contact-card"><div class="contact-symbol">🎧</div><h4>Butuh bantuan?</h4><p>Hubungi Admin RPM WEDA untuk pertanyaan mengenai data karyawan, rekening, BPJS, atau slip gaji.</p><a class="employee-contact-link" href="https://wa.me/6281244253248" target="_blank" rel="noopener">Hubungi Admin</a></div>
     </section>
     <div class="employee-logout-row"><button class="btn btn-secondary" type="button" onclick="logoutKaryawan()">KELUAR</button></div>
   </div>
@@ -458,7 +457,6 @@ body{padding:8px}
           <button type="button" data-admin-page="announcements" onclick="bukaHalamanAdmin('announcements',this)"><span class="admin-nav-icon">⚑</span>Kelola Pengumuman</button>
           <button type="button" data-admin-page="addEmployee" onclick="bukaHalamanAdmin('addEmployee',this)"><span class="admin-nav-icon">♙</span>Tambah Karyawan</button>
           <button type="button" data-admin-page="employees" onclick="bukaHalamanAdmin('employees',this)"><span class="admin-nav-icon">♟</span>Data Karyawan</button>
-          <button type="button" data-admin-page="documents" onclick="bukaHalamanAdmin('documents',this)"><span class="admin-nav-icon">▤</span>Dokumen Panduan</button>
         </nav>
         <div class="admin-sidebar-foot">PT Resontolufu Perkasa Mandiri<br>Sistem Informasi Karyawan RPM WEDA</div>
       </aside>
@@ -588,7 +586,7 @@ body{padding:8px}
           <h4 class="form-subtitle">IDENTITAS KARYAWAN</h4>
           <div class="form-grid">
             <div class="form-group"><label for="formNik">NIK</label><input type="text" id="formNik" inputmode="numeric" maxlength="16" placeholder="16 digit NIK" required></div>
-            <div class="form-group"><label for="formNomorId">Nomor ID</label><input type="text" id="formNomorId" placeholder="Contoh: HFNCRPM001" required><p class="help-text">Nomor ID unik; dapat dimasukkan tanpa tanda hubung.</p></div>
+            <div class="form-group"><label for="formNomorId">Nomor ID</label><input type="text" id="formNomorId" placeholder="Contoh: HFNCRPM001" required></div>
             <div class="form-group"><label for="formNama">Nama Karyawan</label><input type="text" id="formNama" maxlength="100" placeholder="Nama lengkap sesuai identitas" required></div>
             <div class="form-group"><label for="formJabatan">Jabatan</label><input type="text" id="formJabatan" maxlength="100" placeholder="Jabatan karyawan" required></div>
             <div class="form-group"><label for="formStatus">Status Karyawan</label><select id="formStatus" required><option value="AKTIF">AKTIF</option><option value="TIDAK AKTIF">TIDAK AKTIF</option></select></div>
@@ -645,19 +643,6 @@ body{padding:8px}
           <tbody id="employeeTableBody"></tbody>
         </table>
       </div>
-    </div>
-
-    <div class="admin-section admin-page" data-admin-content="documents">
-      <h3>DOKUMEN PANDUAN KARYAWAN</h3>
-      <p class="help-text">Unggah dokumen resmi perusahaan. Dokumen yang aktif akan tersedia pada menu Panduan Karyawan.</p>
-      <form id="formDokumenPanduan" class="document-upload-form">
-        <div class="form-group"><label for="dokumenJudul">Nama/Judul Dokumen</label><input id="dokumenJudul" type="text" maxlength="120" placeholder="Contoh: Panduan Keselamatan Kerja" required></div>
-        <div class="form-group"><label for="dokumenFile">Pilih File (PDF, Word, atau Excel; maksimal 8 MB)</label><input id="dokumenFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required></div>
-        <div class="form-actions"><button class="btn btn-green" id="btnUploadDokumen" type="submit">UNGGAH DOKUMEN</button></div>
-      </form>
-      <p id="dokumenAdminMessage" class="help-text" aria-live="polite">Daftar dokumen panduan.</p>
-      <div id="daftarDokumenAdmin" class="document-list"><p>Tekan muat ulang untuk melihat dokumen.</p></div>
-      <button class="btn btn-secondary" type="button" onclick="muatDokumenAdmin()">MUAT ULANG DAFTAR</button>
     </div>
       </main>
     </div>
@@ -775,12 +760,11 @@ function bukaHalamanAdmin(nama,tombol){
   document.querySelectorAll(".admin-nav button[data-admin-page]").forEach(function(item){
     item.classList.toggle("active",item.getAttribute("data-admin-page")===nama);
   });
-  const judul={dashboard:"DASHBOARD ADMIN",sync:"SINKRONISASI SLIP GAJI",email:"PEMBERITAHUAN EMAIL",import:"IMPOR DATA MASSAL",announcements:"KELOLA PENGUMUMAN",addEmployee:"TAMBAH KARYAWAN",employees:"DATA KARYAWAN",documents:"DOKUMEN PANDUAN"};
-  const subjudul={dashboard:"Ringkasan data karyawan dan slip gaji perusahaan.",sync:"Pilih kategori perusahaan dan periode untuk sinkronisasi slip.",email:"Kirim pemberitahuan slip gaji kepada karyawan.",import:"Unggah data menggunakan template Excel.",announcements:"Buat dan kelola pengumuman perusahaan.",addEmployee:"Masukkan informasi karyawan baru.",employees:"Cari, lihat, dan kelola data karyawan.",documents:"Unggah dan kelola dokumen panduan untuk karyawan."};
+  const judul={dashboard:"DASHBOARD ADMIN",sync:"SINKRONISASI SLIP GAJI",email:"PEMBERITAHUAN EMAIL",import:"IMPOR DATA MASSAL",announcements:"KELOLA PENGUMUMAN",addEmployee:"TAMBAH KARYAWAN",employees:"DATA KARYAWAN"};
+  const subjudul={dashboard:"Ringkasan data karyawan dan slip gaji perusahaan.",sync:"Pilih kategori perusahaan dan periode untuk sinkronisasi slip.",email:"Kirim pemberitahuan slip gaji kepada karyawan.",import:"Unggah data menggunakan template Excel.",announcements:"Buat dan kelola pengumuman perusahaan.",addEmployee:"Masukkan informasi karyawan baru.",employees:"Cari, lihat, dan kelola data karyawan."};
   document.getElementById("adminPageTitle").textContent=judul[nama]||"ADMIN RPM WEDA";
   document.getElementById("adminPageSubtitle").textContent=subjudul[nama]||"";
   halamanAdminAktif=nama;
-  if(nama==="documents")muatDokumenAdmin();
   pulihkanPosisiScroll(posisiTujuan);
 }
 
@@ -831,7 +815,6 @@ function bukaLayananKaryawan(nama){
   const panel=document.getElementById("employeeView-"+nama);
   if(panel)panel.classList.remove("hidden");
   halamanKaryawanAktif=nama;
-  if(nama==="guide")muatDokumenKaryawan();
   pulihkanPosisiScroll(posisiTujuan);
 }
 document.querySelectorAll("[data-employee-view]").forEach(function(button){
@@ -2489,70 +2472,6 @@ document.getElementById("syncJenisSelect").addEventListener("change",function(){
 /************************************************************
  * LOGOUT ADMIN
  ************************************************************/
-async function muatDokumenAdmin(){
-  const box=document.getElementById("daftarDokumenAdmin");
-  const info=document.getElementById("dokumenAdminMessage");
-  if(!box)return;
-  box.innerHTML='<p>Memuat daftar dokumen...</p>';
-  try{
-    const token=await ambilTokenAdmin();
-    const result=await apiRequest({action:"daftarDokumenPanduanAdmin",idToken:token});
-    renderDokumenPanduan(box,result.dokumen||[],true);
-    info.textContent="Total dokumen: "+(result.dokumen||[]).length;
-  }catch(error){box.innerHTML='<p class="document-empty"></p>';box.firstChild.textContent=error.message;info.textContent="Gagal memuat dokumen.";}
-}
-
-async function muatDokumenKaryawan(){
-  const box=document.getElementById("daftarDokumenKaryawan");
-  if(!box)return;
-  box.innerHTML='<p>Memuat dokumen panduan...</p>';
-  try{
-    if(!employeeIdToken||Date.now()>=employeeTokenExpiresAt)throw new Error("Sesi login telah berakhir. Silakan login kembali.");
-    const result=await apiRequest({action:"daftarDokumenPanduanKaryawan",idToken:employeeIdToken});
-    renderDokumenPanduan(box,result.dokumen||[],false);
-  }catch(error){box.innerHTML='<p class="document-empty"></p>';box.firstChild.textContent=error.message;}
-}
-
-function renderDokumenPanduan(box,daftar,modeAdmin){
-  box.replaceChildren();
-  if(!daftar.length){const empty=document.createElement("div");empty.className="document-empty";empty.textContent="Belum ada dokumen panduan yang tersedia.";box.appendChild(empty);return;}
-  daftar.forEach(function(item){
-    const row=document.createElement("div");row.className="document-item";
-    const detail=document.createElement("div");const title=document.createElement("strong");title.textContent=item.judul||item.namaFile||"Dokumen Panduan";
-    const meta=document.createElement("small");meta.textContent=(item.namaFile||"")+(item.tanggalUpload?" • Diunggah "+item.tanggalUpload:"");detail.append(title,meta);
-    const actions=document.createElement("div");actions.className="document-actions";
-    const link=document.createElement("a");link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="BUKA DOKUMEN";actions.appendChild(link);
-    if(modeAdmin){const del=document.createElement("button");del.type="button";del.className="document-delete";del.textContent="HAPUS";del.addEventListener("click",function(){hapusDokumenPanduan(item.id,item.judul||item.namaFile);});actions.appendChild(del);}
-    row.append(detail,actions);box.appendChild(row);
-  });
-}
-
-document.getElementById("formDokumenPanduan").addEventListener("submit",async function(event){
-  event.preventDefault();
-  const input=document.getElementById("dokumenFile");const file=input.files&&input.files[0];
-  const judul=document.getElementById("dokumenJudul").value.trim();const info=document.getElementById("dokumenAdminMessage");const btn=document.getElementById("btnUploadDokumen");
-  if(!file||!judul){info.textContent="Judul dan file wajib diisi.";return;}
-  if(file.size>8*1024*1024){info.textContent="Ukuran file melebihi batas 8 MB.";return;}
-  const allowed=["application/pdf","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.ms-excel","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"];
-  const ext=(file.name.split(".").pop()||"").toLowerCase();
-  if(!allowed.includes(file.type)&&!["pdf","doc","docx","xls","xlsx"].includes(ext)){info.textContent="Format file tidak didukung. Gunakan PDF, Word, atau Excel.";return;}
-  btn.disabled=true;btn.textContent="MENGUNGGAH...";info.textContent="Sedang mengunggah dokumen ke Google Drive...";
-  try{
-    const base64=await new Promise(function(resolve,reject){const reader=new FileReader();reader.onload=function(){resolve(String(reader.result).split(",")[1]||"");};reader.onerror=function(){reject(new Error("File tidak dapat dibaca."));};reader.readAsDataURL(file);});
-    const token=await ambilTokenAdmin();
-    const result=await apiRequest({action:"unggahDokumenPanduanAdmin",idToken:token,judul:judul,namaFile:file.name,mimeType:file.type||"application/octet-stream",base64:base64});
-    info.textContent=result.message||"Dokumen berhasil diunggah.";this.reset();await muatDokumenAdmin();
-  }catch(error){info.textContent="Gagal mengunggah: "+error.message;}
-  finally{btn.disabled=false;btn.textContent="UNGGAH DOKUMEN";}
-});
-
-async function hapusDokumenPanduan(id,judul){
-  if(!confirm('Hapus dokumen "'+judul+'" dari Google Drive?'))return;
-  const info=document.getElementById("dokumenAdminMessage");
-  try{const token=await ambilTokenAdmin();const result=await apiRequest({action:"hapusDokumenPanduanAdmin",idToken:token,fileId:id});info.textContent=result.message||"Dokumen berhasil dihapus.";await muatDokumenAdmin();}
-  catch(error){info.textContent="Gagal menghapus: "+error.message;}
-}
-
 async function logoutAdmin(){
   resetPosisiScrollAdmin();
   try{
