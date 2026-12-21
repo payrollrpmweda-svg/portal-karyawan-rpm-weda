@@ -529,7 +529,7 @@ body{padding:8px}
       <div class="sync-actions"><button class="btn" type="button" id="previewBulkImportButton" onclick="pratinjauImporMassalAdmin()">UNGGAH & LIHAT PREVIEW</button><button class="btn btn-green" type="button" id="confirmBulkImportButton" onclick="konfirmasiImporMassalAdmin()" disabled>KONFIRMASI & PROSES IMPOR</button></div>
       <div id="bulkImportResult" class="sync-result" aria-live="polite"></div>
       <div id="bulkImportPreview"></div>
-      <p class="help-text">Maksimal 500 baris per proses. Template Excel: Database karyawan 16 kolom, Database Rekening 8 kolom, dan Input Gaji Bersih 3 kolom (tanpa kolom No). Kolom No pada Google Sheets dibuat otomatis oleh sistem. Nomor ID ganda dan baris tidak valid ditandai dan tidak diproses. Data lama tidak pernah dihapus; sel kosong pada file impor mempertahankan nilai lama.</p>
+      <p class="help-text">Maksimal 1.000 baris per proses. Template Excel: Database karyawan 16 kolom, Database Rekening 8 kolom, dan Input Gaji Bersih 3 kolom (tanpa kolom No). Kolom No pada Google Sheets dibuat otomatis oleh sistem. Nomor ID ganda dan baris tidak valid ditandai dan tidak diproses. Data lama tidak pernah dihapus; sel kosong pada file impor mempertahankan nilai lama.</p>
     </div>
 
     <div class="admin-section admin-page" data-admin-content="announcements" id="announcementAdminSection">
@@ -2525,20 +2525,20 @@ function unduhTemplateImporAdmin(){
     const worksheet=XLSX.utils.aoa_to_sheet([config.header]);
     worksheet['!cols']=config.header.map(function(h){return {wch:Math.max(16,String(h).length+3)};});
 
-    // Siapkan 500 baris input dan format kolom identitas/nomor sebagai TEKS.
+    // Siapkan 1.000 baris input dan format kolom identitas/nomor sebagai TEKS.
     // Dengan demikian Excel tidak menghapus angka 0 di depan saat data diketik.
     const kolomTeks={
       karyawan:[0,1,9,13,14],       // NIK, Nomor ID, Nomor HP, BPJS Kesehatan, BPJS Ketenagakerjaan
       rekening:[0,1,4],             // NIK, Nomor ID, Nomor Rekening
       gaji:[0]                      // Nomor ID
     }[jenis]||[];
-    for(let r=1;r<=500;r++){
+    for(let r=1;r<=1000;r++){
       kolomTeks.forEach(function(c){
         const alamat=XLSX.utils.encode_cell({r:r,c:c});
         worksheet[alamat]={t:'s',v:' ',z:'@'};
       });
     }
-    const selAkhir=XLSX.utils.encode_cell({r:500,c:config.header.length-1});
+    const selAkhir=XLSX.utils.encode_cell({r:1000,c:config.header.length-1});
     worksheet['!ref']='A1:'+selAkhir;
     XLSX.utils.book_append_sheet(workbook,worksheet,'Template');
     XLSX.writeFile(workbook,config.nama,{bookType:'xlsx'});
@@ -2636,7 +2636,7 @@ async function pratinjauImporMassalAdmin(){
         return row;
       });
     if(!data.length)throw new Error('Tidak ada baris data untuk diimpor.');
-    if(data.length>500)throw new Error('Maksimal 500 baris per proses.');
+    if(data.length>500)throw new Error('Maksimal 1.000 baris per proses.');
     const token=await ambilTokenAdmin();
     const result=await apiRequest({action:'pratinjauImporMassalAdmin',idToken:token,jenis:jenis,baris:data});
     bulkImportPreviewToken=result.tokenImpor;
