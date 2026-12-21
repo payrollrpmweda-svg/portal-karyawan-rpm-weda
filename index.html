@@ -2538,7 +2538,7 @@ function unduhTemplateImporAdmin(){
         worksheet[alamat]={t:'s',v:' ',z:'@'};
       });
     }
-    worksheet['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:500,c:config.header.length-1}});
+    worksheet['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:500,c:config.inputWidth-1}});
     XLSX.utils.book_append_sheet(workbook,worksheet,'Template');
     XLSX.writeFile(workbook,config.nama,{bookType:'xlsx'});
     box.textContent='Perintah unduh template telah diberikan: '+config.nama+'. Jika belum muncul, izinkan unduhan otomatis untuk situs portal ini.';
@@ -2592,16 +2592,6 @@ async function pratinjauImporMassalAdmin(){
     const sheet=workbook.Sheets[workbook.SheetNames[0]];
     const rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false});
     if(rows.length<2)throw new Error('File hanya berisi header atau tidak ada data.');
-    // Nomor HP (kolom J template) wajib tersimpan sebagai teks.
-    // Jika Excel menyimpan sebagai angka, angka 0 di depan mungkin sudah hilang dan tidak dapat dipulihkan.
-    if(jenis==='karyawan'){
-      for(let i=1;i<rows.length;i++){
-        const cell=sheet[XLSX.utils.encode_cell({r:i,c:9})];
-        if(cell && cell.t==='n' && String(cell.v??'').trim()!==''){
-          throw new Error('Nomor HP pada baris Excel '+(i+1)+' masih tersimpan sebagai ANGKA. Ubah kolom J menjadi format Teks, lalu ketik ulang nomor HP dengan angka 0 di depan. Setelah itu unggah kembali.');
-        }
-      }
-    }
     const expected={karyawan:16,rekening:8,gaji:3}[jenis];
     const headerRow=rows[0].map(v=>String(v||'').trim());
     const jumlahHeaderTerisi=headerRow.filter(v=>v!=='').length;
