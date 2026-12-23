@@ -2689,7 +2689,7 @@ function unduhTemplateImporAdmin(){
   const templates={
     karyawan:{nama:'Template_Database_Karyawan.xlsx',header:['NIK','Nomor ID','Nama Karyawan','Jabatan','Status','Status Kontrak','Tempat Lahir','Tanggal Lahir','Jenis Kelamin','Nomor HP','DOH','Status Perkawinan','Tanggungan','Nomor BPJS Kesehatan','Nomor BPJS Ketenagakerjaan','Tanggal Berakhir Kontrak']},
     rekening:{nama:'Template_Database_Rekening.xlsx',header:['NIK','Nomor ID','Nama Karyawan','Nama Bank','Nomor Rekening','Nama Pemilik Rekening','Status Verifikasi','Tanggal Update']},
-    gaji:{nama:'Template_Input_Gaji_Bersih.xlsx',header:['Nomor ID','Periode','Gaji Bersih']}
+    gaji:{nama:'Template_Input_Gaji_Bersih.xlsx',header:['Nomor ID','Periode','Total Pendapatan','Total Potongan','Gaji Bersih']}
   };
   const config=templates[jenis];
   if(!config){box.textContent='Jenis template tidak dikenal.';return;}
@@ -2794,7 +2794,7 @@ async function pratinjauImporMassalAdmin(){
         if(cell.t==='s' || cell.t==='str') rows[i][c]=String(cell.v).trim();
       });
     }
-    const expected={karyawan:16,rekening:8,gaji:3}[jenis];
+    const expected={karyawan:16,rekening:8,gaji:5}[jenis];
     const headerRow=rows[0].map(v=>String(v||'').trim());
     const jumlahHeaderTerisi=headerRow.filter(v=>v!=='').length;
     if(jumlahHeaderTerisi!==expected)throw new Error('Jumlah kolom template tidak sesuai. Template '+document.getElementById('bulkImportType').selectedOptions[0].text+' harus berisi tepat '+expected+' kolom tanpa kolom No. Kolom No dibuat otomatis di Google Sheets.');
@@ -2802,7 +2802,7 @@ async function pratinjauImporMassalAdmin(){
     const templates={
       karyawan:['NIK','Nomor ID','Nama Karyawan','Jabatan','Status','Status Kontrak','Tempat Lahir','Tanggal Lahir','Jenis Kelamin','Nomor HP','DOH','Status Perkawinan','Tanggungan','Nomor BPJS Kesehatan','Nomor BPJS Ketenagakerjaan','Tanggal Berakhir Kontrak'],
       rekening:['NIK','Nomor ID','Nama Karyawan','Nama Bank','Nomor Rekening','Nama Pemilik Rekening','Status Verifikasi','Tanggal Update'],
-      gaji:['Nomor ID','Periode','Gaji Bersih']
+      gaji:['Nomor ID','Periode','Total Pendapatan','Total Potongan','Gaji Bersih']
     };
     if(headers.join('|')!==templates[jenis].join('|'))throw new Error('Header Excel tidak sesuai template '+document.getElementById('bulkImportType').selectedOptions[0].text+'. Unduh template terbaru dan jangan ubah nama/urutan kolom.');
     const data=rows.slice(1)
