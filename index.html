@@ -1023,6 +1023,10 @@ function bukaLayananKaryawan(nama){
   const panel=document.getElementById("employeeView-"+nama);
   if(panel)panel.classList.remove("hidden");
   halamanKaryawanAktif=nama;
+
+  // Muat riwayat slip saat layanan SLIP GAJI dibuka.
+  if(nama==="salary")muatDaftarSlip();
+
   if(nama==="guide")muatDokumenKaryawan();
   pulihkanPosisiScroll(posisiTujuan);
 }
