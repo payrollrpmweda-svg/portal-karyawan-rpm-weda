@@ -277,20 +277,6 @@ body{padding:8px}
     </div>
     <button class="btn" id="employeeLoginButton" type="submit" style="width:100%">LOGIN KARYAWAN</button>
     <button type="button" id="forgotPasswordButton" class="forgot-password-link">LUPA PASSWORD?</button>
-   <p style="
-  margin: 8px 0 0;
-  text-align: center;
-  color: #7b8490;
-  font-size: 12px;
-  line-height: 1.5;
-">
-  Jika Portal A mengalami kendala, silakan coba akses melalui
-  <a
-    href="https://payrollrpmweda-svg.github.io/portal-karyawan-rpm-weda-b/"
-    target="_blank"
-    style="color: #174d83; text-decoration: underline;"
-  >Portal B</a>.
-</p>
   </form>
 
   <form id="activationForm" class="hidden">
@@ -486,6 +472,7 @@ body{padding:8px}
           <button type="button" data-admin-page="announcements" onclick="bukaHalamanAdmin('announcements',this)"><span class="admin-nav-icon">⚑</span>Kelola Pengumuman</button>
           <button type="button" data-admin-page="documents" onclick="bukaHalamanAdmin('documents',this)"><span class="admin-nav-icon">▤</span>Dokumen Panduan</button>
           <button type="button" data-admin-page="addEmployee" onclick="bukaHalamanAdmin('addEmployee',this)"><span class="admin-nav-icon">♙</span>Tambah Karyawan</button>
+          <button type="button" data-admin-page="createAccount" onclick="bukaHalamanAdmin('createAccount',this)"><span class="admin-nav-icon">✚</span>Buat Akun Karyawan</button>
           <button type="button" data-admin-page="employees" onclick="bukaHalamanAdmin('employees',this)"><span class="admin-nav-icon">♟</span>Data Karyawan</button>
         </nav>
         <div class="admin-sidebar-foot">PT Resontolufu Perkasa Mandiri<br>Sistem Informasi Karyawan RPM WEDA</div>
@@ -663,6 +650,34 @@ body{padding:8px}
           <p class="help-text" id="formHelp">Karyawan baru akan memiliki status akun Belum Aktivasi. Akun dibuat melalui proses aktivasi karyawan.</p>
         </form>
       </div>
+    </div>
+
+    <div class="admin-section admin-page" data-admin-content="createAccount" id="createEmployeeAccountSection">
+      <h3>BUAT AKUN KARYAWAN</h3>
+      <div class="sync-info">Gunakan halaman ini untuk membuat akun Firebase karyawan yang datanya sudah tersedia pada Database karyawan dan AKUN KARYAWAN. Akun yang dibuat Admin akan ditandai sebagai email terverifikasi sehingga karyawan dapat langsung mencoba masuk ke portal.</div>
+      <form id="createEmployeeAccountForm" class="form-panel" autocomplete="off">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="createAccountNomorId">Nomor ID Karyawan</label>
+            <input type="text" id="createAccountNomorId" maxlength="40" placeholder="Contoh: HFNCRPM001" autocapitalize="characters" required>
+          </div>
+          <div class="form-group">
+            <label for="createAccountEmail">Email Pribadi Karyawan</label>
+            <input type="email" id="createAccountEmail" maxlength="254" placeholder="nama@email.com" autocomplete="off" required>
+          </div>
+          <div class="form-group">
+            <label for="createAccountPassword">Password Sementara</label>
+            <input type="password" id="createAccountPassword" minlength="6" maxlength="128" placeholder="Minimal 6 karakter" autocomplete="new-password" required>
+            <small>Berikan password sementara ini kepada karyawan melalui jalur komunikasi yang aman. Jangan gunakan password yang sama untuk banyak karyawan.</small>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-green" type="submit" id="createEmployeeAccountButton">BUAT AKUN FIREBASE</button>
+          <button class="btn btn-secondary" type="reset" id="resetCreateEmployeeAccountButton">KOSONGKAN FORM</button>
+        </div>
+      </form>
+      <div id="createEmployeeAccountResult" class="sync-result" aria-live="polite"></div>
+      <p class="help-text">Perhatian: pastikan Nomor ID dan email benar sebelum membuat akun. Email akan langsung ditandai terverifikasi oleh sistem; proses ini berbeda dari aktivasi mandiri karyawan.</p>
     </div>
 
     <div class="admin-section admin-page" data-admin-content="employees">
@@ -952,8 +967,8 @@ function bukaHalamanAdmin(nama,tombol){
   document.querySelectorAll(".admin-nav button[data-admin-page]").forEach(function(item){
     item.classList.toggle("active",item.getAttribute("data-admin-page")===nama);
   });
-  const judul={dashboard:"DASHBOARD ADMIN",sync:"SINKRONISASI SLIP GAJI",email:"PEMBERITAHUAN EMAIL",import:"IMPOR DATA MASSAL",announcements:"KELOLA PENGUMUMAN",documents:"DOKUMEN PANDUAN",addEmployee:"TAMBAH KARYAWAN",employees:"DATA KARYAWAN"};
-  const subjudul={dashboard:"Ringkasan data karyawan dan slip gaji perusahaan.",sync:"Pilih kategori perusahaan dan periode untuk sinkronisasi slip.",email:"Kirim pemberitahuan slip gaji kepada karyawan.",import:"Unggah data menggunakan template Excel.",announcements:"Buat dan kelola pengumuman perusahaan.",documents:"Unggah dan kelola dokumen panduan untuk karyawan.",addEmployee:"Masukkan informasi karyawan baru.",employees:"Cari, lihat, dan kelola data karyawan."};
+  const judul={dashboard:"DASHBOARD ADMIN",sync:"SINKRONISASI SLIP GAJI",email:"PEMBERITAHUAN EMAIL",import:"IMPOR DATA MASSAL",announcements:"KELOLA PENGUMUMAN",documents:"DOKUMEN PANDUAN",addEmployee:"TAMBAH KARYAWAN",createAccount:"BUAT AKUN KARYAWAN",employees:"DATA KARYAWAN"};
+  const subjudul={dashboard:"Ringkasan data karyawan dan slip gaji perusahaan.",sync:"Pilih kategori perusahaan dan periode untuk sinkronisasi slip.",email:"Kirim pemberitahuan slip gaji kepada karyawan.",import:"Unggah data menggunakan template Excel.",announcements:"Buat dan kelola pengumuman perusahaan.",documents:"Unggah dan kelola dokumen panduan untuk karyawan.",addEmployee:"Masukkan informasi karyawan baru.",createAccount:"Buat akun Firebase untuk karyawan yang sudah terdaftar.",employees:"Cari, lihat, dan kelola data karyawan."};
   document.getElementById("adminPageTitle").textContent=judul[nama]||"ADMIN RPM WEDA";
   document.getElementById("adminPageSubtitle").textContent=subjudul[nama]||"";
   halamanAdminAktif=nama;
@@ -1009,7 +1024,6 @@ function bukaLayananKaryawan(nama){
   if(panel)panel.classList.remove("hidden");
   halamanKaryawanAktif=nama;
   if(nama==="guide")muatDokumenKaryawan();
-  if(nama==="salary")muatDaftarSlip();
   pulihkanPosisiScroll(posisiTujuan);
 }
 document.querySelectorAll("[data-employee-view]").forEach(function(button){
@@ -1567,18 +1581,10 @@ async function muatDaftarSlip(){
       throw new Error("Sesi login telah berakhir. Silakan login kembali.");
     }
 
-    let timeoutId;
-    const result=await Promise.race([
-      apiRequest({
-        action:"daftarSlip",
-        idToken:employeeIdToken
-      }),
-      new Promise(function(resolve,reject){
-        timeoutId=setTimeout(function(){
-          reject(new Error("Permintaan daftar slip gaji terlalu lama. Silakan tekan menu Slip Gaji sekali lagi atau hubungi Admin Payroll."));
-        },25000);
-      })
-    ]).finally(function(){clearTimeout(timeoutId);});
+    const result=await apiRequest({
+      action:"daftarSlip",
+      idToken:employeeIdToken
+    });
 
     const daftarSlip=Array.isArray(result.slip)?result.slip:[];
     tampilkanSambutanKaryawan(
@@ -2355,6 +2361,70 @@ function resetPencarian(){
 /************************************************************
  * TAMBAH DAN EDIT KARYAWAN
  ************************************************************/
+document.getElementById("createEmployeeAccountForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const button = document.getElementById("createEmployeeAccountButton");
+  const resultBox = document.getElementById("createEmployeeAccountResult");
+  const nomorId = document.getElementById("createAccountNomorId").value.trim().toUpperCase();
+  const email = document.getElementById("createAccountEmail").value.trim().toLowerCase();
+  const password = document.getElementById("createAccountPassword").value;
+
+  resultBox.className = "sync-result";
+  resultBox.textContent = "";
+
+  if (!nomorId || !email || !password) {
+    resultBox.className = "sync-result error";
+    resultBox.textContent = "Nomor ID, email, dan password sementara wajib diisi.";
+    return;
+  }
+  if (password.length < 6) {
+    resultBox.className = "sync-result error";
+    resultBox.textContent = "Password sementara minimal 6 karakter.";
+    return;
+  }
+
+  const konfirmasi = confirm(
+    "Buat akun Firebase untuk karyawan berikut?\n\nNomor ID: " + nomorId +
+    "\nEmail: " + email +
+    "\n\nAkun akan langsung ditandai sebagai email terverifikasi."
+  );
+  if (!konfirmasi) return;
+
+  button.disabled = true;
+  button.textContent = "MEMBUAT AKUN...";
+  resultBox.className = "sync-result info";
+  resultBox.textContent = "Sedang memeriksa data karyawan dan membuat akun Firebase...";
+
+  try {
+    const token = await ambilTokenAdmin();
+    const response = await apiRequest({
+      action: "buatAkunKaryawanAdmin",
+      idToken: token,
+      nomorId: nomorId,
+      email: email,
+      password: password
+    });
+
+    resultBox.className = "sync-result success";
+    resultBox.textContent = (response.message || "Akun karyawan berhasil dibuat.") +
+      " Nomor ID: " + (response.nomorId || nomorId) +
+      " | Email: " + (response.email || email);
+
+    document.getElementById("createAccountPassword").value = "";
+    await muatDashboardAdmin();
+    await muatDaftarKaryawan();
+  } catch (error) {
+    console.error("KESALAHAN MEMBUAT AKUN KARYAWAN:", error);
+    resultBox.className = "sync-result error";
+    resultBox.textContent = "Pembuatan akun gagal: " + (error && error.message ? error.message : String(error));
+  } finally {
+    button.disabled = false;
+    button.textContent = "BUAT AKUN FIREBASE";
+  }
+});
+
 document.getElementById("employeeAdminForm").addEventListener("submit", async function(event) {
   event.preventDefault();
 
