@@ -504,11 +504,9 @@ body{padding:8px}
       <div class="form-group">
         <label for="syncJenisSelect">Kategori Perusahaan</label>
         <select id="syncJenisSelect" required>
-          <option value="">-- PILIH PERUSAHAAN --</option>
-          <option value="HFNC">HUAFEI</option>
-          <option value="HNNM">HUANENG</option>
-          <option value="HXRI">HUAXIANG</option>
-          <option value="RPM">MANAJEMEN RPM</option>
+          <option value="">-- PILIH KATEGORI --</option>
+          <option value="TENANT">TENANT</option>
+          <option value="MANAJEMEN">MANAJEMEN RPM</option>
         </select>
       </div>
       <div class="form-group">
@@ -1760,8 +1758,8 @@ document.getElementById("adminForm").addEventListener("submit",async function(ev
 
     await muatDashboardAdmin();
     await muatDaftarKaryawan();
-    document.getElementById("syncPeriodSelect").innerHTML='<option value="">Pilih perusahaan terlebih dahulu</option>';
-    document.getElementById("syncPeriodInfo").textContent="Pilih perusahaan untuk memuat daftar bulan gaji.";
+    document.getElementById("syncPeriodSelect").innerHTML='<option value="">Pilih kategori perusahaan terlebih dahulu</option>';
+    document.getElementById("syncPeriodInfo").textContent="Pilih TENANT atau MANAJEMEN RPM untuk memuat daftar bulan gaji.";
     await muatDaftarPengumumanAdmin();
     await muatDaftarPeriodeEmailSlipAdmin();
 
@@ -1808,9 +1806,9 @@ async function muatDaftarPeriodeSinkronisasi(){
     select.replaceChildren();
     const option=document.createElement("option");
     option.value="";
-    option.textContent="Pilih perusahaan terlebih dahulu";
+    option.textContent="Pilih kategori perusahaan terlebih dahulu";
     select.appendChild(option);
-    info.textContent="Pilih perusahaan untuk memuat daftar bulan gaji.";
+    info.textContent="Pilih TENANT atau MANAJEMEN RPM untuk memuat daftar bulan gaji.";
     syncButton.disabled=true;
     return;
   }
@@ -1890,7 +1888,7 @@ async function jalankanSinkronisasiPeriode(){
   const jenisFolder=document.getElementById("syncJenisSelect").value;
 
   if(!jenisFolder){
-    resultBox.textContent="Pilih perusahaan terlebih dahulu.";
+    resultBox.textContent="Pilih kategori TENANT atau MANAJEMEN RPM terlebih dahulu.";
     resultBox.className="sync-result error";
     return;
   }
@@ -1903,7 +1901,7 @@ async function jalankanSinkronisasiPeriode(){
 
   const konfirmasi=confirm(
     "KONFIRMASI SINKRONISASI\n\n"+
-    "Kategori: "+(jenisFolder==="HFNC"?"HUAFEI":jenisFolder==="HNNM"?"HUANENG":jenisFolder==="HXRI"?"HUAXIANG":"MANAJEMEN RPM")+"\n"+
+    "Kategori: "+(jenisFolder==="TENANT"?"TENANT":"MANAJEMEN RPM")+"\n"+
     "Bulan gaji: "+bulanGaji+"\n\n"+
     "Sistem hanya akan memproses folder kategori dan bulan gaji yang dipilih.\n\n"+
     "Data slip kategori atau periode lain tidak akan dihapus.\n\n"+
@@ -1930,7 +1928,7 @@ async function jalankanSinkronisasiPeriode(){
 
     resultBox.textContent=
       "SINKRONISASI SELESAI\n\n"+
-      "Kategori: "+(jenisFolder==="HFNC"?"HUAFEI":jenisFolder==="HNNM"?"HUANENG":jenisFolder==="HXRI"?"HUAXIANG":"MANAJEMEN RPM")+"\n"+
+      "Kategori: "+(jenisFolder==="TENANT"?"TENANT":"MANAJEMEN RPM")+"\n"+
       "Bulan gaji: "+(result.periode||bulanGaji)+"\n"+
       "Folder ditemukan: "+(result.folderDitemukan??0)+"\n"+
       "Slip berhasil diproses: "+(result.berhasil??0)+"\n"+
